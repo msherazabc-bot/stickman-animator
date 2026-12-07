@@ -1,0 +1,110 @@
+'use strict';
+
+const dialogueRate=60;
+function bakeLine(line,buffer){
+  const data=buffer.getChannelData(0),step=buffer.sampleRate/dialogueRate;
+  line.mouth=Array.from({length:Math.ceil(buffer.duration*dialogueRate)},(_,i)=>{
+    const a=Math.floor(i*step),b=Math.min(data.length,Math.floor((i+1)*step));
+    let power=0;
+    for(let j=a;j<b;j++)power+=data[j]*data[j];
+    return Math.min(1,Math.round(Math.max(0,Math.sqrt(power/Math.max(1,b-a))-.009)*540)/100);
+  });
+}
+function dialogueAt(actor,frame){
+  return actor.dialogue?.find(c=>c.start<=frame && frame<=c.end);
+}
+// Corrections use the recording's time axis, shared with the 60 Hz mouth bake.
+function mouthTicks(line,frame,fps=project.fps){
+  const seconds=(line.offset||0)+(frame-line.start)/fps;
+  const start=Math.round(seconds*dialogueRate);
+  const end=Math.round((seconds+1/fps)*dialogueRate);
+  return {start,end,mid:Math.floor((start+end)/2)};
+}
+function speakingPose(actor,frame,fps=project.fps){
+  const pose=poseAt(actor,frame),line=dialogueAt(actor,frame);
+  if(!line)return pose;
+  if(line.mouthEdits){
+    const edit=line.mouthEdits[mouthTicks(line,frame,fps).mid];
+    if(Number.isFinite(edit))return {...pose,mouth:edit};
+  }
+  if(!line.mouth)return pose;
+  const seconds=line.offset+(frame-line.start)/fps;
+  const start=Math.floor(seconds*dialogueRate),end=Math.ceil((seconds+1/fps)*dialogueRate);
+  let mouth=0;
+  for(let i=start;i<end;i++)mouth=Math.max(mouth,line.mouth[i]||0);
+  return {...pose,mouth};
+}
+function refreshMouthEditor(){
+  const actor=curFig(),line=dialogueAt(actor,frameIndex);
+  const host=$(line && line===selectedBlock?'dialogueMouth':'voiceMouth');
+  if($('mouthRow').parentElement!==host)host.append($('mouthRow'));
+  $('mouth').value=speakingPose(actor,frameIndex).mouth||0;
+  $('mouthTarget').textContent=line?.name||'';
+  $('resetMouth').hidden=!line?.mouthEdits ||
+    !Object.hasOwn(line.mouthEdits,mouthTicks(line,frameIndex).mid);
+}
+function writeMouthValue(value){
+  const actor=curFig(),line=dialogueAt(actor,frameIndex);
+  if(line){
+    const {start,end}=mouthTicks(line,frameIndex);
+    const edits=line.mouthEdits??={};
+    for(let tick=start;tick<end;tick++){
+      if(value===null)delete edits[tick];else edits[tick]=value;
+    }
+    if(value===null && !Object.keys(edits).length)delete line.mouthEdits;
+  }else if(value!==null)Object.assign(editablePose(),{mouth:value,mouthDriven:true});
+  markUnsaved();renderAll();
+}
+let mouthEditing=false;
+$('mouth').onpointerdown=()=>{if(playing)stop();};
+$('mouth').oninput=e=>{
+  const value=+e.target.value;
+  if(playing)stop();
+  if(!mouthEditing){pushUndo();mouthEditing=true;}
+  writeMouthValue(value);
+};
+$('mouth').onchange=$('mouth').onblur=()=>{mouthEditing=false;};
+$('resetMouth').onclick=()=>{if(playing)stop();pushUndo();writeMouthValue(null);};
+function hasSceneAudio(){
+  return !!(voice.buffer||music.buffer||project.effects?.length||project.figures.some(f=>f.dialogue?.length));
+}
+function refreshDialoguePanel(){
+  const owner=project.figures.find(f=>f.dialogue?.includes(selectedBlock));
+  syncSubtitles(owner);
+  const picker=$('lineSpeaker');
+  picker.replaceChildren(...project.figures.map((f,i)=>new Option(f.name,i)));picker.value=figIndex;
+  $('bakeLine').disabled=!owner;$('assignLine').disabled=!owner;
+}
+$('lineSpeaker').onchange=e=>{figIndex=+e.target.value;rebuildFigureSel();renderAll();};
+$('importLine').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  if(playing)stop();
+  const actor=curFig(),scene=project,start=frameIndex,fps=scene.fps,name=$('lineText').value.trim()||file.name;
+  try{
+    const buffer=await effectContext().decodeAudioData(await file.arrayBuffer());
+    const asset=await encodeFile(file);
+    if(scene!==project||!project.figures.includes(actor)||fps!==project.fps)return;
+    const end=start+Math.ceil(buffer.duration*fps)-1;
+    if(conflicts(actor.dialogue||[],null,start,end))return setStatus('Choose an empty range on this speaker’s dialogue row');
+    pushUndo();
+    const source=crypto.randomUUID();buffer.asset=asset.data;effectBuffers.set(source,buffer);
+    (scene.dialogueAssets??={})[source]=asset;
+    const line={name,subtitle:$('lineText').value.trim(),source,start,end,offset:0,volume:1};
+    (actor.dialogue??=[]).push(line);selectedBlock=line;
+    figIndex=project.figures.indexOf(actor);rebuildFigureSel();gotoFrame(start);
+    setStatus('Line placed · choose Bake line lip-sync');
+  }catch(error){setStatus('Could not load dialogue: '+error.message);}
+  finally{e.target.value='';}
+};
+$('bakeLine').onclick=()=>{
+  const line=selectedBlock,buffer=line&&getEffectBuffer(line.source);
+  if(!buffer)return;
+  if(playing)stop();pushUndo();bakeLine(line,buffer);renderAll();setStatus('Line lip-sync baked');
+};
+$('assignLine').onclick=()=>{
+  const line=selectedBlock,owner=project.figures.find(f=>f.dialogue?.includes(line)),actor=curFig();
+  if(!owner||owner===actor)return;
+  if(conflicts(actor.dialogue||[],null,line.start,line.end))return setStatus('This speaker already has a line at that time');
+  if(playing)stop();pushUndo();owner.dialogue.splice(owner.dialogue.indexOf(line),1);
+  (actor.dialogue??=[]).push(line);renderAll();
+};

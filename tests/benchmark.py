@@ -1,0 +1,162 @@
+"""Run the editor benchmark in a fresh headless Edge profile (Windows, Python 3)."""
+import functools
+import hashlib
+import io
+import base64
+import http.server
+import json
+import os
+import shutil
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import threading
+import wave
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+REVIEW_FILES = {'bus.json': 'Right on Time - Yep edit.json', 'phone.json': 'The Call - Caller hello.json',
+                'stickman-9x16.webm': 'stickman-9x16.webm'}
+EDGE = Path(os.environ['ProgramFiles(x86)']) / 'Microsoft/Edge/Application/msedge.exe'
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.server.review and self.path.startswith('/review-file/'):
+            name = self.path.split('/')[-1]
+            if name not in REVIEW_FILES:
+                return self.send_error(404)
+            file = self.server.downloads / REVIEW_FILES[name]
+            if not file.exists():
+                return self.send_error(404)
+            data = file.read_bytes()
+            self.send_response(200)
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Content-Length', str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        if self.path != '/benchmark':
+            return super().do_GET()
+        html = (ROOT / 'index.html').read_text(encoding='utf8')
+        if '--story-mp4' in sys.argv:
+            html = html.replace('<body>', '<body data-mp4="true">')
+        if '--story-stills' in sys.argv:
+            html = html.replace('<body>', '<body data-stills="true">')
+        html = html.replace('</body>', f'<script src="tests/{self.server.script}"></script></body>')
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(html.encode())
+
+    def do_POST(self):
+        if self.path == '/inspect-package' and self.server.script == 'stage-tools.js':
+            try:
+                payload = self.rfile.read(int(self.headers['Content-Length']))
+                with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+                    assert archive.testzip() is None
+                    frames = [n for n in archive.namelist() if n.endswith('.png')]
+                    assert frames == [f'frames/frame-{i:0{len(str(len(frames)))}d}.png'
+                                      for i in range(1, len(frames) + 1)]
+                    with wave.open(io.BytesIO(archive.read('mix.wav'))) as wav:
+                        assert (wav.getnchannels(), wav.getsampwidth(), wav.getframerate()) == (2, 2, 48000)
+                        samples = wav.readframes(wav.getnframes())
+                    report = dict(count=len(frames), samples=len(samples) // 4,
+                                  pickup=hashlib.sha256(archive.read(frames[24])).hexdigest(),
+                                  pcm=hashlib.sha256(samples).hexdigest())
+            except Exception as exc:
+                report = dict(error=repr(exc))
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(json.dumps(report).encode())
+            return
+        if self.path != '/report':
+            return self.send_error(404)
+        self.server.result = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        self.send_response(200)
+        self.end_headers()
+        self.server.done.set()
+
+    def log_message(self, *args):
+        pass
+
+if __name__ == '__main__':
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
+        with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler,directory=str(ROOT))) as server:
+            server.review = '--check-export' in sys.argv
+            if server.review:
+                server.script = 'export-review.js'
+                server.downloads = Path(profile) / 'downloads'
+                server.downloads.mkdir()
+                default = Path(profile) / 'Default'
+                default.mkdir()
+                prefs = {'download': {'default_directory': str(server.downloads), 'prompt_for_download': False},
+                         'profile': {'default_content_setting_values': {'automatic_downloads': 1}}}
+                (default / 'Preferences').write_text(json.dumps(prefs), encoding='utf8')
+            elif any(arg in sys.argv for arg in ('--check-story','--story-stills','--story-mp4')):
+                server.script = 'story.js'
+            elif '--check-backgrounds' in sys.argv:
+                server.script = 'backgrounds.js'
+            elif '--check-costumes' in sys.argv:
+                server.script = 'costumes.js'
+            elif '--check-faces' in sys.argv:
+                server.script = 'faces.js'
+            elif '--check-layout' in sys.argv:
+                server.script = 'layout.js'
+            elif '--check-workflows' in sys.argv:
+                server.script = 'dialogue-actions.js'
+            elif '--check-cameras' in sys.argv:
+                server.script = 'camera-presets.js'
+            elif '--check-stage' in sys.argv:
+                server.script = 'stage-tools.js'
+            elif '--check-interactions' in sys.argv:
+                server.script = 'interactions.js'
+            elif '--check-direction' in sys.argv:
+                server.script = 'direction.js'
+            elif '--check-seating' in sys.argv:
+                server.script = 'seating.js'
+            elif '--check-furniture' in sys.argv:
+                server.script = 'furniture.js'
+            elif '--check-smart-props' in sys.argv:
+                server.script = 'smart-props.js'
+            elif '--check-pickup' in sys.argv:
+                server.script = 'pickup.js'
+            elif '--check-grip' in sys.argv:
+                server.script = 'prop-grip.js'
+            elif '--check-templates' in sys.argv:
+                server.script = 'templates.js'
+            elif '--check-sequence' in sys.argv:
+                server.script = 'sequence.js'
+            elif '--check-timing' in sys.argv:
+                server.script = 'pose-timing.js'
+            elif '--check-actions' in sys.argv:
+                server.script = 'repeat-actions.js'
+            elif '--check-playback' in sys.argv:
+                server.script = 'playback.js'
+            elif '--check-cache' in sys.argv:
+                server.script = 'thumbnail-cache.js'
+            else:
+                server.script = 'benchmark.js'
+            server.done = threading.Event()
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            args = [str(EDGE), '--headless', '--disable-gpu', '--no-first-run', '--window-size=1440,900',
+                    '--autoplay-policy=no-user-gesture-required', '--user-data-dir='+profile,
+                    f'http://127.0.0.1:{server.server_port}/benchmark']
+            with subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as browser:
+                try:
+                    if not server.done.wait(420 if server.review or server.script == 'story.js' else 150):
+                        sys.exit('Browser benchmark timed out')
+                    inspection = server.result.pop('inspection', None)
+                    if inspection and '--inspect-frames' in sys.argv:
+                        Path(sys.argv[sys.argv.index('--inspect-frames') + 1]).write_bytes(base64.b64decode(inspection))
+                    print(json.dumps(server.result))
+                    if server.review and server.result['ok'] and '--review-dir' in sys.argv:
+                        out = Path(sys.argv[sys.argv.index('--review-dir') + 1])
+                        out.mkdir(parents=True, exist_ok=True)
+                        for src, dest in [('bus.json','Right on Time - Yep edit.json'),
+                                          ('phone.json','The Call - Caller hello.json'),
+                                          ('stickman-9x16.webm','The Call - Caller hello.webm')]:
+                            shutil.copyfile(server.downloads / REVIEW_FILES[src], out / dest)
+                    sys.exit(0 if server.result['ok'] else 1)
+                finally:
+                    browser.terminate()
+                    server.shutdown()

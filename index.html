@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stickman Animator</title>
+<meta name="author" content="Agi Agents">
+<link rel="license" href="LICENSE">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round">
+        <circle cx="17" cy="8" r="5"/>
+        <path d="M17 13v9M17 17l-6 4M17 17l6-2M17 22l-5 8M17 22l5 8"/>
+      </svg>
+    </span>
+    <div>
+      <h1>Stickman Animator</h1>
+    </div>
+  </div>
+  <div class="history" role="group" aria-label="Edit history">
+    <button id="undoBtn">↩ Undo</button>
+    <button id="redoBtn">↪ Redo</button>
+    <span id="undoLabel"></span>
+  </div>
+  <div class="transport" role="toolbar" aria-label="Playback">
+    <button id="playBtn" class="primary big">▶ Play</button>
+    <button id="stopBtn">■ Stop</button>
+    <label class="ctl">FPS <input type="number" id="fps" value="12" min="1" max="24"></label>
+    <label class="ctl"><input type="checkbox" id="loopChk" checked> Loop</label>
+    <label class="ctl">Onion <select id="onionSel"><option value="0">Off</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option></select></label>
+    <button id="openKeyHelp" aria-haspopup="dialog">Shortcuts</button>
+  </div>
+</header>
+
+<dialog id="bgPicker" aria-labelledby="bgTitle">
+  <div class="row"><h2 id="bgTitle">Backgrounds</h2><span id="bgInfo"></span><button id="bgClose">Close</button></div>
+  <div id="bgChoices"></div>
+  <div class="row">
+    <input type="color" id="bgColor" value="#ffffff" aria-label="Background colour">
+    <button id="bgSolid">Use colour</button>
+    <button id="bgImgBtn">Import background image</button>
+    <input type="file" id="bgImgInput" accept="image/*" hidden>
+    <button id="bgClearBtn">Clear background</button>
+  </div>
+  <div id="bgError" role="alert"></div>
+</dialog>
+<dialog id="keyHelp" aria-labelledby="keyHeading">
+  <h2 id="keyHeading">Keyboard shortcuts</h2>
+  <dl id="keyList"></dl>
+  <p>Use these on the stage. Focused fields and timeline cues keep their editing keys.</p>
+  <button id="closeKeyHelp" autofocus>Close</button>
+</dialog>
+
+<main class="app">
+  <section class="stage-col">
+    <div class="stage-frame" id="stageWrap">
+      <div id="stageSurface"><canvas title="Pause to drag a joint or a stage prop" tabindex="0" aria-label="Animation stage" id="stage" width="540" height="960"></canvas></div>
+    </div>
+    <div class="stage-bar">
+      <label class="ctl">Stage view <select id="stageView"><option value="1">Fit</option><option value="2">2×</option><option value="4">4×</option></select></label>
+      <label class="ctl">Stage <select id="presetSel">
+        <option value="9:16" selected>9:16 Shorts — 1080×1920</option>
+        <option value="16:9">16:9 — 1920×1080</option>
+        <option value="1:1">1:1 — 1080×1080</option>
+      </select></label>
+      <button id="bgChoose" aria-haspopup="dialog">Backgrounds</button>
+    </div>
+  </section>
+
+  <aside class="side" aria-label="Editing tools">
+    <details class="panel" open>
+      <summary>Project</summary>
+      <div class="row">
+        <input id="projectName" aria-label="Project name" type="text" value="Untitled" class="grow"><button id="newBtn">New project</button>
+      </div>
+      <div class="row project-grid">
+        <button id="saveBtn">Save (browser)</button>
+        <button id="loadBtn">Load saved</button>
+        <button id="downloadBtn">Download project</button>
+        <button id="uploadBtn">Open project</button>
+        <input type="file" id="projectInput" accept=".json,application/json" hidden>
+      </div>
+      <div class="row project-grid demos"><button id="sampleBtn">Play bus-stop demo</button><button id="phoneDemo">Play phone pickup</button></div>
+      <details class="project-library"><summary>Project library</summary>
+        <div class="row"><label>Copy name <input id="libraryName" type="text" maxlength="100" placeholder="Uses scene name if blank"></label><button id="libraryCreate">Save new copy</button></div>
+        <div class="row"><label>Saved copies <select id="libraryList"></select></label><button id="libraryOpen" disabled>Open copy</button><button id="libraryUpdate" disabled>Update copy</button></div>
+        <div id="libraryPreview" hidden><img id="libraryStill" alt="Saved scene thumbnail" hidden><span id="libraryDetails"></span></div>
+        <div class="row"><label>New copy name <input id="libraryNewName" type="text" maxlength="100"></label><button id="libraryRename" disabled>Rename copy</button></div>
+        <p class="hint" id="libraryState"></p>
+        <details id="templatePanel"><summary>Scene templates</summary>
+          <div class="row"><label>Template <select id="templateList"><option value="bus">Bus stop</option></select></label>
+            <button id="templateStart">New from template</button><button id="templateRemove" hidden>Remove template</button></div>
+          <div class="row"><label>Template name <input id="templateName" maxlength="100" placeholder="Uses scene name if blank"></label>
+            <button id="templateSave">Save as template</button></div>
+          <p class="hint">Keeps the set, opening poses, prop placements and camera. Start fresh with movement, titles and sound.</p>
+        </details>
+        <details id="sequencePanel"><summary>Sequence</summary>
+          <div class="row"><label>Scene to add <select id="sequenceSource"></select></label><button id="sequenceAdd">Add scene</button></div>
+          <div class="row sequence-heading">
+            <strong id="sceneOrderLabel">Scene order</strong>
+            <span id="sequenceStatus" class="hint" aria-live="polite"></span>
+          </div>
+          <select id="sequenceOrder" aria-label="Jump to scene" hidden></select>
+          <div id="sequenceTimeline" role="group" aria-labelledby="sceneOrderLabel"></div>
+          <template id="sequenceJoin">
+            <label class="sequence-join">Transition in
+              <select><option value="cut">Cut</option><option value="fade">Fade through black</option><option value="dissolve">Dissolve</option></select>
+            </label>
+          </template>
+          <div class="row sequence-editing">
+            <button id="sequenceEdit">Edit scene</button>
+            <button id="sequenceUp" aria-label="Move up" title="Move up">↑</button>
+            <button id="sequenceDown" aria-label="Move down" title="Move down">↓</button>
+            <button id="sequenceRemove">Remove scene</button>
+          </div>
+          <div class="row"><button id="sequencePlay">Play sequence</button>
+            <label id="sequenceFormatLabel" hidden>Format <select id="sequenceFormat"><option>WebM</option><option>MP4</option></select></label>
+            <button id="sequenceExport">Export video</button></div>
+          <div class="row"><button id="filmSave">Save film</button><button id="filmOpen">Open film</button><input type="file" id="filmFile" accept=".json,application/json" hidden></div>
+        </details>
+      </details>
+    </details>
+    <details class="panel">
+      <summary>Export <span id="exportSize"></span></summary>
+      <div class="row"><button id="exportWebmBtn" class="primary">Export WebM</button></div>
+      <div class="row"><button id="exportMp4" hidden>Export MP4</button><button id="exportBundle">Export frames + audio</button></div>
+      <div class="row"><button id="exportGifBtn">Export GIF</button><button id="exportPngBtn">Export PNG frame</button></div>
+      <div class="row"><button id="exportPngSeqBtn">Export PNG sequence</button></div>
+      <p class="hint">Frames + audio saves one ZIP with numbered PNGs and the mixed WAV. MP4 appears when supported. Keep the tab visible while recording MP4.</p>
+      <div class="row"><button id="storyPoster">Use playhead as shot still</button><label id="storyPageLabel" hidden>Storyboard page <input type="number" id="storyPage" min="1" value="1"></label><button id="storyExport">Export storyboard PNG</button></div>
+      <p id="exportInfo" class="hint"></p>
+    </details>
+    <h2 class="tool-group">Animation</h2>
+    <details class="panel">
+      <summary>Pose &amp; figures</summary>
+      <div class="row"><label>Motion path <select id="pathJoint"><option value="">Off</option><option value="haL">Left hand</option><option value="haR">Right hand</option><option value="ftL">Left foot</option><option value="ftR">Right foot</option><option value="hip">Hip</option></select></label>
+      <label>Frames each side <select id="pathSpan" disabled><option>6</option><option selected>12</option><option>24</option></select></label></div>
+      <p class="hint" id="pathLegend" hidden>Solid orange shows earlier frames. Dashed blue shows later frames. Each dot marks one frame.</p>
+      <div class="row">
+        <label>Facing <select id="facing"><option value="front">Front</option><option value="right">Right</option><option value="left">Left</option></select></label>
+        <button data-preset="think">Thinking</button>
+        <button id="walkTo" aria-pressed="false">Walk to</button>
+        <button data-preset="walk">Walk (8 frames)</button>
+        <button data-preset="point">Point</button>
+        <button data-preset="wave">Wave</button>
+        <button data-preset="idle">Idle</button>
+      </div>
+      <div class="row">
+        <span id="walkHint" class="hint" hidden>Click the floor or a prop with a planned pickup. Esc cancels.</span>
+        <label><input type="checkbox" id="pinLeft"> Pin left foot</label>
+        <label><input type="checkbox" id="pinRight"> Pin right foot</label>
+      </div>
+      <div class="row">
+        <label>Figure colour</label>
+        <span class="swatches" id="swatches"></span>
+      </div>
+      <div class="row">
+        <button id="addFigureBtn">+ Add figure</button>
+        <button id="delFigureBtn">Remove figure</button>
+        <select id="figureSel"></select>
+      </div>
+      <details id="interactionPanel"><summary>Interactions</summary>
+        <p id="interactionEmpty" class="hint">Choose a frame with two actors on stage.</p>
+        <div id="interactionControls" hidden>
+          <div class="row"><label>With <select id="interactionPartner"></select></label>
+            <label>Interaction <select id="interactionChoice"></select></label></div>
+          <p class="hint" id="interactionHint"></p>
+          <button id="applyInteraction">Apply interaction</button>
+        </div>
+      </details>
+    </details>
+
+    <details class="panel"><summary>Props</summary>
+      <div class="row"><label>Library <select id="propKind"><option value="phone">Phone</option><option value="cup">Coffee cup</option><option value="envelope">Envelope</option><optgroup label="Furniture"><option value="chair">Chair</option><option value="desk">Desk</option><option value="table">Table</option><option value="sofa">Sofa</option><option value="bed">Bed</option></optgroup></select></label><button id="propAdd">Add prop</button><label>Import PNG <input id="propImport" type="file" accept="image/png"></label></div>
+      <fieldset id="propSettings"><legend>At the playhead</legend>
+      <div class="row"><label>Prop <select id="propSelect"></select></label><label>Attach to <select id="propTarget"><option value="stage">Stage</option><option value="left">Selected actor · left hand</option><option value="right">Selected actor · right hand</option></select></label></div>
+      <div class="row"><label>Stage X <input id="propX" type="number"></label><label>Stage Y <input id="propY" type="number"></label><label>Angle ° <input id="propAngle" type="number" step="any"></label><label>Scale <input id="propSize" type="number" step="0.05" min="0.05" max="10"></label></div>
+      <div class="row"><label>Grip X <input id="gripX" type="number"></label><label>Grip Y <input id="gripY" type="number"></label>
+        <label id="propLockLabel" hidden><input id="propLockAngle" type="checkbox"> Lock prop angle</label></div>
+      <div class="row"><label hidden>Surface <select id="surfaceChoice"></select></label><button id="sitDown" hidden title="Walk to the selected seat and sit down">Sit down</button><button id="standUp" hidden>Stand up</button><button id="placeProp" hidden></button><button id="pickUp" hidden title="Walk to this prop, grip it and lift it. Defaults to the right hand.">Pick up</button><button id="drinkCup" hidden title="Raise the held cup, take a sip and lower it">Drink</button><button id="matchHand" hidden>Match hand to prop</button><button id="propApply">Set attachment key</button><button id="propDeleteKey">Remove key</button><button id="propDelete">Remove prop</button></div></fieldset></details>
+    <details class="panel"><summary>Cast</summary>
+      <div class="row"><label>Character name <input id="castName" type="text" maxlength="80"></label>
+      <label>Proportions <select id="cast-body"><option>Classic</option><option>Compact</option><option>Long-limbed</option></select></label>
+      <label>Hair <select id="cast-hair"><option>Tufts</option><option>Curls</option><option>Bald</option></select></label></div>
+      <h3 id="outfitLabel">Outfit</h3>
+      <div id="cast-outfit" role="group" aria-labelledby="outfitLabel"></div>
+      <input id="costumeFile" type="file" accept="image/png,image/webp" hidden>
+      <div id="costumeFit" hidden>
+        <div class="row"><span id="costumeName"></span><button id="replaceCostume">Replace image</button></div>
+        <label class="face-slider">Width<input type="range" data-fit="width" min="40" max="250"><output></output></label>
+        <label class="face-slider">Height<input type="range" data-fit="height" min="40" max="150"><output></output></label>
+        <label class="face-slider">Up / down<input type="range" data-fit="offset" min="-40" max="55"><output></output></label>
+        <label>Sleeves <select data-fit="sleeves"><option>None</option><option>Short</option><option>Long</option></select></label>
+      </div>
+      <p class="hint">For your own outfit, import a front-facing top without arms. A transparent PNG or WebP works best.</p>
+      <div class="row">
+      <span id="fabricColors"><label>Main <input id="cast-coat" type="color"></label><label>Trim <input id="cast-trim" type="color"></label></span>
+      <label><input id="cast-watch" type="checkbox">Watch</label><button id="castSave">Save to cast</button></div>
+      <div class="row"><span id="stageState"></span><button id="showActor">Enter at playhead</button><button id="hideActor">Exit at playhead</button><button id="removeVisibility">Remove stage cue</button></div>
+      <div class="row"><label>Saved characters <select id="castLibrary"></select></label><button id="castAdd">Add from cast</button></div>
+    </details>
+    <details class="panel" id="facePanel"><summary>Face</summary>
+      <div id="expressionGrid" role="group" aria-label="Expressions"></div>
+      <label class="face-slider">Intensity<input id="faceIntensity" type="range" min="0" max="100" step="1"><output for="faceIntensity" id="faceIntensityValue"></output></label>
+      <label class="face-slider">Mouth opening<input id="faceOpen" type="range" min="0" max="100" step="1"><output for="faceOpen" id="faceOpenValue"></output></label>
+      <label class="face-slider">Frown / smile<input id="faceSmile" type="range" min="-100" max="100" step="1"><output for="faceSmile" id="faceSmileValue"></output></label>
+      <div class="row"><label><input type="checkbox" id="faceEase" checked> Ease in</label>
+        <button id="blinkFace">Add blink</button><button id="nodFace">Add nod</button></div>
+      <details id="faceDetails"><summary>Fine-tune</summary>
+        <label class="face-slider">Eye opening<input id="faceEyes" type="range" min="0" max="135" step="1"><output for="faceEyes" id="faceEyesValue"></output></label>
+        <label class="face-slider">Head tilt<input id="faceTilt" type="range" min="-25" max="25" step="1"><output for="faceTilt" id="faceTiltValue"></output></label>
+        <label class="face-slider">Gaze left / right<input id="gazeX" type="range" min="-1" max="1" step=".05" value="0"></label>
+        <label class="face-slider">Gaze up / down<input id="gazeY" type="range" min="-1" max="1" step=".05" value="0"></label>
+        <div class="row"><label>Brows <select id="browStyle"><option>Automatic</option><option>Relaxed</option><option>Raised</option><option>Furrowed</option><option>One raised</option><option>Worried</option></select></label></div>
+      </details>
+      <div class="row"><label><input type="checkbox" id="autoBlink"> Auto blink</label><label><input type="checkbox" id="eyeDrift"> Subtle gaze</label></div>
+      <button id="removeFace">Remove face cue</button>
+      <p class="hint">Auto blink and Subtle gaze apply to this character throughout the scene. Speech controls mouth opening while talking.</p>
+    </details>
+    <details class="panel"><summary>Action library</summary>
+      <div class="row"><label>Action <select id="actions"></select></label><label>Frames <input type="number" id="actionLength" value="8" min="1" max="720"></label>
+      <label><input type="checkbox" id="mirror"> Mirror</label><label><input type="checkbox" id="repeatMotion"> Repeat motion</label><button id="applyAction" draggable="true" title="Place at playhead or drag onto a character track">Place at playhead</button></div>
+      <label id="actionScopeLabel" hidden>Apply to <select id="actionScope"><option value="whole">Whole body</option><option value="left">Left arm</option><option value="right">Right arm</option></select></label>
+      <label id="blendEdgesLabel" hidden><input type="checkbox" id="blendEdges"> Blend edges</label>
+      <div class="row"><input id="actionName" placeholder="Name this action" aria-label="Action name"><button id="storeAction">Save range from playhead</button><button id="shareAction" hidden>Keep for other projects</button></div></details>
+    <h2 class="tool-group">Sound &amp; text</h2>
+    <details class="panel">
+      <summary>Voice &amp; lip-sync</summary>
+      
+      <p class="hint">Load a voice take, then “Bake lip-sync” — mouth opens with loudness. Music plays with it in preview and in the WebM export.</p>
+      <div class="row"><button id="voiceBtn">Load voice audio (MP3 / WAV)</button><input type="file" id="voiceInput" accept="audio/*" hidden></div>
+      <div class="row"><button id="musicBtn">Load music (optional)</button><input type="file" id="musicInput" accept="audio/*" hidden></div>
+      <div class="row"><label>Music vol <input type="range" id="musicVol" min="0" max="1" step="0.05" value="0.4"></label></div>
+      <div class="row">
+        <textarea id="scriptText" rows="3" placeholder="Paste the narration script here for word-timed captions…"></textarea>
+      </div>
+      <div class="row">
+        <button id="bakeBtn" class="primary">Bake lip-sync from voice</button>
+        <button id="clearLipBtn">Clear lip-sync</button>
+      </div>
+
+      <div id="voiceMouth"><div class="row" id="mouthRow"><label>Mouth at playhead <input id="mouth" type="range" min="0" max="1" step=".05" aria-describedby="mouthTarget"></label><span id="mouthTarget" class="hint"></span><button id="resetMouth" hidden>Reset this frame</button></div></div><p id="audioInfo" class="hint"></p>
+    </details>
+
+    <details class="panel"><summary>Dialogue</summary>
+      <div class="row"><label>Speaker <select id="lineSpeaker"></select></label><label>Line label <input id="lineText" type="text" placeholder="Was that our bus?"></label></div>
+      <div class="row"><label>Import line at playhead <input id="importLine" type="file" accept="audio/*"></label></div>
+      <div class="row"><button id="bakeLine" disabled>Bake line lip-sync</button><button id="assignLine" disabled>Assign selected line to speaker</button></div><div id="dialogueMouth"></div>
+    </details>
+    <details class="panel"><summary>Sound effects</summary>
+      <div class="row"><label>Sound <select id="effectChoice"></select></label><button id="addEffect" draggable="true">Add at playhead</button></div>
+      <div class="row"><label>Import sound <input type="file" id="importEffect" accept="audio/*"></label></div>
+      <div class="row"><label>Selected clip volume <input type="range" id="effectVolume" min="0" max="1" step=".01" disabled></label></div>
+    </details>
+    <details class="panel">
+      <summary>Captions &amp; text</summary>
+      <details id="titleEditor"><summary>Stage titles</summary>
+        <div class="row"><label>Title <select id="titleList"><option value="">New title</option></select></label><label>Text <input id="titleText" maxlength="160"></label></div>
+        <div class="row"><label>From frame <input type="number" min="1" id="titleFrom"></label><label>Through frame <input type="number" min="1" id="titleThrough"></label>
+        <label>Size <input id="titleSize" type="number" value="30" min="12" max="96"></label></div>
+        <div class="row"><button id="saveTitle">Add title</button><button id="removeTitle" disabled>Remove title</button></div>
+        <p class="hint">Drag a visible title on the paused stage to position it.</p>
+      </details>
+      <div class="row"><label><input type="checkbox" id="showDialogueSubs"> Show dialogue subtitles</label><label><input type="checkbox" id="subtitleNames"> Include speaker names</label></div>
+      <div class="row"><label>Selected line subtitle <input id="subtitleValue" type="text" disabled></label></div>
+      <div class="row"><label>SRT timing <select id="subtitleScope"><option value="scene">Full scene</option><option value="range">Rehearsal range</option></select></label><button id="saveSrt">Export dialogue SRT</button></div>
+      <div class="row">
+        <input id="captionText" type="text" placeholder="Caption for this frame, e.g. Right on time" class="grow">
+        <button id="captionSetBtn">Set caption</button>
+        <button id="captionClearBtn">Clear</button>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="bubbleChk"> Speech bubble</label>
+        <label>Size <input type="number" id="captionSize" value="28" min="12" max="72"></label>
+        <button id="wordCaptionBtn">Word-timed captions from voice</button>
+      </div>
+      <div class="row"><label>Phrase <select id="phrase"></select></label><label>Start frame <input id="cueStart" type="number" min="1"></label><label>End frame <input id="cueEnd" type="number" min="1"></label><button id="retime">Apply timing</button></div><p class="hint">Word-timed captions: paste the script in the Voice panel first, then this splits it across the frames the voice covers.</p>
+    </details>
+
+    <h2 class="tool-group">Framing</h2>
+    <details class="panel">
+      <summary>Camera &amp; layers</summary>
+      <h3>Camera framing</h3>
+      <div class="row" role="group" aria-label="Camera presets">
+        <button data-camera-preset="wide">Wide</button>
+        <button data-camera-preset="close">Close-up</button>
+        <button data-camera-preset="track">Track actor</button>
+        <button data-camera-preset="push">Push in</button>
+      </div>
+      <div class="row"><label>Follow actor <select id="followActor"><option value="">Off</option></select></label></div>
+      <div class="row">
+        <label>Edit <select id="cameraMode"><option value="shot">Current shot</option><option value="motion">Scene camera keyframe</option></select></label>
+        <label>Zoom <input type="range" id="camZoom" min="0.5" max="2.5" step="0.05" value="1"></label>
+        <span id="camZoomVal">1.00×</span>
+      </div>
+      <div class="row">
+        <label>Pan X <input type="range" id="camX" min="-200" max="200" step="5" value="0"></label>
+        <label>Pan Y <input type="range" id="camY" min="-200" max="200" step="5" value="0"></label>
+      </div>
+      <p class="hint">Presets start a shot at the playhead. Push in moves toward the selected actor over one second.</p>
+      <h3>Layers (fixed)</h3>
+      <div class="row">
+        <label><input type="checkbox" class="layerChk" data-layer="bg" checked> Background</label>
+        <label><input type="checkbox" class="layerChk" data-layer="fig" checked> Figures</label>
+        <label><input type="checkbox" class="layerChk" data-layer="fg" checked> Foreground / captions</label>
+      </div>
+    </details>
+
+
+
+  </aside>
+</main>
+
+<section class="timeline-dock" aria-label="Timeline">
+  <div class="track-editor">
+  <div class="timeline-head">
+    <h2>Scene timeline</h2>
+    <div class="row timeline-view-controls"><label>Timeline zoom <select id="timelineZoom"><option value="1">Fit scene</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label><button id="centerTimeline">Center playhead</button></div>
+  </div>
+  <div id="timelineViewport" role="region" aria-label="Scrollable timeline tracks">
+    <div id="timelineContent">
+      <div id="playheadLane" aria-hidden="true"><i id="trackPlayhead"></i></div>
+      <div class="track-row ruler-row"><span>Frame</span><div id="frameRuler" title="Click to seek to a frame"></div></div>
+<div class="track-row"><span>Rehearsal</span><div id="rehearsalLane" title="Drag to mark a range. Drag the band to move it or either edge to trim."><div id="rehearsalBand" hidden><i data-edge="start"></i><i data-edge="end"></i></div></div></div>
+  <div class="track-row"><span>Voice</span><canvas id="waveform" aria-label="Voice waveform" hidden width="540" height="56"></canvas></div><div id="trackRows"></div>
+    </div>
+  </div>
+  <input id="seek" type="range" min="0" max="0" value="0" aria-label="Scene playhead">
+  <div class="row range-tools"><label>In <input id="rangeIn" aria-label="Rehearsal first frame" type="number" min="1" step="1"></label><label>Out <input id="rangeOut" aria-label="Rehearsal last frame" type="number" min="1" step="1"></label><button id="editRange" disabled>Edit range</button><button id="loopRange">Loop range</button><button id="exportRange" disabled>Export range WebM</button><button id="clearRange">Clear range</button></div>
+  <div class="row clip-tools"><button id="splitShot">Split shot at playhead</button><button id="removeCut">Remove preceding cut</button><button id="loopBlock">Loop selection</button><button id="removeBlock">Remove selection</button></div>
+  </div>
+  <div class="frame-editor">
+    <div class="timeline-head">
+      <h2 id="frameLabel">Frame 1 / 1</h2>
+      <div class="row">
+    <button id="prevFrameBtn">◀ Prev</button>
+    <button id="nextFrameBtn">Next ▶</button>
+      </div>
+    </div>
+    <div id="timeline" role="group" aria-label="Frame thumbnails"></div>
+  <div class="row frame-tools">
+    <button id="addFrameBtn">+ Add frame</button>
+    <button id="dupFrameBtn">Duplicate</button>
+    <button id="delFrameBtn">Delete</button>
+  </div>
+  <div class="row copy-tools">
+    <label>Copy scope <select id="copyScope"><option value="pose">Selected actor</option><option value="scene">All actors + camera</option></select></label>
+    <button id="copyFrameBtn">Copy pose</button>
+    <button id="pasteFrameBtn">Paste pose</button>
+  </div>
+  <details id="poseTiming"><summary>Pose timing</summary>
+    <div class="row"><label><input type="checkbox" id="keyChk"> Key pose at playhead</label><span class="hint" id="poseSpan"></span></div>
+    <div class="row" id="timingControls" hidden>
+      <label>Next pose at frame <input type="range" id="poseEnd"><output for="poseEnd" id="poseEndLabel"></output></label>
+      <label>Transition <select id="curve"><option value="ease">Ease</option><option value="linear">Linear</option><option value="hold">Hold</option></select></label>
+      <button id="inbetweenBtn">Apply timing</button>
+    </div>
+  </details>
+  </div>
+</section>
+
+<footer><span id="status" role="status">Ready</span></footer>
+<dialog id="rangeDialog" aria-labelledby="rangeHeading">
+  <h2 id="rangeHeading">Edit range</h2>
+  <p id="rangeSummary"></p>
+  <form id="rangeForm">
+    <div class="row">
+      <label>Action <select id="rangeAction"><option value="retime">Retime</option><option value="move">Move</option><option value="copy">Copy</option><option value="delete">Delete</option></select></label>
+      <label id="rangeValueLabel"><span id="rangeValueName">New length (frames)</span> <input type="number" id="rangeValue" min="1" step="1" required></label>
+    </div>
+    <p class="hint" id="rangeHelp"></p>
+    <p id="rangeError" role="alert"></p>
+    <div class="row"><button id="rangeApply" class="primary" type="submit">Apply</button><button id="rangeCancel" type="button">Cancel</button></div>
+  </form>
+</dialog>
+<dialog id="filmChooser" aria-labelledby="filmOpenHeading">
+  <h2 id="filmOpenHeading">Open film</h2>
+  <p>Opening a film replaces the current sequence. Save it first to keep a copy.</p>
+  <div class="row"><button id="filmBrowse">Choose film file…</button><button id="filmExample">Use example: The Call → Right on Time</button><button id="filmStory">Under Pressure · 60 s</button><button id="filmCancel">Cancel</button></div>
+</dialog>
+<dialog id="sequenceDialog" aria-labelledby="sequenceHeading">
+  <h2 id="sequenceHeading">Sequence</h2>
+  <p id="sequenceProgress" role="status"></p>
+  <video id="sequenceVideo" controls playsinline hidden></video>
+  <button id="sequenceClose">Close</button>
+</dialog>
+<script src="gif.js"></script><script src="frame-package.js"></script>
+<script src="sample.js"></script><script src="app.js"></script><script src="backgrounds.js"></script><script src="props.js"></script><script src="furniture.js"></script><script src="seating.js"></script><script src="direction.js"></script><script src="tracks.js"></script><script src="shots.js"></script><script src="effects.js"></script><script src="face.js"></script><script src="cast.js"></script><script src="costumes.js"></script><script src="visibility.js"></script><script src="excerpt.js"></script><script src="rehearsal.js"></script><script src="range-edit.js"></script><script src="storyboard.js"></script><script src="bus-voices.js"></script><script src="dialogue.js"></script><script src="subtitles.js"></script><script src="library.js"></script><script src="motion-path.js"></script><script src="timeline-zoom.js"></script><script src="thumbnails.js"></script><script src="stage-tools.js"></script><script src="interactions.js"></script><script src="under-pressure.js"></script><script src="sequence-timeline.js"></script><script src="sequence.js"></script><script src="studio.js"></script><script src="shortcuts.js"></script>
+</body>
+</html>

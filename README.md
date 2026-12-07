@@ -1,0 +1,436 @@
+# Stickman Animator by Agi Agents
+
+Create animated scenes with editable characters, props, camera moves and dialogue. Open `index.html` in Edge or Chrome to start. The hand-drawn character design is based on Agi’s sketch.
+
+## Who can use it?
+
+This release is **free for personal use and non-commercial teaching and learning**. You can share your own non-monetised animations without adding a credit. You retain your rights in your original work.
+
+**Commercial use requires a separate paid written licence from Agi Agents.** This includes monetised videos, sponsored posts, client work, business use and paid courses. If you decide to monetise a personal project later, get permission first.
+
+The source is available for inspection and private modification under the [full licence](LICENSE). The free licence does not allow resale, republishing the editor or distributing its assets separately.
+
+## Start with a scene
+
+In **Project**, choose **Play phone pickup** to watch *The Call*, an eight-second scene with props, camera cuts and sound. **Play bus-stop demo** opens *Right on Time*, a two-character exchange with editable gestures and dialogue. Use **Save new copy** in the Project library or **Download project** before switching demos to keep a separate copy.
+
+**Project** opens at the top of the sidebar. Expand **Project library** for named copies, reusable **Scene templates** and **Sequence**. **Export** sits directly below **Project** and shows the current scene’s output size. Change **Stage** below the canvas to see that size update. Use **Sequence → Export video** for a whole film.
+
+Find **Pose & figures**, **Props**, **Cast**, **Face** and **Action library** under **Animation**. **Sound & text** groups voice, dialogue, effects and captions. **Framing** contains **Camera & layers**. Click a section heading to open it or fold it away.
+
+**Undo** and **Redo** are beside the animator name. Status and save messages appear along the bottom. On wider screens the frame counter, thumbnails and pose controls sit to the right of **Scene timeline**. On narrow screens, scroll below the tracks to find them.
+
+Press **Pause** to edit. Drag the scene slider, click the waveform, or choose a frame thumbnail to seek. The frame counter starts at 1. At 12 fps, 12 frames make one second.
+
+The **Voice**, **Phrases**, **Dialogue** and **Face** rows appear when they have content. Actor and **Sound effects** rows stay available as drop targets. Drag a block to move it, or drag its edge to trim it.
+
+During playback, the vertical playhead lines up the voice waveform with the actor and sound tracks. If the browser briefly stalls, the preview can show a missed pose on the next refresh while the voice keeps playing. After a longer interruption, the picture jumps to the current time. Turn off **Loop** to stop on the last pose. Changing the frame rate pauses the preview so you can restart at the new speed.
+
+The thumbnail strip shows eight frames at a time. To check a pose, drag a joint on the stage and release it, then click nearby thumbnails to see how the movement reads. The stage follows your hand while you drag. On release, the strip updates every affected preview, including later frames that hold the same pose. Recently visited thumbnails are reused automatically as you scrub back and forth.
+
+## Edit from the keyboard
+
+Click the stage or Tab to **Animation stage**. Choose **Shortcuts** beside the playback controls, or press **?**, for the in-editor reference. Escape closes it. Text fields and sliders keep their normal keys, and a focused dialogue cue, face cue or cut divider keeps its arrow-key timing controls.
+
+| Keys | Action |
+| --- | --- |
+| Space | Play or pause |
+| Left / Right arrow | Pause and step one frame |
+| Shift + Left / Right arrow | Jump to the previous or next cut; at the outer boundary, jump to the first or last frame |
+| Home / End | Jump to the first or last frame |
+| I / O | Mark the current frame as the rehearsal range’s In or Out point |
+| L | Play the marked range on repeat |
+
+Try this in **Play phone pickup**: focus the stage, press **Home**, then **Shift + Right** to reach the close-up on frame 19. Press **I**, advance several frames with **Right**, press **O**, then **L** to rehearse the pickup. Press **Space** to pause.
+
+## Zoom in on timeline edits
+
+Open **Play phone pickup**, pause, and seek to frame 25, where the phone attaches to the hand. Under **Scene timeline**, set **Timeline zoom** to **4×**. The view centres on the playhead. Scroll horizontally to inspect nearby frames and vertically to compare the sound and prop tracks. The frame ruler, waveform, rehearsal band and character tracks all use the same scale.
+
+Click the **Frame** ruler to seek. If you scroll away, **Center playhead** brings the current frame back into view. **Fit scene** restores the overview. Zoom affects editing only; the scene duration and exported framing stay the same.
+
+## Rehearse a few seconds across tracks
+
+Choose **Play phone pickup**, pause, and click **Loop range**. The demo opens with frames 1–27 marked in the **Rehearsal** row. Each pass starts before the ring and includes the glance, reach and pickup. Press **Pause** when you want to edit.
+
+- Drag across an empty part of the Rehearsal row to mark a range in either direction. Drag the highlighted band to move it or an edge to trim it.
+- For precise timing, type the first and last frame into **In** and **Out**. Both endpoints play. For example, set In to 1 and Out to 12 to isolate the glance before most of the reach.
+- Use **Loop range** for this marked interval, or **Loop selection** for a single selected phrase, sound or action. **Clear range** removes the rehearsal mark.
+- Choose **Export range WebM** beside **Loop range** to download the marked frames and their audio. For a first clip, use the phone demo’s frames 1–27. At 12 fps that gives 2.25 seconds. A range starting mid-ring includes the part of the sound heard from that frame onward.
+- Keep the editor tab visible during recording. The range filename includes its first and last frame numbers. The mark is saved with the project, and **Export WebM** in the Export panel records the full scene.
+
+## Edit several frames together
+
+Select the actor and mark **In** and **Out** on the **Scene timeline**, or drag across the **Rehearsal** row. Both endpoints count. Click **Edit range** to see the actor’s name and selected frames.
+
+- **Retime** changes the **New length (frames)**. Increasing the length slows the movement. The editor fills in the extra poses and keeps the prop in the hand.
+- **Move** removes the poses and inserts them at **Start at frame** in the resulting track.
+- **Copy** inserts a second set of poses at **Start at frame**, shifting later poses forward.
+- **Delete** removes the poses and closes the gap. Choose **Delete frames** to commit.
+
+Choose **Apply** for a retime, move or copy. The highlighted range follows the edit. **Undo** reverses the entire operation, including prop contacts. Other actors, audio, captions and camera keys keep their scene timing. Keep action blocks together when moving or copying them. To retime a library action, drag its block edge.
+
+**Slow the automatic coffee pickup.** Start with **Scene templates → Bus stop → New from template**. On frame **1**, choose **Coffee cup** in **Props** and click **Pick up**.
+
+1. Set **In** to **19** and **Out** to **34**. The walk ends at the first marked pose.
+2. Click **Edit range**, choose **Retime**, enter **31** for **New length (frames)** and click **Apply**. The new range is **19–49**. The time between its first and last poses has doubled.
+3. Click **Loop range** to review the reach and lift. The right hand grips the handle on frame **31**. The cup rises upright and reaches its final height on frame **49**. The full scene lasts eight seconds.
+
+## Time a sound to the phone pickup
+
+1. Open **Play phone pickup** and pause. Find **Phone ring** on the **Sound effects** row. It starts on frame 4 and ends on frame 24. On frame 25 the phone attaches to the hand and the ring is silent. Watch the close-up as the handset turns upright beside the caller’s ear.
+2. Click the ring block to audition its interval with the scene mix. Choose **Loop selection** to repeat that interval. To hear the transition into silence, start ordinary playback a few frames before the block ends.
+3. Drag the middle of the block to move the whole recording. Drag the left edge to skip the beginning of the recording, or the right edge to shorten the ending. Pull an edge back out to restore available audio. Clips on the effects row need separate time ranges.
+4. Select a clip, then adjust **Selected clip volume** in the **Sound effects** panel. The **Bench tap** starts on frame 74, when the phone touches the seat. Move it two frames later and play the release to hear the difference. **Undo** restores the timing.
+5. To place another sound, pick **Phone ring** or **Bench tap**, seek to a free range and click **Add at playhead**. You can also drag that button onto the effects row. **Import sound** adds a browser-readable audio file to the project's sound menu. Choose where to place it afterward. Select a block and choose **Remove selection** to remove that instance.
+
+## Walk to a destination
+
+1. Pause on the starting frame and select the actor in **Pose & figures**. Click **Walk to**, then click the floor where you want the actor to stop. Press **Esc** or click **Walk to** again to cancel before choosing a spot.
+2. The playhead moves to the landing frame. Step back to review the walk. Distance, leg length and scene FPS determine how many frames it takes. The generated poses are editable. **Undo** removes the whole walk in one step.
+3. Use a clear stretch of the actor’s track. The walk replaces body movement over those frames and extends the track if needed. Later poses move relative to the landing. Whole-body actions and upcoming pickups need enough room for the walk to finish first.
+
+**Try the coffee run.** Choose **Play bus-stop demo**, pause on frame **1** and select **Commuter**. Click **Walk to**, then click the brown cup on the shelf. For a prop with a planned pickup, the actor walks to the standing position used for that grip. In this scene the commuter arrives on frame **19**. Return to frame **1** and play. He checks his watch, looks at the cup, takes the handle on frame **51** and lifts it upright by frame **59**. For a new pickup, select the stage prop in **Props** and click **Pick up** to generate both the walk and the lift.
+
+## Save a character to cast and reuse it
+
+1. In **Project**, choose **Play phone pickup**, then pause. In **Cast**, the selected character is **Caller**. His classic proportions, tufted hair, green coat and watch are the look used in both demos.
+2. Choose **Save to cast**. This saves the selected character’s name, proportions, hair, outfit, main and trim colours, imported costume artwork and fit, watch and figure color in this browser. Saving again under the same name updates that library entry. Give a variant a different **Character name** to keep both.
+3. Choose **Play bus-stop demo** to see the worked example. The caller stands on the right; the curly-haired commuter wears a rust coat. The caller walks in from the right, stops on frame 24, then begins his wave on frame 27. Pause and click **Wave** on the caller’s action track to inspect or retime the gesture.
+4. To add another instance yourself, choose **Caller** under **Saved characters** and click **Add from cast**. The editor selects the new actor. Drag the hip to place him. In **Action library**, pick **Wave**, set **Frames** to 28 and choose **Place at playhead**. The new actor starts with a fresh pose and track.
+5. Use **Proportions**, **Hair**, **Outfit**, **Main**, **Trim** and **Watch** to edit the selected instance. Hands and attached props follow the chosen limb lengths. Other actors keep their own appearance.
+
+### Dress a character
+
+1. Choose **Play phone pickup**, pause on frame **50**, then open **Animation → Cast → Outfit**. Try **Hoodie**, **Suit**, **Jersey**, **Overalls** and **Raincoat**. The outfit applies to the whole scene. The caller keeps the phone at his right ear while his left arm waves.
+2. Change **Main** or **Trim**. Each outfit remembers its colours for that character. Choose **Coat** for the original look, or **Stick figure** to go without clothing.
+3. For your own design, choose **Import…** and select a PNG or WebP showing the front of the garment from shoulders to hips. Use a transparent background and leave out the head, arms and legs. The editor trims transparent padding, fits the artwork to the torso and stores a PNG up to 512 pixels on its longest side. A full-body photo won’t turn into moving limbs.
+4. Adjust **Width**, **Height** and **Up / down**. Set **Sleeves** to **None**, **Short** or **Long**. With sleeves enabled, **Main** colours the sleeves and **Trim** colours the cuffs. The imported print keeps its own colours.
+5. Switch away and choose **Custom** to wear it again. **Replace image** changes the artwork and resets the fit. To keep more than one design, give each version a different **Character name** and choose **Save to cast** before replacing the image. In another scene, choose it under **Saved characters** and click **Add from cast**.
+
+**Download project** and **Save film** include imported costume artwork and fit settings. Keep a portable copy if you want to reuse it outside this browser.
+
+The cast library is local to the browser. **Caller** is included on first use. A downloaded project carries the appearance of each actor in its scene. To reuse a character on another device, open that project there, select the actor, and choose **Save to cast**.
+
+## Time a character’s entrance or exit
+
+Pause the scene and seek to the frame where the character should appear. Choose **Add from cast**. The new actor appears from that frame onward. In **Play bus-stop demo**, the caller’s **Stage** row changes to **On stage** on frame 7. His changing poses and hip position carry him in from the right; the stage cue controls visibility.
+
+To make an actor leave, select them, seek to the first frame where they should be absent, then choose **Exit at playhead** in **Cast**. **Enter at playhead** brings the actor back at a later frame. To delay an existing actor’s first appearance, set an exit on frame 1 and an entrance at the desired time.
+
+Click a segment on an actor’s **Stage** row to inspect its start. **Remove stage cue** removes the change at that frame. While an actor is off stage, attached props are hidden with them. A prop released onto the stage stays visible.
+
+## Choose a background
+
+Click **Backgrounds** below the stage and choose a picture. It changes the whole scene and keeps your actors, props, timing and camera moves. **Close** or **Esc** leaves the scene alone. Use **Undo** to go back after a change.
+
+- Outdoors you can choose **Sunny park**, **Outside a house**, **Beach**, **Mountain lake**, **City at dusk**, **Park bench** or **Bus stop**.
+- Indoors you can choose **Living room**, **Kitchen** or **Home office**.
+- To use your own artwork, choose **Import background image**. For a plain backdrop, pick a swatch and click **Use colour**. **Clear background** returns to white.
+
+**Try it in The Call.** Choose **Play phone pickup**, pause and press **Home** with the stage focused. Open **Backgrounds** and choose **Home office**. The phone now rests on the desk. Press **Play** to check the pickup and wave. Choose **Park bench** to return outdoors. Furniture belongs to the illustration, so check where your props sit when changing locations. Use **Props → Place on desk** to align a stage prop with the desk, or drag the prop to fine-tune its position.
+
+The location is saved with projects and scene templates. A picture alone does not add demo actors or props. For the complete coffee setup, start from the bus-stop template.
+
+## Pose and reuse movement
+
+**Choose a direction.** Select the actor, pause on the frame where the turn should happen, and open **Pose & figures → Facing**. Choose **Front**, **Right** or **Left**. The change holds until the next turn. It keeps the same hand on any held object. Set the direction before generating a sit or sip so the knees and the cup movement match the view. **Facing** changes which way the actor looks. The walking destination determines which way the actor travels.
+
+Select a character, then drag its hip to move the body or its hand or foot to bend the limb. Use **Pin left foot** or **Pin right foot** while moving the hip to keep a foot planted within reach. The **Onion** control shows adjacent poses while you edit. The stage and exported frames show the feet without hatch marks underneath.
+
+For a precise hand adjustment, pause *The Call* on frame 25 and set **Stage view** below the canvas to **2×** or **4×**. Scroll to the hand and drag the joint as usual. Choose **Fit** to see the whole stage again. This magnification affects only the editing view.
+
+**Copy a pose or a scene frame.** Below the thumbnails, **Copy scope → Selected actor** gives you **Copy pose** and **Paste pose**. You can select another actor before pasting. For a two-person composition, choose **All actors + camera**, click **Copy scene frame**, seek to the destination and click **Paste scene frame**. This applies each actor’s body pose, on-stage visibility and the camera framing at that one frame in the same cast. Dialogue, face cues, props, and timed titles still play on their own tracks. Use **Undo** to restore the previous composition.
+
+**Time a gesture.** In **New project**, the character starts standing with both arms relaxed. Click **Duplicate**, choose **Point** in **Pose & figures**, then click **Prev**. Open **Pose timing** below the frame buttons. Drag **Next pose at frame** to **13**, choose **Ease**, and click **Apply timing**. At 12 fps the character takes one second to point. Try **Hold** for a sudden point on frame 13, or **Linear** for a steady movement. You can adjust the slider one frame at a time with the arrow keys.
+
+To use your own poses, pause on each endpoint and check **Key pose at playhead**. Seek to the first pose or any frame between them to edit that transition. Applying timing redraws the selected actor’s body movement across that span. Moving the endpoint earlier holds the arriving pose until its former frame. Later marked poses, spoken lines, mouth shapes and caption times stay in place. Action blocks continue to control the body during their own intervals.
+
+To inspect a movement, open **Play phone pickup**, pause on frame 34, and choose **Pose & figures → Motion path → Right hand**. Solid orange traces earlier positions and dashed blue shows upcoming positions. Each dot is one frame: wider gaps mean faster movement, while a held pose stacks dots in one place. Use **Frames each side** to inspect 6, 12 or 24 frames in each direction. Step with the arrow keys on the stage or drag the hand to see the path update. The guide follows the selected actor and stops at shot cuts and off-stage gaps. It appears only on the paused editing stage.
+
+In **Action library**, choose an action, set its length in frames and choose **Place at playhead**, or drag the button onto a character's track. Slide an action block to retime it. Drag an edge to stretch or compress its motion. To save a custom gesture, seek to its first frame, enter its frame count and name, and choose **Save range from playhead**.
+
+**Wave while holding the phone.** Choose **Play phone pickup**, pause, and click **Caller hello** on the caller’s action track. Open **Action library**. The block uses **Apply to → Left arm** with **Blend edges** checked. Click **Loop selection** to watch frames **41–59**. The caller lifts his left hand from his hip, waves, and rests it back on his hip while his right hand keeps the phone at his ear. Pause on frame 41 and toggle **Blend edges** to compare the starting poses.
+
+**Blend edges** eases a selected action in and out over up to three frame intervals at each end. The middle plays at full strength. Repeat blocks blend only at the beginning and end of the entire block. One- and two-frame blocks keep their authored poses. New actions start with blending off.
+
+For your own gesture, place an action, then choose **Left arm** or **Right arm** under **Apply to**. The block uses the matching arm from the saved movement, including its wrist turn if recorded. The shoulder follows the actor’s underlying pose. **Whole body** is the default for new blocks and older projects. Changing **Apply to** affects just the selected block.
+
+To keep the original pace when placing an action, turn on **Repeat motion**. In **Play bus-stop demo**, pause, select **Caller**, and seek to frame 55, just after his first wave. Choose **Wave**, set **Frames** to **56**, enable **Repeat motion**, and click **Place at playhead**. Click **Loop selection** to rehearse the block. You’ll see two 28-frame waves, with the caller’s dialogue still at its original time.
+
+A repeating block has a ↻ beside its name. Drag its right edge to shorten the last cycle or add more movement within the timeline. **Walk** repeats its eight-frame stride and travels forward on every pass. **Mirror** reverses its direction. For a custom action, each pass carries forward the change in hip position from its first pose to its last. Turn **Repeat motion** off to stretch a newly placed action once across the whole block.
+
+**Carry a gesture into another short.** In the bus-stop demo, select **Caller**, pause on frame 27, and set **Frames** to **28**. Name the range **Caller hello**, choose **Save range from playhead**, then **Keep for other projects**. Open **Play phone pickup**, pause, and seek to frame **89**, after the phone is back on the bench. Choose **Caller hello** under **Browser library** in the same Action menu. Set **Frames** to **28** and choose **Place at playhead**. The wave ends on frame 116 in the final wide shot. Placing the gesture also adds a copy to the destination project, so **Download project** carries it to another device. To tidy the shared list, select its browser entry and choose **Remove from browser library**. Placed gestures and project copies stay available.
+
+## Animate facial expressions
+
+Select a character, pause at the frame you want, and open **Animation → Face**. The head remains draggable while its red handle is hidden for a clearer view. Each change belongs to the selected character.
+
+1. Try **Play phone pickup**, pause and go to frame **47**. Choose **Happy**, then set **Intensity** to **75%**, **Mouth opening** to **35%** and **Frown / smile** to **85%**. Move the last slider left for a frown. Intensity scales the whole expression.
+2. Go to frame **56** and choose **Sad**. Step back a few frames to see the transition. **Ease in** blends toward the selected expression over roughly a quarter second, reaching it on the marked frame. Turn it off on that cue for an instant change. The expression holds until the next one.
+3. Try **Neutral**, **Angry**, **Surprised**, **Nervous**, **Thinking** or **Laughing**. Clicking a preset replaces the expression settings on that frame. **Neutral** returns to a relaxed face. **Remove face cue** deletes the changes at that frame and reveals the previous expression.
+4. Open **Fine-tune** to adjust **Eye opening**, **Head tilt**, the gaze sliders and **Brows**. **Automatic** uses the expression’s brows. Choosing another preset keeps the gaze target and resets the brows to **Automatic**.
+5. Use **Add blink** or **Add nod** for a timed reaction. Both can share an expression cue. **Auto blink** and **Subtle gaze** apply to the selected character throughout the scene. They repeat at the same frames on playback and export.
+
+**Mouth opening** controls the resting mouth. During dialogue, baked lip-sync and manual **Mouth at playhead** corrections control the opening while the expression shapes the lips. A closed-mouth correction can still smile or frown. Choose **Clear lip-sync** to clear the selected actor’s frame-based mouth values. Dialogue corrections have their own **Reset this frame** control.
+
+### Direct a glance, a brow reaction or a blink
+
+In **Play phone pickup**, pause and step through the first second. The ring begins on frame 4. On frame 6 the caller looks down and right toward the bench and raises his brows. His hand starts moving on frame 12. During the call he blinks, then raises one brow.
+
+1. Select the character and seek to the frame where the reaction should begin.
+2. Under **Face → Fine-tune**, move **Gaze left / right** or **Gaze up / down**, or choose a **Brows** expression. Moving the second slider right aims the pupils down. Each change sets a cue at the playhead. The gaze and brows hold until the next look cue.
+3. Choose **Add blink** for a brief close-and-open motion. A blink can share a frame with a gaze or brow change. Mouth animation and lip-sync have their own controls.
+4. Click a cue on the character’s **Face** row to inspect it. Drag the cue, or focus it and use the arrow keys, to move it between neighbouring cues. In the demo, try moving the frame 6 cue to frame 9, then play from the beginning to see how a later glance changes the reaction.
+5. To clear the changes on one frame, select its cue and choose **Remove face cue**. **Undo** restores it.
+
+## Time a conversation
+
+Open **Play bus-stop demo** and choose **Loop range** to rehearse the exchange after the bus passes. The caller asks “Was that our bus?” on frame 64. The commuter answers “Yep” on frame 82. Pause and drag the middle of **Yep.** on **Commuter · Dialogue** six frames to the right, to frame 88. For a precise nudge, focus the dialogue block and press an arrow key once per frame. Loop again to hear the longer pause. The baked mouth movement travels with the recording.
+
+**Correct a single mouth pose.** Select **Yep.**, let its audition finish, and seek to a frame inside the line. Open **Dialogue** and set **Mouth at playhead** to zero to close the mouth. The correction follows that instant in the recording when you move or trim the line, and survives **Bake line lip-sync**. Choose **Reset this frame** to restore the baked mouth opening. Away from the selected line, the slider returns to **Voice & lip-sync**. If a line is active for the current actor, its name appears beside the slider. Otherwise the slider edits the actor’s pose.
+
+To make your own exchange:
+
+1. Pause at the first frame of a line. In **Dialogue**, choose the **Speaker**, type an optional **Line label**, then choose **Import line at playhead** and select the recording.
+2. Click **Bake line lip-sync** to generate mouth openings for that speaker from the volume of this recording. The line overrides the speaker’s posed mouth only during its own frames.
+3. Click a dialogue block to audition it. Drag its middle to move it or its edges to trim. Each speaker has a separate row. Different speakers can talk over each other.
+4. To correct the speaker, select the block, choose another **Speaker**, then click **Assign selected line to speaker**. To delete the line, choose **Remove selection**.
+
+Project downloads include the recordings and baked mouth timing. Full-scene and rehearsal-range WebMs mix dialogue with voice, music and sound effects.
+
+## Subtitle a conversation
+
+Choose **Play bus-stop demo** to see the caller’s question and the commuter’s reply with their speaker names. Under **Captions & text**, **Show dialogue subtitles** displays captions in preview and rendered video. **Include speaker names** applies to both the picture and SRT file.
+
+Click a dialogue block, edit **Selected line subtitle**, then press Tab to apply. Dialogue subtitles use the words you enter; the editor does not transcribe audio. Clear the text to omit that line. Moving or trimming a block updates the caption times. When two speakers overlap, both lines appear together.
+
+For an editable subtitle file, choose **Full scene** under **SRT timing** and click **Export dialogue SRT**. To match **Export range WebM**, choose **Rehearsal range** instead. Range subtitles are clipped to the mark and timed from the excerpt’s first frame. Turn off **Show dialogue subtitles** before exporting your video if you plan to add the SRT as a switchable track in another editor.
+
+## Add voice and captions
+
+**Place a title.** The bus-stop demo opens with “Route 18 · 8:05 AM” on frames 1–18. Pause and open **Captions & text → Stage titles**. Pick that title to jump to its first frame, then drag the lettering on the stage. To make another, choose **New title**, enter its text, first and last frame, and size, then choose **Add title**. Both endpoints are included. Select an existing title to **Update title** or **Remove title**. Titles stay in screen space during a camera move and can appear above dialogue subtitles.
+
+Load a voice recording, select the speaking character, then choose **Bake lip-sync from voice**. The mouth opening follows loudness. Use **Mouth at playhead** to correct a frame. Load music separately and set **Music vol** for the background level.
+
+Paste the narration script and choose **Word-timed captions from voice** for a first timing pass. The editor divides the recording among the words. Click a phrase on the timeline to listen, then move or trim it against the waveform to match the delivery.
+
+## Attach and release props
+
+In **Props**, add a phone, cup or envelope, or import a transparent PNG. Pause and drag the visible part of a stage prop to place it. Releasing the pointer sets its position at the playhead. The position holds until the next attachment key. Click a prop to select it, or use **Stage X**, **Stage Y** and **Set attachment key** for precise placement. **Undo** reverses one drag. A hand-held prop follows the hand; select **Stage** and set a key to release it before dragging it independently.
+
+**Try the pickup.** Open **Play phone pickup**, pause, and press **Home** with the stage focused. The phone starts near the left end of the bench seat. The caller’s right arm hangs on the right side of the screen and his left hand rests on his hip. Drag the phone a little to the left along the seat, staying within the caller’s reach. This demo adjusts his reaching arm to meet the new grip on frame **25**. During **Caller hello** on frames **41–59**, his left hand waves while the phone stays beside his right ear. Pause on frame **50** and drag the hand at the phone a few pixels. The elbow keeps its bend as you move the hand. Choose **Undo** to restore the pose. The later release has its own bench position. Scrub back to frame 1 to adjust the starting placement again.
+
+At pickup, select the actor and prop, choose the left or right hand, and set another key. **Grip X** and **Grip Y** specify the point on the object that meets the hand, relative to its centre. Angle is in degrees and Scale 1 is the original size.
+
+### Furniture library
+
+1. Choose **New project** and select **Backgrounds → Home office**. Pause on frame **1**.
+2. Open **Props → Library**. In the **Furniture** group choose **Chair** and click **Add prop**. Repeat with **Desk**. The movable desk replaces the illustrated one while on stage. **Table**, **Sofa** and **Bed** are also available.
+3. Choose **Coffee cup** in **Library**, click **Add prop**, then **Place on desk**. Drag the desk by its drawers. The cup moves with it. Click **Undo** to return both to their starting positions.
+4. With **Coffee cup** selected under **Prop**, choose **Selected actor · right hand** under **Attach to** and click **Pick up**. Click **Stop**, then **Play**. The cup leaves the desk on the lift and stays upright.
+
+Drag furniture on the stage or select it under **Prop**, edit **Stage X**, **Stage Y** or **Scale**, and click **Set position**. A position starts at the playhead. Furniture sits behind the characters. **Remove prop** removes the selected piece. In Home office, removing the last movable desk reveals the original desk.
+
+**Place on desk** and **Place on table** link the object to that piece of furniture. If several surfaces are available, choose one under **Surface** first. Drag the object itself to unlink it. Arrange the furniture before creating the pickup. Moving the desk later moves the resting cup, but the recorded arm movement keeps its original target.
+
+### Face the desk, sit down and drink coffee
+
+1. Start a **New project** at 12 fps and choose **Backgrounds → Home office**. In **Pose & figures**, set **Facing** to **Right**. For a walk to the right, choose **Cast → Outfit → Hoodie** and drag the figure by the hip near the left edge, to the left of where the chair will go.
+2. On frame **1**, open **Props → Library**. Choose **Chair** and click **Add prop**. Repeat for **Desk** and **Coffee cup**. Click **Place on desk**.
+3. In the **Prop** dropdown select **Chair**, then click **Sit down**. The character walks right to the chair, bends both knees and sits facing the desk. Leave the playhead on the seated pose.
+4. Select **Coffee cup** under **Prop**. Choose **Selected actor · right hand** under **Attach to** and click **Pick up**. The right hand takes the handle and lifts the cup upright while the character stays seated.
+5. At the end of the lift, keep **Coffee cup** selected and click **Drink**. The character brings the rim to his lips, tips the cup, takes a sip and lowers it back to the original hold. Click **Stop**, then **Play** to watch from frame 1.
+6. To get up, pause after the sip, select **Chair** again and choose **Stand up**. The character can keep holding the cup. **Undo** reverses each action separately.
+
+**Timing.** The walk depends on the starting position. In the longer preview the character sits on frame **30**, takes the handle on **36**, finishes lifting on **45**, tips the cup on **58** and returns it upright on **71**. If you leave the character in the default position, the corresponding frames are **21**, **27**, **36**, **49** and **62**.
+
+**Drink** appears when the selected actor holds the selected **Coffee cup** in either hand. Start on a steady hold with room before the next movement or attachment change. The action takes 26 frames at 12 fps. Click **Drink** again at the end for a second sip. Changing the direction later does not recalculate an existing sip.
+
+**Sit down** also works with **Sofa** from the furniture library. Select a visible actor and an unoccupied seat. Arrange the furniture before sitting, since the generated poses keep their positions if you move the seat later. If a prop is out of seated reach, move it closer or choose **Stand up** before using **Pick up**. The actor stays seated until you change the pose or stand up.
+
+### Smart props in the Home office
+
+1. Choose **New project**. On frame **1**, open **Backgrounds** below the stage and select **Home office**.
+2. In **Props → Library**, choose **Coffee cup** and click **Add prop**. Click **Place on desk**. The cup rests upright with the handle on the right.
+3. Under **Attach to**, choose **Selected actor · right hand** and click **Pick up**. At 12 fps the hand takes the handle on frame **7** and finishes lifting on frame **16**. The cup stays upright.
+4. Click **Stop** to return to frame 1, then **Play** to review. **Undo** reverses the pickup separately from the placement.
+
+The placement button appears for a stage prop while paused. It follows the background. Try **Place on counter** in **Kitchen**, **Place on bench** in **Park bench**, or **Place on shelf** in **Bus stop** when the shelf is visible. Placement uses the current **Scale** and grip, lays phones flat and avoids other stage props. If there’s no room, reduce **Scale** or move another prop. Placement on illustrated scenery is saved at the playhead and stays fixed when you switch backgrounds. Click the new placement button to realign it.
+
+### Pick up a prop automatically
+
+1. In **Project → Project library → Scene templates**, choose **Bus stop** and click **New from template**. Start on frame **1** with **Commuter** selected.
+2. Open **Props**, select **Coffee cup** and click **Pick up**. The right hand is the default. The cup uses its handle grip and **Lock prop angle** turns on automatically.
+3. The playhead lands on frame **34**. Return to frame **1** and play. The commuter takes four steps, stops on frame **19**, grabs the handle on frame **25** and raises the cup upright by frame **34**. He holds it until you change his pose or release the cup.
+
+**Pick up** appears for a stage prop and a visible actor. To use the other hand, choose **Selected actor · left hand** under **Attach to** before clicking **Pick up**. You can adjust **Grip X** and **Grip Y** for a custom grip. For other props, select a hand and tick **Lock prop angle** to hold the starting angle during the lift.
+
+Start in a clear stretch of the actor’s track. The walk and lift create editable poses and an attachment key. **Undo** reverses the whole pickup in one step. If the prop is too high or low, drag it closer to shoulder height and try again. **Save new copy** keeps the animation in the Project library for later.
+
+### Pose a pickup by hand
+
+**Match a hand to the grip.** Pause on the pickup frame with the prop on the stage. In **Props**, choose the actor’s hand under **Attach to**. Set **Grip X** and **Grip Y** if needed, then click **Match hand to prop**. This poses the selected arm. Check the contact and click **Set attachment key** to make the prop follow that hand. If the grip is outside the arm’s reach, move the actor or prop closer and try again. Newly added coffee cups use the outer edge of the handle as their grip (X **24**, Y **−3**).
+
+**Lock prop angle** appears when you choose a hand under **Attach to**. Tick it, set **Angle °** to **0** for a level cup or enter any tilt, then click **Set attachment key**. The grip follows the hand while the prop holds that angle until the next attachment key. To let the wrist turn the prop again, clear the checkbox and set a key at that frame. **The Call** uses this free rotation to turn the phone from the bench to the caller’s ear.
+
+**Try the coffee pickup.** Choose **Play bus-stop demo**. The commuter walks to the shelf, checks his watch, takes the handle with his right hand on frame **51**, lifts the cup upright by frame **59**, and sets it back on the shelf before releasing it on frame **68**. To try the control yourself, pause on frame 51, select **Commuter** and **Coffee cup**, and click **Remove key**. Choose **Selected actor · right hand**, click **Match hand to prop**, tick **Lock prop angle**, leave **Angle °** at **0**, then click **Set attachment key**. Scrub from frame 50 through 68 to review the contact, lift and release.
+
+At release, pause on the desired frame, choose **Stage**, then set the key. The panel starts with the prop's current position and angle. Click a segment on the prop's timeline row to inspect its attachment.
+
+## Animate two characters together
+
+Open **Pose & figures → Interactions** on a frame where both actors are on stage. Select the first actor in **Pose & figures** and the second under **With**. The editor uses the hands facing each other for a greeting. A pass starts with the hand already holding the prop.
+
+**Pass the coffee cup in Right on Time**
+
+1. Choose **Play bus-stop demo**, pause and seek to frame **59**. Select **Commuter**. He has lifted the cup by its handle with his right hand.
+2. In **Interactions**, set **With** to **Caller** and **Interaction** to **Pass Coffee cup**. Click **Apply interaction**. This replaces the scheduled shelf release on frame **68**.
+3. Review frames **59–71**. Both hands meet at the handle on frame **64**. On frame **66**, the Caller takes the cup in his left hand. The commuter lets go and the Caller draws the cup closer. The angle stays locked throughout.
+4. Click a segment on the **Coffee cup** timeline row to inspect its owner and grip. **Undo** restores the two arms and the shelf release together. Use **Save new copy** to keep this version.
+
+For a ready-made example, open **Project → Project library → Sequence**. Choose **Cup handover** under **Scene to add**, click **Add scene**, then **Edit scene**. Press **Play** to watch just that scene. **Add scene** appends the example to the current film. Select it and click **Remove scene** when you want to restore your previous scene order.
+
+**Try a greeting.** Open **Play bus-stop demo** again and pause on frame **84**. Choose **Commuter** and **Caller**, then **Handshake** or **High-five** and click **Apply interaction**. Use **Undo** to try the other greeting from the same frame.
+
+Choose an interval with both arms free of conflicting actions. If the hands cannot meet, move the actors closer together. A pass appears when the selected actor is holding a prop. It keeps the prop’s grip, scale and starting angle and creates a new attachment key for the recipient.
+
+## Frame shots and cut between them
+
+Open **Camera & layers → Camera framing**. Each preset starts a shot at the playhead. If a shot already starts there, the preset updates it. Use **Undo** to reverse the change.
+
+- **Wide** shows the full stage at the cut.
+- **Close-up** frames the selected actor’s face and upper body.
+- **Track actor** follows the selected character as they move, keeping the view inside the set near an edge.
+- **Push in** eases from the current view toward the selected actor over one second, then holds the new framing. The move shortens to fit before an existing cut. Leave at least two frames and some room to zoom in.
+
+**Try five shots in Right on Time.** Open **Play bus-stop demo**, pause and select **Commuter** in **Pose & figures**. Choose **Track actor** on frame **1** and **Wide** on frame **19**. On frame **45**, click **Push in** to move closer as he lifts the cup. Switch to **Caller** for a **Close-up** on frame **64**. Choose **Wide** on frame **83** for the reply. Return to frame **1** and press **Play**. Click a block on the **Shots** row to revisit its first frame.
+
+
+Seek to the first frame of a new shot and choose **Split shot at playhead**. Under **Camera framing**, choose **Current shot**, then adjust zoom and pan. Click a shot to jump to its start. Drag the divider between shots to retime a cut, or focus it and use the arrow keys to move one frame at a time. **Remove preceding cut** extends the previous framing through the selected shot.
+
+For a smooth push-in, choose **Scene camera keyframe** and set different camera values at two frames. In *The Call*, the close-up starts on frame 19 and the return to wide starts on frame 69. Moving either cut keeps the prop and sound cues at their original times.
+
+For a tracking shot, pause the bus-stop scene on frame 1 and choose **Camera & layers → Follow actor → Commuter**. The current composition becomes the reference. The camera moves with the actor’s hips across that shot, including movement from an action. **Pan X**, **Pan Y** and **Zoom** still adjust the composition. To stop tracking at a cut, split the shot there and set **Follow actor** to **Off** in the new shot.
+
+## Export a storyboard
+
+Open **Play phone pickup** and pause. Under **Export**, choose **Export storyboard PNG** to download the wide, close-up and return-to-wide shots in timeline order. Each panel shows the shot’s inclusive frame range, the still’s frame number and its timecode (hours:minutes:seconds:frames). Frame 1 starts at timecode 00:00:00:00.
+
+The editor uses the middle frame of each shot by default. For a specific pose, seek to it and choose **Use playhead as shot still**, then export again. That choice is saved with the project. If you move a cut past the chosen frame, the panel uses the new midpoint. For scenes with more than 12 shots, choose a **Storyboard page** and export each page individually.
+
+## Keep several projects in the browser
+
+1. Open **Play phone pickup** and pause. In **Project → Project library**, enter **Phone pickup v1** under **Copy name**, then click **Save new copy**. Leaving the name blank uses the scene’s name.
+2. Open **Play bus-stop demo** and save it as **Bus stop v1**. Choose **Phone pickup v1** under **Saved copies**, then **Open copy**. Its actors, shots, media, and rehearsal mark return together.
+3. After editing, click **Update copy** to keep those changes in the open library copy. For a separate version, enter a new name and choose **Save new copy**. A duplicate name is rejected.
+4. Select a name under **Saved copies** to see its thumbnail, duration and local save time. **Save new copy** and **Update copy** capture the current playhead frame, so pause on a pose you recognize. To add a thumbnail to an older copy, open it and choose **Update copy**.
+5. To rename a saved version, select it, enter a **New copy name**, and choose **Rename copy**. You can do this while editing another scene. The scene title and save time stay the same.
+6. Autosave and **Save (browser)** write to a separate recovery slot. A named copy changes only when you update it. Copies stay in this browser; use **Download project** for a backup or to move a scene to another device.
+
+## Start a new animation from a scene template
+
+Open **Project → Project library → Scene templates**. Choose **Bus stop** under **Template** and click **New from template**. The new scene opens paused on frame **1** with the commuter, street, bus-stop sign, shelf and coffee cup. The camera holds the original wide view. The road stays clear until you add your own action.
+
+**Try a different story.** In **Props**, set the cup’s **Stage X** to **365** and click **Set attachment key**. In **Pose & figures**, select **Commuter**, click **Walk to**, then click the pavement just left of the shelf. Use **Save new copy** to keep your animation. Starting from **Bus stop** again restores the original layout.
+
+**Make a template with your own framing.**
+
+1. Open **Play bus-stop demo** and pause. To keep the original animation, save a named copy before starting a new scene.
+2. On frame **25**, choose **Split shot at playhead**. In **Camera & layers**, edit **Current shot** and set **Zoom** to **1.25×** and **Pan X** to **−10**.
+3. Under **Scene templates**, enter **Route 18 studio** in **Template name** and choose **Save as template**. You can save at any frame. The template uses the cast’s opening poses and visibility, plus the first placement of each prop. The cup starts on the shelf even if you save during the lift.
+4. Select **Route 18 studio** and choose **New from template**. Step from frame **24** to **25** to see the saved cut. The new project keeps the stage size, frame rate, background, imported artwork, prop grips, camera keyframes and shots. **Follow actor** tracks the new performance.
+
+You can now create fresh movement, hand attachments, dialogue, titles and sound. Custom templates live in this browser. **Remove template** removes the selected custom setup after confirmation. Existing projects keep their own copies of the scene.
+
+## Join scenes into a film
+
+Open **Project → Project library → Sequence**. The starter order is **The Call** followed by **Right on Time**. Choose **Play sequence** to prepare the film and open its player. Use the player controls to pause or scrub. The caller’s last wide shot dissolves into the bus-stop opening title from **7.5 to 8.5 seconds**. The film ends at **16 seconds**. **Close** returns to your editing frame.
+
+To use your own work, choose **Save new copy** in Project library. Under **Sequence**, pick that copy in **Scene to add** and click **Add scene**. Click a thumbnail in **Scene order** to select it. Each row shows the scene’s start time and duration. For example, **0:08 · 8 s** means the scene starts eight seconds into the film and runs for eight seconds. With four or more scenes, use the list above the thumbnails to jump to a scene. **Remove scene** affects only the sequence. The browser remembers the order, including an empty list. Each added copy keeps the version you picked. To include later edits, update the library copy and add it again.
+
+**Try reordering.** Drag the **Right on Time** thumbnail above **The Call** and release when the line appears at the top. On a touchscreen, drag the dotted grip or the picture. Press **Escape** during a drag to cancel. Drag it back below **The Call** to restore the original dissolve. You can also select a scene and use **↑** (Move up) or **↓** (Move down).
+
+**Choose a transition.** The **Transition in** menu between two thumbnails controls how the lower scene begins. Choose **Dissolve** to blend the two pictures, **Fade through black** to darken the first shot to black and bring up the second, or **Cut** for an instant switch. Click **Play sequence** and scrub around **8 seconds**. At that point a dissolve shows both scenes equally and a fade shows black.
+
+The transition lasts one second, centred on the join. It shortens automatically for scenes under one second. Sound cues and total film length stay on their original timeline. New scenes start with **Cut**. Each transition moves with its scene and takes effect when that scene has a predecessor.
+
+**Export the film.** In **Sequence**, choose **MP4** under **Format** and click **Export video**. Keep the tab visible until **MP4 exported** appears. The browser saves the whole film with sound as `stickman-sequence.mp4`. **WebM** is the default. In browsers without MP4 recording support, **Export video** saves WebM directly.
+
+To check the example, open **The Call** followed by **Right on Time** and export it. Play the 16-second film and listen for the phone ring. Look for the blended picture at **8 seconds**. Both lines of dialogue play near the end.
+
+The first scene sets the film’s dimensions. Other aspect ratios fit inside that frame with black bars. Scenes keep their own frame rates, cuts, titles, captions, dialogue, music and effects. The sequence edit and preview are separate from the open scene.
+
+**Save and reopen an editable film.** Choose **Save film** to write one `stickman-film.json` file containing every scene in order, its transition, poses and timing, and its embedded images and recordings. In a fresh browser, open **Project → Project library → Sequence → Open film → Choose film file…** and select it. Opening a film replaces the current sequence. Save the current film first if you want both versions.
+
+To change the cup lift, select **Right on Time** under **Scene order** and choose **Edit scene**. Pause on frame **59**, when the cup is raised, and drag the commuter’s right hand. The example’s **Lock prop angle** key on frame **51** keeps the cup level as you edit the lift. Step through the neighbouring frames to shape the lift and hold. **Update scene** stores the edit in that sequence entry. **Play sequence**, **Save film**, and **Export video** also include current edits to the scene you opened from Sequence. The cup lift is around **12.83 seconds** into the film. The transition stays centred at **8 seconds**.
+
+### Watch and edit Under Pressure
+
+1. Open **Project → Project library → Sequence**. If you want to keep your current sequence, choose **Save film** first. Opening another film replaces the current sequence.
+2. Choose **Open film → Under Pressure · 60 s**. You’ll see six scenes totalling **60 s**. Choose **Play sequence** and let the editor prepare the film. The phone ring, footsteps, passing bus and two recorded lines have sound. The rest of the conversation uses speech bubbles.
+3. Choose **Close** to return to the editor. Select **The one that got away** in **Scene order**, then **Edit scene**. At frame **45** the cup changes hands. Step through the transfer with **Prev** and **Next**. The handle stays in the caller’s left hand as the bus passes.
+4. In the same scene, select **Caller** and open **Animation → Face**. **Surprised** is selected at frame **55** and **Sad** at frame **86**. Change either preset to try a different reaction. In the last scene, **Under pressure**, the commuter laughs and both characters finish with a smile.
+5. Choose **Update scene** after editing. **Save film** keeps the editable version. **Export video** renders all six scenes together. Opening **Under Pressure · 60 s** again gives you a fresh copy of the original.
+
+| Start | Scene | What to look for |
+| --- | --- | --- |
+| 0:00 | The appointment | Phone pickup at the park bench |
+| 0:08 | The rehearsal | A dissolve to the bus stop and a push toward the candidate |
+| 0:18 | A spare coffee | A stranger arrives with a cup |
+| 0:28 | The one that got away | The handoff, passing bus and two spoken lines |
+| 0:38 | Finch & Co. | Alternating close-ups |
+| 0:50 | Under pressure | The final question and a nervous toast |
+
+**Use the example without a file.** Anyone with this version of the animator can choose **Open film → Use example: The Call → Right on Time**. This opens a working copy with the dissolve and higher cup lift. You can return to the built-in version through the same menu after making your own edits. To give someone your edited version, share the file produced by **Save film**.
+
+## Save, reopen and export
+
+- **Save (browser)** writes the current project to this browser's save slot. The editor also autosaves edits. Choose **Load saved** to recover that slot.
+- **Download project** creates a portable JSON file containing the animation, shots, prop images, captions, actions, voice, music and imported effects. **Open project** restores it. If an embedded recording or image cannot be read, your current scene stays open at the same frame. Check the status message, then choose another copy. Use downloaded files to keep multiple projects or versions.
+- **Export WebM** saves the full scene with its audio mix. In Edge with the supported video and audio encoders, the editor writes each scene frame with its timestamp and stores the movie duration. You can scrub directly to a cut or gesture in the downloaded movie. Browsers using the live-recording fallback need the tab visible until recording finishes. **Export range WebM** saves only the marked rehearsal interval.
+- Choose **Export GIF** for a silent loop, **Export PNG frame** for a still, or **Export PNG sequence** for individual frames.
+- **Export frames + audio** packages the full scene in one ZIP. Extract it, import the numbered PNGs in the `frames` folder as an image sequence at the frame rate in the ZIP filename, and place `mix.wav` at time zero. The 48 kHz stereo WAV contains the same voice, dialogue, music and effects mix as the preview. In *The Call* at 12 fps, the ring ends as the phone attaches on frame 25, exactly two seconds in.
+- **Export MP4** appears when the browser reports a supported MP4 recording format. Keep the tab visible until recording finishes. It records the full scene at the selected stage preset with its audio mix.
+
+## Check editing performance
+
+On Windows with Microsoft Edge and Python 3.10 or later, run `python tests/benchmark.py` from the project folder. It opens a temporary browser profile and plays a 60-second bus-stop scene with two actors and a baked voice track at 12 fps. It reports how many of the 720 frames the editor rendered, how long scrub inputs and joint movements took, and how many thumbnails were repainted. The median is the middle timing. The 95th percentile shows how long the slower inputs took.
+
+Run `python -B tests/benchmark.py --check-costumes` for the outfit gallery, custom PNG and WebP imports, fit, Cast reuse, project and film reopening, and decoded WebM frames.
+
+Run `python -B tests/benchmark.py --check-faces` for all eight expressions, blending, retiming, automatic eye motion, speech corrections and project reopening.
+
+Run `python -B tests/benchmark.py --check-layout` for the editor layout at six screen widths, frame navigation and export dimensions.
+
+Run `python tests/benchmark.py --check-cache` to compare the visible thumbnails pixel for pixel with freshly rendered frames after edits, page changes and project switches.
+
+Run `python tests/benchmark.py --check-workflows` to replay the **Yep.** correction and **Caller hello** walkthroughs, including trimming the line and reopening the destination project. It also checks that failed imports preserve the current frame and undo history.
+
+Run `python -B tests/benchmark.py --check-cameras` to try the four camera presets, split a moving shot, reopen the scene and compare the Sequence and WebM pictures with the editor.
+
+Run `python tests/benchmark.py --check-stage` for stage magnification, title placement, camera follow, scene-frame pasting, the packaged frame and audio checks, and MP4 playback when supported.
+
+Run `python -B tests/benchmark.py --check-interactions` to check the handoff, both greetings, saved copy, Sequence example and decoded WebM.
+
+Run `python -B tests/benchmark.py --check-pickup` to start from **Bus stop**, generate the pickup, exercise all four range edits, reopen the slower lift and check the exported WebM.
+
+Run `python tests/benchmark.py --check-grip` to test **Walk to**, undo, foot contact and the commuter’s grip, reopen the scene, and check the pickup, lift and release in the exported WebM.
+
+Run `python -B tests/benchmark.py --check-templates` to save the bus-stop setup, reopen it after a reload, check the camera and cup, and animate an independent copy.
+
+Run `python -B tests/benchmark.py --check-story` to open **Under Pressure · 60 s**, check the handoff, save and reopen the editable scenes, play the full minute and verify the exported WebM picture and sound. Use `--story-stills` instead for a quick timing and framing check, or `--story-mp4` to check the MP4 recording in a supported browser.
+
+Run `python tests/benchmark.py --check-sequence` to check the thumbnails, drag and keyboard cancellation, saved order, preview, 16-second WebM and, where supported, MP4. The test checks the dissolve in preview and export, the soundtrack, and the black midpoint of a fade.
+
+Run `python -B tests/film-roundtrip.py` to save a film in one Edge profile, open it in a second fresh profile, edit the cup lift and check the downloaded movie on both sides of the cut.
+
+Run `python tests/benchmark.py --check-export` for the end-to-end review. It drags the phone on the bench, checks the pickup on frame 25, reopens both edited projects in a temporary browser profile, and plays the exported WebM. The check compares the decoded picture at both cuts and during the wave, and compares the ring and bench tap with the preview mix.
+
+Run `python tests/benchmark.py --check-timing` to check pose timing, easing, undo and reopening. Run `python tests/benchmark.py --check-actions` for repeating, mirroring and applying gestures to one arm.
+
+Run `python tests/benchmark.py --check-playback` to check the keyboard walkthrough, shortcut help, timing with repeatable short and long delays, along with pause, resume, looping and waveform alignment. The full benchmark also reports the frame numbers skipped and the gaps between browser animation callbacks.
+
+In two consecutive headless Edge runs with GPU acceleration disabled, the updated preview rendered 715 and 719 of 720 frames in 60.05 seconds each. The longest gaps between browser callbacks were 289 ms and 188 ms. Median scrub time was 6.5–6.6 ms and median joint-move time was 0.7 ms. Across 384 scrub inputs, the editor painted 104 thumbnails. Before thumbnail caching, the same test recorded a 20.4 ms median scrub, a 5.7 ms median joint movement and 3,072 thumbnail paints.
+
+In a third run, the browser went as long as 474 ms between callbacks. The editor rendered 706 frames in 60.06 seconds. Jumping straight to elapsed time on those same callbacks would have selected an estimated 701 distinct frames. The benchmark counts frames drawn by the editor. A physical display can present fewer frames.

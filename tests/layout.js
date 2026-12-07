@@ -1,0 +1,50 @@
+'use strict';
+
+// An iframe gives narrow screens their real CSS viewport even when Edge
+// imposes a larger minimum window size on the desktop.
+(async()=>{
+  const checks=[];
+  function check(ok,label){if(!ok)throw Error(label);checks.push(label);}
+  const frame=document.createElement('iframe');
+  frame.style.cssText='position:fixed;inset:0;border:0';
+  try{
+    const loaded=new Promise(resolve=>frame.onload=resolve);
+    frame.src='/index.html';document.body.append(frame);await loaded;
+    const doc=frame.contentDocument,id=name=>doc.getElementById(name);
+    const settle=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    const side=doc.querySelector('.side'),dock=doc.querySelector('.timeline-dock');
+    await id('phoneDemo').onclick();id('stopBtn').click();
+    id('nextFrameBtn').click();
+    check(id('timeline').querySelector('[aria-current="true"]').textContent==='2','Next selects and announces the second thumbnail');
+    id('prevFrameBtn').click();
+    check(id('frameLabel').textContent==='Frame 1 / 96','Prev returns to the first frame');
+    check(id('waveform').hidden,'No empty voice lane in The Call');
+    const rows=()=>[...id('trackRows').querySelectorAll('.track-row>span')].map(s=>s.textContent);
+    check(!rows().includes('Phrases') && !rows().some(name=>name.endsWith(' · Dialogue')) &&
+      rows().includes('Sound effects') && rows().some(name=>name.endsWith(' · Face')),
+      'Unused lanes are hidden while face cues and effect drop targets stay available');
+    check(side.children[1]===id('exportWebmBtn').closest('.panel'),'Export follows Project');
+    for(const [width,height] of [[1440,900],[1366,768],[1024,720],[768,1024],[390,844],[320,640]]){
+      frame.width=width;frame.height=height;
+      for(const panel of side.querySelectorAll('details'))panel.open=true;
+      await settle();
+      const regions=[doc.documentElement,side,dock,doc.querySelector('.stage-bar'),id('timeline')];
+      const overflow=regions.filter(el=>el.scrollWidth>el.clientWidth+2);
+      check(!overflow.length,width+'px fits '+overflow.map(el=>(el.id||el.className||el.tagName)+' '+el.scrollWidth+'/'+el.clientWidth).join(', '));
+      check(id('stage').clientHeight>100 && id('stage').clientWidth>50,width+'px has a usable stage');
+      if(width>900){
+        const tracks=doc.querySelector('.track-editor').getBoundingClientRect();
+        check(id('timeline').getBoundingClientRect().left>=tracks.right,width+'px frames sit beside tracks');
+      }
+    }
+    for(const [format,size] of [['16:9','1920 × 1080'],['1:1','1080 × 1080'],['9:16','1080 × 1920']]){
+      id('presetSel').value=format;id('presetSel').dispatchEvent(new Event('change'));
+      check(id('exportSize').textContent===size,'Export follows '+format);
+    }
+    id('undoBtn').click();check(id('exportSize').textContent==='1080 × 1080','Undo restores the square export label');
+    id('redoBtn').click();check(id('exportSize').textContent==='1080 × 1920','Redo restores the portrait export label');
+    await id('sampleBtn').onclick();id('stopBtn').click();
+    check(rows().filter(name=>name.endsWith(' · Dialogue')).length===2,'Both bus-stop dialogue tracks appear');
+    await fetch('/report',{method:'POST',body:JSON.stringify({ok:true,checks})});
+  }catch(e){await fetch('/report',{method:'POST',body:JSON.stringify({ok:false,error:e.stack,checks})});}
+})();
