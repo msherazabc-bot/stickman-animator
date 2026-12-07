@@ -43,6 +43,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             html = html.replace('<body>', '<body data-mp4="true">')
         if '--story-stills' in sys.argv:
             html = html.replace('<body>', '<body data-stills="true">')
+        if self.server.script == 'release.js':
+            guard = """<script>window.releaseErrors=[];window.addEventListener('error',e=>window.releaseErrors.push(e.message))</script>"""
+            html = html.replace('<head>', '<head>'+guard)
+        if self.server.script != 'release.js':
+            html = html.replace('</body>', '<script>document.getElementById("welcome").close()</script></body>')
         html = html.replace('</body>', f'<script src="tests/{self.server.script}"></script></body>')
         self.send_response(200)
         self.end_headers()
@@ -79,9 +84,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+# Chromium can request the local script files in a burst on a cold profile.
+class EditorServer(http.server.ThreadingHTTPServer):
+    request_queue_size = 64
+
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
-        with http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler,directory=str(ROOT))) as server:
+        with EditorServer(('127.0.0.1', 0), functools.partial(Handler,directory=str(ROOT))) as server:
             server.review = '--check-export' in sys.argv
             if server.review:
                 server.script = 'export-review.js'
@@ -98,12 +107,26 @@ if __name__ == '__main__':
                 server.script = 'backgrounds.js'
             elif '--check-costumes' in sys.argv:
                 server.script = 'costumes.js'
+            elif '--check-acting' in sys.argv:
+                server.script = 'acting.js'
             elif '--check-faces' in sys.argv:
                 server.script = 'faces.js'
+            elif '--check-release' in sys.argv:
+                server.script = 'release.js'
+            elif '--check-workspace' in sys.argv:
+                server.script = 'workspace.js'
             elif '--check-layout' in sys.argv:
                 server.script = 'layout.js'
             elif '--check-workflows' in sys.argv:
                 server.script = 'dialogue-actions.js'
+            elif '--check-storytelling' in sys.argv:
+                server.script = 'storytelling.js'
+            elif '--check-interview' in sys.argv:
+                server.script = 'interview.js'
+            elif '--check-smooth' in sys.argv:
+                server.script = 'smooth.js'
+            elif '--check-smart-camera' in sys.argv:
+                server.script = 'smart-camera.js'
             elif '--check-cameras' in sys.argv:
                 server.script = 'camera-presets.js'
             elif '--check-stage' in sys.argv:
@@ -114,6 +137,8 @@ if __name__ == '__main__':
                 server.script = 'public-library.js'
             elif '--check-direction' in sys.argv:
                 server.script = 'direction.js'
+            elif '--check-bench' in sys.argv:
+                server.script = 'bench.js'
             elif '--check-seating' in sys.argv:
                 server.script = 'seating.js'
             elif '--check-furniture' in sys.argv:
@@ -143,9 +168,15 @@ if __name__ == '__main__':
             args = [str(EDGE), '--headless', '--disable-gpu', '--no-first-run', '--window-size=1440,900',
                     '--autoplay-policy=no-user-gesture-required', '--user-data-dir='+profile,
                     f'http://127.0.0.1:{server.server_port}/benchmark']
+            if '--chrome' in sys.argv:
+                args[0] = str(Path(os.environ['ProgramFiles(x86)'])/'Google/Chrome/Application/chrome.exe')
+            if '--firefox' in sys.argv:
+                firefox = Path(os.environ['ProgramFiles(x86)'])/'Mozilla Firefox/firefox.exe'
+                Path(profile, 'user.js').write_text('user_pref("media.autoplay.default", 0);')
+                args = [str(firefox), '-no-remote', '-headless', '-profile', profile, args[-1]]
             with subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as browser:
                 try:
-                    if not server.done.wait(420 if server.review or server.script == 'story.js' else 150):
+                    if not server.done.wait(420 if server.review or server.script in ('story.js','release.js') else 150):
                         sys.exit('Browser benchmark timed out')
                     inspection = server.result.pop('inspection', None)
                     if inspection and '--inspect-frames' in sys.argv:

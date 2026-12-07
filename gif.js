@@ -15,11 +15,14 @@
     // fast path for the common colours in this app
     if (r > 240 && g > 240 && b > 240) return 255; // white-ish -> last grey
     if (r < 20 && g < 20 && b < 20) return 0;
-    var best = 0, bd = 1e9, i, d, c;
-    for (i = 0; i < 256; i++) {
-      c = PALETTE[i];
-      d = (r - c[0]) * (r - c[0]) + (g - c[1]) * (g - c[1]) + (b - c[2]) * (b - c[2]);
-      if (d < bd) { bd = d; best = i; if (d === 0) break; }
+    // The palette is a regular RGB cube followed by a rounded grey ramp.
+    // Compare only the closest cube colour and the two adjacent greys.
+    var best = Math.round(r/51)*36 + Math.round(g/51)*6 + Math.round(b/51);
+    var c = PALETTE[best], bd = (r-c[0])**2 + (g-c[1])**2 + (b-c[2])**2;
+    var lo = 216 + Math.floor((r+g+b)*13/255);
+    for (var i=lo; i<=Math.min(255,lo+1); i++) {
+      var v=PALETTE[i][0], d=(r-v)**2+(g-v)**2+(b-v)**2;
+      if(d<bd){bd=d;best=i;}
     }
     return best;
   }

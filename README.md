@@ -1,6 +1,8 @@
 # Stickman Animator by Agi Agents
 
-[![Stickman Animator by Agi Agents. Watch the 18-second demo.](media/github-cover.png)](media/stickman-animator.mp4)
+**Public beta** · [First animation](#make-your-first-wave) · [Record a line](#record-and-edit-a-line) · [Personal and educational licence](LICENSE)
+
+[![Stickman Animator by Agi Agents. Watch the 18-second demo.](media/github-cover.png)](https://msherazabc-bot.github.io/stickman-animator/media/stickman-animator.mp4)
 
 **[Open Stickman Animator online](https://msherazabc-bot.github.io/stickman-animator/)** · [Public library](#public-library)
 
@@ -8,9 +10,9 @@ Create animated scenes with editable characters, props, camera moves and dialogu
 
 ## See it in motion
 
-![A character walks to a desk, sits and drinks coffee. A second character answers a phone and waves.](media/github-demo.gif)
+![Mina and Jules exchange looks during The Funniest Interview.](media/github-demo.gif)
 
-[Watch the 18-second demo](media/stickman-animator.mp4) · [Try the coffee walkthrough](#face-the-desk-sit-down-and-drink-coffee) · [Read the licence](LICENSE)
+[Watch the 18-second demo](https://msherazabc-bot.github.io/stickman-animator/media/stickman-animator.mp4) · [See the project gallery](media/gallery.png) · [Explore the editor](media/editor.png) · [Read the licence](LICENSE)
 
 ## Who can use it?
 
@@ -20,22 +22,55 @@ This release is **free for personal use and non-commercial teaching and learning
 
 The source is available for inspection and private modification under the [full licence](LICENSE). The free licence does not allow resale, republishing the editor or distributing its assets separately.
 
+## Make your first wave
+
+[Open the animator](https://msherazabc-bot.github.io/stickman-animator/) in Edge, Chrome or Firefox. No account is required. The **Welcome** button brings back the start screen even if you tick **Skip welcome next time**. **Open editor** returns to the current stage. Use **New project** for a blank animation, **Examples** for a demo or **My projects** for a saved copy. **Resume** appears when a previous draft is available.
+
+Choose **Make a first wave** to start a new scene. Save a named copy of any work you want to keep first.
+
+1. Choose **Mina** or **Jules**, then **Add character**.
+2. Press **Animate wave**. The editor creates 28 frames with a smiling expression. The wave lasts about 2.33 seconds at 12 timeline frames per second.
+3. Choose **Play wave** to preview the movement.
+4. Enter a unique copy name and choose **Save new copy**.
+5. Choose **Export MP4** or **Export WebM**, depending on your browser. If video recording and encoding are unavailable, the tutorial offers **Export GIF** for a silent animation. Keep the tab visible until the export is ready, then choose **Finish**. **Exit tutorial** leaves your scene editable at any step.
+
+On a touchscreen, tap the controls and drag a joint with one finger while paused. Use **Stage view** to enlarge the figure if joints are close together. On narrow screens, scroll below the stage for the project controls and timeline. **Walk to** now eases into and out of each walk, with the forearms following the shoulders. New **Wave** actions vary the elbow and hand positions. Automatic eye movement briefly eases between glances.
+
 ## Start with a scene
 
-[Open the live editor](https://msherazabc-bot.github.io/stickman-animator/) in Edge or Chrome. No account is required. For offline use, choose **Code → Download ZIP** on GitHub, extract the folder and open `index.html`. Keep the scripts and stylesheet together.
+From **Welcome**, choose **Examples** to browse the six editable scenes, or **Open editor** to start with the controls below.
+
+1. Start in **Beginner**. Choose **Project gallery → Examples**, click a picture and pause playback. Drag a joint or change an expression. The examples open as fresh copies.
+2. Switch the mode at the top to **Advanced** for the full walkthroughs below, including **Fine-tune**, dialogue, cameras, detailed timing, templates and **Sequence**. Switching keeps your animation and playhead. The browser remembers your choice when local storage is available.
+3. Under **Project gallery → My projects**, open your **Save (browser)** project or a named copy. Use **Project library → Save new copy** to keep multiple versions. The poster shows the frame you saved. Older projects may show an initial instead.
+4. To try recovery, save a scene with **Save (browser)**. Rename it, click outside the name field and wait for **Draft saved**. Open another example and reload. Click **Resume** beside the draft name or choose **Project gallery → Recovery** and select its picture. It opens an editable copy at the frame captured with the edit. **Load saved** still opens the earlier manual save.
+
+The editor saves a draft about half a second after the last edit. It also tries to save pending edits when switching scenes or leaving the tab. **Recovery** keeps the latest snapshot from each of the five most recently edited sessions, so repeated edits in one scene update one card. A sudden shutdown can lose the last change. If the editor warns that the draft is only in this tab, use **Download project** before closing. Browser data is local to this site and profile. Clearing it removes saved work. Use **Open project** to restore a downloaded backup.
+
+For offline use, choose **Code → Download ZIP** on GitHub, extract the folder and open `index.html`. Keep the scripts and stylesheet together.
+
+### Manage saved projects
+
+Open **Project gallery → My projects → Manage** beneath a thumbnail. Enter a different **Copy name** and choose **Duplicate** to keep the original or **Rename** to change its library label. Duplicating uses the saved version. Save pending changes first if you want them included. Renaming the browser save changes the name inside that save. **Delete** requires **Confirm delete**. **Cancel** leaves the copy untouched. Deleting removes the selected saved copy and poster permanently. The open scene and recovery drafts remain separate.
 
 ### Public library
 
-In **Project → Public library**, choose any example and press **Pause** to edit it. **GitHub & guide ↗** opens the public repository and instructions.
+[Open Stickman Animator](https://msherazabc-bot.github.io/stickman-animator/) and choose **Welcome → Examples** to see the gallery. You can also open **Project → Public library** in the editor. Choose an example and press **Pause** to edit it.
+
+[![Six editable scenes in the public project gallery](media/gallery.png)](https://msherazabc-bot.github.io/stickman-animator/)
+
+**GitHub & guide ↗** opens the public repository and instructions.
 
 | Button | What to try |
 | --- | --- |
+| **Play The Funniest Interview** | Try animated speech bubbles, a title banner and six spoken lines. Mina interviews Jules, who keeps answering a little too soon. |
+| **Play Two Strangers, One Bench** | Watch Alex and Sam share a bench, exchange greetings, shake hands and walk away. |
 | **Play Coffee Break** | Watch the right-facing walk, seated pickup and sip. Pause on frame 58 for the close-up. |
 | **Play phone pickup** | Explore the camera cuts and one-handed wave in *The Call*. |
 | **Play bus-stop demo** | Edit gestures and dialogue in *Right on Time*. |
 | **Play cup handover** | Follow the coffee cup as it changes hands. |
 
-Opening a demo replaces the current scene. Use **Project library → Save new copy** or **Download project** first to keep your work. The four public examples always reopen as fresh copies. Your browser saves are private to the current browser profile and site. To move a project from an old local preview, use **Download project** there and **Open project** on the live site. You can also add any example under **Project library → Sequence → Scene to add**.
+Opening a demo replaces the current scene. Use **Project library → Save new copy** or **Download project** first to keep your work. The bundled examples always reopen as fresh copies. Your browser saves are private to the current browser profile and site. To move a project from an old local preview, use **Download project** there and **Open project** on the live site. You can also add any example under **Project library → Sequence → Scene to add**.
 
 **Project** opens at the top of the sidebar. Expand **Project library** for named copies, reusable **Scene templates** and **Sequence**. **Export** sits directly below **Project** and shows the current scene’s output size. Change **Stage** below the canvas to see that size update. Use **Sequence → Export video** for a whole film.
 
@@ -107,6 +142,32 @@ Choose **Apply** for a retime, move or copy. The highlighted range follows the e
 4. Select a clip, then adjust **Selected clip volume** in the **Sound effects** panel. The **Bench tap** starts on frame 74, when the phone touches the seat. Move it two frames later and play the release to hear the difference. **Undo** restores the timing.
 5. To place another sound, pick **Phone ring** or **Bench tap**, seek to a free range and click **Add at playhead**. You can also drag that button onto the effects row. **Import sound** adds a browser-readable audio file to the project's sound menu. Choose where to place it afterward. Select a block and choose **Remove selection** to remove that instance.
 
+## The Funniest Interview
+
+Save a copy of any work in progress, then choose **Project → Public library → Play The Funniest Interview**. This 12-second square scene includes six animated speech bubbles, a title banner, reaction lettering and six spoken lines. Mina and Jules use synthetic English voices generated offline. The recordings are bundled with the demo, so playback needs no speech service. It runs at 24 timeline frames per second with **Export → Motion → Smooth 30 fps** selected.
+
+The opening banner sits below the chairs so the question has room above Mina. Watch the bubble switch to Jules as he answers. At frame **210**, an ellipsis appears as Mina smiles. Jules gives a tentative smile back, then Mina glances down at the notebook. At **282** the **?!** is on Mina’s side as Jules answers. See [Comic storytelling](#comic-storytelling) to change these effects.
+
+1. Play with sound. At frame **169**, Jules points and interrupts Mina. She recoils, then holds a silent stare. Compare frames **210** and **225** to see the change of expression during the quiet pause. Both keep their feet planted, and Mina keeps hold of the notebook.
+   - Each character’s **Dialogue** row has three spoken lines. Drag a clip to move its sound and lip-sync together. The **Face** reaction and caption stay at their own times. Move those separately if you change the timing of the joke.
+   - For a different voice, remove the chosen clip, set **Dialogue → Speaker** and use **Import line at playhead** in the empty space. Select the line and choose **Bake line lip-sync**. The bundled lines already have lip-sync. Keep **Smooth 30 fps** and use **Export MP4** for a video with sound.
+2. Select Mina and open **Animation → Face → Face style**. Switch from **Comic** to **Original** or **Expressive**, then back to **Comic**. Her seated pose and grip stay in place. Jules keeps his own face.
+3. Try **Head → Oval**, **Hat → Beanie** and a new **Skin** colour. In **Cast**, change **Hair** or the **Main** and **Trim** colours. Comic uses the outfit colours for the hat. Select Jules to see the **Square** head and **Cap**.
+4. **Left hand** and **Right hand** default to **Auto**, which follows the animated poses. Choose **Relaxed**, **Open**, **Point** or **Grip** to hold that shape for the entire scene. This changes the fingers only. Use **Props → Attach to** to connect an object to the wrist.
+5. To reuse the characters, choose **Cast → Saved characters → Mina** or **Jules** and click **Add from cast**. To keep a variation, change **Character name** before **Save to cast**. The set is also available under **Backgrounds → Interview studio** and the notebook under **Props → Library → Notebook → Add prop**.
+
+## Two Strangers, One Bench
+
+This development example runs locally. Open **index.html** in this folder. Save a copy of any work in progress, then choose **Project → Public library → Play Two Strangers, One Bench**. The 28-second scene has 672 editable frames at 24 fps. **Export → Motion → Smooth 30 fps** is already selected for playback and video export. The scene has captions and no soundtrack. It is a new version of the story built from editable poses.
+
+1. Pause at frame **155**. Sam has settled into the right seat. Drag the playhead back to see his approach and the weight shift onto the bench.
+2. At frame **241**, open **Animation → Cast → Drawing style**. Try **Classic** for a line body, **Modern** for a rounded shirt or **Cartoon** for a larger face. **Original** restores the earlier rendering. The change affects the selected actor throughout the scene. **Proportions** controls limb lengths separately. Choose **Cartoon** again, then **Save to cast** to reuse Alex.
+3. At frame **241**, compare **Face → Face style → Original** with **Expressive**. Leave **Drawing style** on **Cartoon** so only Alex’s face changes. Switch back to **Expressive**. At frame **251**, Alex rounds his lips for the greeting. At **301**, Sam answers and Alex leans in. Compare **443** and **456** to see Alex start laughing before Sam joins him. Check **549** for the hand contact. Play through the end to see the staggered departure. The expressions, camera shots and captions can all be edited. Use **Project library → Save new copy** to keep a version.
+4. For your own scene, select **Autumn park** as the background, then choose **Props → Library → Furniture → Two-seat bench → Add prop**. Place it before generating motion. Select a standing actor, select the bench and click **Sit down**. The nearest available place is chosen automatically. Use **Cast → Add from cast** for the second person and repeat **Sit down** with the same bench. Each actor needs a separate place. Select either actor and the bench to **Stand up**.
+5. On a standing actor, choose **Walk to** and click the floor. Illustrated styles add a forward lean, arm swing and toe rotation to the planted steps. Existing saved frames keep their poses until you generate a new walk. When paused, a footer hint flags close heads, knees, feet or crossing legs. Check intentional contact before moving either actor. The hint stays out of exports.
+
+Use **Main** and **Trim** to recolour the shirt. Classic keeps a simple line body with the standard outfits. The new styles share the same editable hand and foot targets. Check close-ups and handheld props when switching to a larger head. Existing projects without a drawing style use **Original**.
+
 ## Walk to a destination
 
 1. Pause on the starting frame and select the actor in **Pose & figures**. Click **Walk to**, then click the floor where you want the actor to stop. Press **Esc** or click **Walk to** again to cancel before choosing a spot.
@@ -118,7 +179,7 @@ Choose **Apply** for a retime, move or copy. The highlighted range follows the e
 ## Save a character to cast and reuse it
 
 1. In **Project**, choose **Play phone pickup**, then pause. In **Cast**, the selected character is **Caller**. His classic proportions, tufted hair, green coat and watch are the look used in both demos.
-2. Choose **Save to cast**. This saves the selected character’s name, proportions, hair, outfit, main and trim colours, imported costume artwork and fit, watch and figure color in this browser. Saving again under the same name updates that library entry. Give a variant a different **Character name** to keep both.
+2. Choose **Save to cast**. This saves the selected character’s name, drawing style, proportions, hair, outfit, main and trim colours, imported costume artwork and fit, watch and figure color in this browser. Saving again under the same name updates that library entry. Give a variant a different **Character name** to keep both.
 3. Choose **Play bus-stop demo** to see the worked example. The caller stands on the right; the curly-haired commuter wears a rust coat. The caller walks in from the right, stops on frame 24, then begins his wave on frame 27. Pause and click **Wave** on the caller’s action track to inspect or retime the gesture.
 4. To add another instance yourself, choose **Caller** under **Saved characters** and click **Add from cast**. The editor selects the new actor. Drag the hip to place him. In **Action library**, pick **Wave**, set **Frames** to 28 and choose **Place at playhead**. The new actor starts with a fresh pose and track.
 5. Use **Proportions**, **Hair**, **Outfit**, **Main**, **Trim** and **Watch** to edit the selected instance. Hands and attached props follow the chosen limb lengths. Other actors keep their own appearance.
@@ -147,8 +208,8 @@ Click a segment on an actor’s **Stage** row to inspect its start. **Remove sta
 
 Click **Backgrounds** below the stage and choose a picture. It changes the whole scene and keeps your actors, props, timing and camera moves. **Close** or **Esc** leaves the scene alone. Use **Undo** to go back after a change.
 
-- Outdoors you can choose **Sunny park**, **Outside a house**, **Beach**, **Mountain lake**, **City at dusk**, **Park bench** or **Bus stop**.
-- Indoors you can choose **Living room**, **Kitchen** or **Home office**.
+- Outdoors you can choose **Autumn park**, **Sunny park**, **Outside a house**, **Beach**, **Mountain lake**, **City at dusk**, **Park bench** or **Bus stop**.
+- Indoors you can choose **Interview studio**, **Living room**, **Kitchen** or **Home office**.
 - To use your own artwork, choose **Import background image**. For a plain backdrop, pick a swatch and click **Use colour**. **Clear background** returns to white.
 
 **Try it in The Call.** Choose **Play phone pickup**, pause and press **Home** with the stage focused. Open **Backgrounds** and choose **Home office**. The phone now rests on the desk. Press **Play** to check the pickup and wave. Choose **Park bench** to return outdoors. Furniture belongs to the illustration, so check where your props sit when changing locations. Use **Props → Place on desk** to align a stage prop with the desk, or drag the prop to fine-tune its position.
@@ -185,6 +246,24 @@ A repeating block has a ↻ beside its name. Drag its right edge to shorten the 
 
 **Carry a gesture into another short.** In the bus-stop demo, select **Caller**, pause on frame 27, and set **Frames** to **28**. Name the range **Caller hello**, choose **Save range from playhead**, then **Keep for other projects**. Open **Play phone pickup**, pause, and seek to frame **89**, after the phone is back on the bench. Choose **Caller hello** under **Browser library** in the same Action menu. Set **Frames** to **28** and choose **Place at playhead**. The wave ends on frame 116 in the final wide shot. Placing the gesture also adds a copy to the destination project, so **Download project** carries it to another device. To tidy the shared list, select its browser entry and choose **Remove from browser library**. Placed gestures and project copies stay available.
 
+## Face style and conversation reactions
+
+In **Animation → Face**, choose **Original** for the earlier face, **Expressive** for stronger brows and cheek details, or **Comic** for large eyes, a mouth with teeth and tongue, and extra head and hand controls. **Cast → Drawing style** still offers **Original**, **Classic**, **Modern** and **Cartoon** independently. The preset pictures update when you change styles. The setting applies to the selected character for the entire scene. It leaves the body, outfit, existing cues and timing alone. **Save to cast** remembers the choice. Earlier projects and new blank scenes default to **Original**.
+
+A **Reaction** adds a short gesture at the playhead. All three face styles can use it. Choose **Listen** for a lean and nod, **Hesitate** for a glance away, **Emphasise** for a forward accent or **Chuckle** for a small laugh.
+
+### Cartoon acting and partner reactions
+
+- **Soft laugh** starts with a smile and a small shoulder movement. The partner answers about 0.7 seconds later with a shorter nod. To try it in your own scene, select a character, go to **Animation → Face**, choose **Reaction → Soft laugh**, select a **Partner** and click **Add reaction**. The gesture is silent on its own. Open the interview from **Examples** for the new silent exchange. Your own saved copies retain their previous performance.
+- **Big laugh** starts with a breath, a backward lean and several smaller bounces. **Lean back** shifts the torso more gently. **Shock** gives a fast recoil, **Embarrassed** lowers the eyes, **Disbelief** shakes the head and **Sarcasm** rolls the eyes. Comic faces also blush during embarrassment and laughter.
+- **Point** raises a free arm, favouring the facing direction. A hand holding a prop during the gesture is skipped. With **Comic**, leave the hand on **Auto** for the pointing finger. Other reactions keep wrist positions fixed. The seated kicks and notebook motion in the interview are editable poses specific to the demo.
+- Try a pair in a blank scene. Add **Mina** and **Jules** from **Cast → Saved characters** using **Add from cast** for each. Select Mina at frame **1**. Open **Animation → Face**, choose **Reaction → Big laugh**, **Partner → Jules**, then **Add reaction**. Jules follows about 0.86 seconds later. With **Point**, the partner responds with **Shock** after about 0.38 seconds. Choose **Solo** for one actor. **Partner** appears only when another actor is available and resets to **Solo** after use.
+- Each response is a separate cue on the partner’s **Face** row. Move or remove either cue independently. One **Undo** reverses the pair immediately after adding it. If the partner already has a reaction in that interval, choose a different time or **Solo**. Reactions alone are silent.
+
+1. In **Play Two Strangers, One Bench**, pause on frame **38** with Alex selected. Set **Reaction** to **Chuckle** and press **Add reaction**. Play or scrub forward to see him return to his previous expression. Use **Undo** to restore the opening.
+2. For a conversation, put **Listen** on the other character just after the speaker starts. Leave a short beat before the reply. In the example, the mouth openings and the silence between syllables are hand-timed to the captions. No voice recording is included.
+3. Pause during a gesture to see its name under **Reaction**. Click the reaction on the character’s **Face** row to select its start. Drag it or use the arrow keys to retime it. Adding a reaction on that same frame replaces the reaction. Starting another one early interrupts the first. **Remove face cue** removes everything on the selected cue, including any expression, gaze or blink sharing that frame.
+
 ## Animate facial expressions
 
 Select a character, pause at the frame you want, and open **Animation → Face**. The head remains draggable while its red handle is hidden for a clearer view. Each change belongs to the selected character.
@@ -206,6 +285,15 @@ In **Play phone pickup**, pause and step through the first second. The ring begi
 3. Choose **Add blink** for a brief close-and-open motion. A blink can share a frame with a gaze or brow change. Mouth animation and lip-sync have their own controls.
 4. Click a cue on the character’s **Face** row to inspect it. Drag the cue, or focus it and use the arrow keys, to move it between neighbouring cues. In the demo, try moving the frame 6 cue to frame 9, then play from the beginning to see how a later glance changes the reaction.
 5. To clear the changes on one frame, select its cue and choose **Remove face cue**. **Undo** restores it.
+
+## Record and edit a line
+
+In **Advanced**, pause at an empty spot on a character’s dialogue row. Under **Dialogue**, choose **Speaker** and optionally type a **Line label**.
+
+1. Choose **Record line** and allow microphone access. Choose **Stop recording** when finished. Recording stops automatically after 60 seconds. Listen to the preview and select **Use take** to place the line with automatic lip-sync. **Cancel** discards the take. Recording stays in the browser and the project includes accepted takes.
+2. If the microphone is unavailable, use **Import line at playhead** and **Bake line lip-sync**. A browser with Web Audio is required for scenes with sound. Try Edge or Chrome if an audio example will not open.
+3. Select a **Dialogue** block. **First** and **Last** are inclusive frame numbers inside the source recording. **Volume** ranges from 0% to 150%. Use **Listen** to check the selection and **Apply trim & volume** to commit it. The line keeps its position on the timeline. Expand the range to restore trimmed speech or use **Undo**. A trim cannot overlap the next line for that speaker.
+4. To try it, open **The Funniest Interview** and select Mina’s first line. Set **First** to 3, **Last** to 19 and **Volume** to 68%. Apply, save and reopen the copy to check the result. Reopen **Examples** for the unedited performance.
 
 ## Time a conversation
 
@@ -231,6 +319,17 @@ Click a dialogue block, edit **Selected line subtitle**, then press Tab to apply
 For an editable subtitle file, choose **Full scene** under **SRT timing** and click **Export dialogue SRT**. To match **Export range WebM**, choose **Rehearsal range** instead. Range subtitles are clipped to the mark and timed from the excerpt’s first frame. Turn off **Show dialogue subtitles** before exporting your video if you plan to add the SRT as a switchable track in another editor.
 
 ## Add voice and captions
+
+### Comic storytelling
+
+**Try the interview.** Pause **Play The Funniest Interview** and open **Captions & text**. Frame numbers below start at 1 and include both endpoints.
+
+1. Under **Timed phrases**, select **Interrupting.** from **Phrase**. The playhead jumps to frame **168**. **Display → Animated bubble** and **Speaker → Jules** are already set. Change **Text** to “Wait!”, choose **Mina**, then click **Update phrase**. The tail switches sides. This changes the lettering only. Use **Undo** to restore the line.
+2. For another line, choose **New phrase**, enter the text, select **Animated bubble** and a speaker, then set **Start frame** and **End frame**. Try frames **115–128** for “Really?” from Mina. Click **Add phrase**. Use a free span on the **Phrases** row. Drag the block to move it, or trim an edge. **Caption box** and **Plain** keep the earlier lower captions. **Set caption** still edits a single frame.
+3. Under **Stage titles**, choose **The Funniest Interview** and compare **Style → Banner** with **Plain** using **Update title**. Choose **…** and change its text to try a different **Reaction text** effect. For a new one, choose **New title**, set **Text**, **Style**, **From frame**, **Through frame** and **Size**, then **Add title**. The new comic styles start centred. Drag a title on the paused stage with **Stage titles** open to place it. Banners sit in front. Reaction text appears behind the characters so faces stay visible.
+4. Below the stage, open **Backgrounds → Background blur**. Choose **Off**, **Soft**, **Medium** or **Strong**. The setting applies immediately to the whole scene. **Soft** is the interview default. Actors, furniture props, lettering and the notebook stay sharp. Scene templates retain this setting.
+
+Bubbles pop in, track their speaker through camera moves and move below the faces when there is too little room above. If the speaker leaves the shot the text stays visible without a tail. Use short phrases for easy reading. The effects use the same timing in playback, Sequence and video export. Changes to bubble text or timing leave the separate **Dialogue** clips and lip-sync in place.
 
 **Place a title.** The bus-stop demo opens with “Route 18 · 8:05 AM” on frames 1–18. Pause and open **Captions & text → Stage titles**. Pick that title to jump to its first frame, then drag the lettering on the stage. To make another, choose **New title**, enter its text, first and last frame, and size, then choose **Add title**. Both endpoints are included. Select an existing title to **Update title** or **Remove title**. Titles stay in screen space during a camera move and can appear above dialogue subtitles.
 
@@ -270,7 +369,7 @@ Drag furniture on the stage or select it under **Prop**, edit **Stage X**, **Sta
 
 **Drink** appears when the selected actor holds the selected **Coffee cup** in either hand. Start on a steady hold with room before the next movement or attachment change. The action takes 26 frames at 12 fps. Click **Drink** again at the end for a second sip. Changing the direction later does not recalculate an existing sip.
 
-**Sit down** also works with **Sofa** from the furniture library. Select a visible actor and an unoccupied seat. Arrange the furniture before sitting, since the generated poses keep their positions if you move the seat later. If a prop is out of seated reach, move it closer or choose **Stand up** before using **Pick up**. The actor stays seated until you change the pose or stand up.
+**Sit down** also works with **Two-seat bench** and **Sofa** from the furniture library. Select a visible actor and an unoccupied seat. Arrange the furniture before sitting, since the generated poses keep their positions if you move the seat later. If a prop is out of seated reach, move it closer or choose **Stand up** before using **Pick up**. The actor stays seated until you change the pose or stand up.
 
 ### Smart props in the Home office
 
@@ -318,9 +417,20 @@ For a ready-made example, open **Project → Project library → Sequence**. Cho
 
 Choose an interval with both arms free of conflicting actions. If the hands cannot meet, move the actors closer together. A pass appears when the selected actor is holding a prop. It keeps the prop’s grip, scale and starting angle and creates a new attachment key for the recipient.
 
+## Smart camera and character spacing
+
+Open **Framing → Camera & layers → Camera framing**. The two shot tools work from the beginning of the current shot up to the next cut. If there are no cuts they use the whole scene.
+
+- **Smart frame** fits the visible cast, including hair, hands, shoes, nods and raised palms. It makes room for entrances, exits, titles and captions. During dialogue the view eases towards the speaker while keeping the listener visible. A character already outside the stage can still enter or leave normally.
+- **Reframe shot** runs the same calculation again. The move is saved in the shot, so it plays the same way in the editor, exported frames and Sequence. Run it again after moving actors, changing timing or adjusting a cut. It replaces the shot’s existing pan, zoom, push and tracking settings. Your scene camera keys and other shots stay in place. You can fine-tune **Pan X**, **Pan Y** or **Zoom** afterwards. **Undo** restores the prior framing.
+- **Check spacing** scans the shot for crowded heads, bodies, legs and shoes. It stops at the first problem and names the pair. Checking alone leaves their poses untouched. Select the character you want to move in **Pose & figures** before checking.
+- If a safe correction is available, a button such as **Space Sam** appears. It moves that character to a free bench place or shifts a standing actor by the same amount throughout the shot. A smart shot is reframed automatically. Use **Undo** to reverse both changes. Check again for any remaining pairs. Deliberate hand contact, held props, other seat types and full-body action clips can require manual adjustment.
+
+**Try the bench scene.** Open **Project → Public library → Play Two Strangers, One Bench** and pause. All seven shots use the smart camera. Watch the view widen before Sam arrives. In **Morning**, compare frames **253** and **302** as Alex and Sam take turns. Run **Check spacing** on that shot. Then visit **New friends** and check frame **549**. Their hands meet while their bodies stay separate. To try the camera yourself, choose **Wide** at the start of a shot and then **Smart frame**. Save a copy to keep your experiment.
+
 ## Frame shots and cut between them
 
-Open **Camera & layers → Camera framing**. Each preset starts a shot at the playhead. If a shot already starts there, the preset updates it. Use **Undo** to reverse the change.
+Open **Camera & layers → Camera framing**. The four presets below start a shot at the playhead. If a shot already starts there, the preset updates it. Use **Undo** to reverse the change.
 
 - **Wide** shows the full stage at the cut.
 - **Close-up** frames the selected actor’s face and upper body.
@@ -349,7 +459,7 @@ The editor uses the middle frame of each shot by default. For a specific pose, s
 3. After editing, click **Update copy** to keep those changes in the open library copy. For a separate version, enter a new name and choose **Save new copy**. A duplicate name is rejected.
 4. Select a name under **Saved copies** to see its thumbnail, duration and local save time. **Save new copy** and **Update copy** capture the current playhead frame, so pause on a pose you recognize. To add a thumbnail to an older copy, open it and choose **Update copy**.
 5. To rename a saved version, select it, enter a **New copy name**, and choose **Rename copy**. You can do this while editing another scene. The scene title and save time stay the same.
-6. Autosave and **Save (browser)** write to a separate recovery slot. A named copy changes only when you update it. Copies stay in this browser; use **Download project** for a backup or to move a scene to another device.
+6. Automatic drafts and **Save (browser)** use separate storage. A named copy changes only when you update it. Copies stay in this browser; use **Download project** for a backup or to move a scene to another device.
 
 ## Start a new animation from a scene template
 
@@ -407,16 +517,49 @@ To change the cup lift, select **Right on Time** under **Scene order** and choos
 
 **Use the example without a file.** Anyone with this version of the animator can choose **Open film → Use example: The Call → Right on Time**. This opens a working copy with the dissolve and higher cup lift. You can return to the built-in version through the same menu after making your own edits. To give someone your edited version, share the file produced by **Save film**.
 
+## Smooth playback and 30 fps video
+
+Open **Export → Motion**. This choice is saved with the scene and carried into Sequence. Keep the **FPS** field in the top bar at its current value when you want the story to run for the same length. Changing that field changes the speed of the timeline. A new timeline can use up to 30 fps.
+
+- **Timeline FPS** plays the authored poses at their original rate. Earlier projects open this way.
+- **Smooth 24 fps** or **Smooth 30 fps** samples the motion at the chosen rate. The editor calculates intermediate body poses, facial expressions, camera movement and hand positions. It keeps the previous view until the cut. A still pose stays still. The editing timeline and paused frame numbers remain unchanged.
+- **Export MP4**, **Export WebM**, **Export range WebM** and **Export frames + audio** use the selected rate. **Export PNG frame**, **Export PNG sequence** and **Export GIF** use the editable timeline frames. In Sequence, each scene uses its own motion setting.
+
+**Try it on Two Strangers, One Bench**
+
+1. Save a copy of your current work. Choose **Project → Public library → Play Two Strangers, One Bench**. Pause and open **Export**. Keep **FPS** at **24**.
+2. Compare **Timeline FPS** and **Smooth 30 fps** with **Play**. Watch Sam enter, Alex raise his palm, and both characters shake hands. Try **Smooth 24 fps** on a lower-rate project such as **Play phone pickup** to see new poses between the 12 fps frames.
+3. With the bench scene open, choose **Smooth 30 fps** and click **Export MP4**. The portrait video should last 28 seconds and contain 840 frames at 1080 × 1920. Check the cut to the morning greeting at 10 seconds and the handshake near 23 seconds. The preview is silent and captioned.
+4. When the browser supports frame-by-frame encoding, the export message shows the output rate. If it says **real-time recording**, playback performance can affect the frame count. For precisely numbered images, choose **Export frames + audio**.
+
+Illustrated characters now have softer ground shadows, separate contact shadows under the shoes and a gentle light gradient on their shirts. The shadows lighten as the foot lifts.
+
 ## Save, reopen and export
 
-- **Save (browser)** writes the current project to this browser's save slot. The editor also autosaves edits. Choose **Load saved** to recover that slot.
+- **Save (browser)** writes the current project to this browser's save slot. Choose **Load saved** for that manual save. Find automatic drafts under **Project gallery → Recovery**.
 - **Download project** creates a portable JSON file containing the animation, shots, prop images, captions, actions, voice, music and imported effects. **Open project** restores it. If an embedded recording or image cannot be read, your current scene stays open at the same frame. Check the status message, then choose another copy. Use downloaded files to keep multiple projects or versions.
 - **Export WebM** saves the full scene with its audio mix. In Edge with the supported video and audio encoders, the editor writes each scene frame with its timestamp and stores the movie duration. You can scrub directly to a cut or gesture in the downloaded movie. Browsers using the live-recording fallback need the tab visible until recording finishes. **Export range WebM** saves only the marked rehearsal interval.
 - Choose **Export GIF** for a silent loop, **Export PNG frame** for a still, or **Export PNG sequence** for individual frames.
 - **Export frames + audio** packages the full scene in one ZIP. Extract it, import the numbered PNGs in the `frames` folder as an image sequence at the frame rate in the ZIP filename, and place `mix.wav` at time zero. The 48 kHz stereo WAV contains the same voice, dialogue, music and effects mix as the preview. In *The Call* at 12 fps, the ring ends as the phone attaches on frame 25, exactly two seconds in.
-- **Export MP4** appears when the browser reports a supported MP4 recording format. Keep the tab visible until recording finishes. It records the full scene at the selected stage preset with its audio mix.
+- **Export MP4** appears when the browser reports a supported MP4 recording format. The editor uses timestamped H.264 frames where supported, with AAC for scenes that have sound. Keep the tab visible if the browser falls back to real-time recording.
 
 ## Check editing performance
+
+Run `python tests/benchmark.py --check-storytelling` to check speaker placement, title and phrase edits, background blur, Sequence and saved projects.
+
+Run `python tests/benchmark.py --check-release` on Windows for the welcome tutorial, saved copies, video export and voice recording with a simulated microphone. Append `--chrome` or `--firefox` to select an installed browser. Edge is the default. Before publishing, verify real microphone permission, playback and downloaded video on target devices, including Safari on Apple hardware. Confirm the licence link and all local scripts, screenshots and examples are included in the release.
+
+Run `python tests/benchmark.py --check-workspace` for mode switching, gallery previews, reload, draft rotation and storage failure. Use `--check-layout` to check both modes at six viewport sizes.
+
+Run `python tests/benchmark.py --check-interview` to check the Comic controls, paired reactions, the six dialogue clips and the quiet pause, audio levels, notebook contact, shoe clearance, saved characters, earlier faces and Sequence loading.
+
+Run `python tests/benchmark.py --check-smooth` to verify 24 and 30 fps sampling, contact accuracy, clip duration, cuts, Sequence rendering, hand attachments and reopening the scene.
+
+Run `python tests/benchmark.py --check-smart-camera` to verify shot framing, speaker changes, bench spacing, protected gestures, reopening and Sequence output.
+
+Run `python tests/benchmark.py --check-acting` to check face switching, reaction timing, wave clearance and reopening the performance.
+
+Run `python tests/benchmark.py --check-bench` to verify the example, seated spacing, planted feet, hand contact, drawing styles, project reopening and bench occupancy in a fresh Edge profile.
 
 On Windows with Microsoft Edge and Python 3.10 or later, run `python tests/benchmark.py` from the project folder. It opens a temporary browser profile and plays a 60-second bus-stop scene with two actors and a baked voice track at 12 fps. It reports how many of the 720 frames the editor rendered, how long scrub inputs and joint movements took, and how many thumbnails were repainted. The median is the middle timing. The 95th percentile shows how long the slower inputs took.
 

@@ -11,6 +11,7 @@
     const loaded=new Promise(resolve=>frame.onload=resolve);
     frame.src='/index.html';document.body.append(frame);await loaded;
     const doc=frame.contentDocument,id=name=>doc.getElementById(name);
+    id('welcome').close();
     const settle=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     const side=doc.querySelector('.side'),dock=doc.querySelector('.timeline-dock');
     await id('phoneDemo').onclick();id('stopBtn').click();
@@ -26,6 +27,13 @@
     check(side.children[1]===id('exportWebmBtn').closest('.panel'),'Export follows Project');
     for(const [width,height] of [[1440,900],[1366,768],[1024,720],[768,1024],[390,844],[320,640]]){
       frame.width=width;frame.height=height;
+      for(const mode of ['beginner','advanced']){
+        id('editorMode').value=mode;id('editorMode').dispatchEvent(new Event('change'));
+        await id('openGallery').onclick();await settle();
+        check([doc.documentElement,id('projectGallery'),id('galleryGrid')].every(el=>el.scrollWidth<=el.clientWidth+2),mode+' gallery fits '+width);
+        id('closeGallery').click();await settle();
+        check(id('stage').clientHeight>100 && id('editorMode').checkVisibility(),mode+' usable at '+width);
+      }
       for(const panel of side.querySelectorAll('details'))panel.open=true;
       await settle();
       const regions=[doc.documentElement,side,dock,doc.querySelector('.stage-bar'),id('timeline')];

@@ -38,7 +38,7 @@ for(const shortcut of editorKeys){
 $('openKeyHelp').onclick=openKeyHelp;
 $('closeKeyHelp').onclick=()=>keyHelp.close();
 document.addEventListener('keydown',e=>{
-  if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||recordingWebm||$('bgPicker').open||keyHelp.open||$('rangeDialog').open||$('sequenceDialog').open||$('filmChooser').open)return;
+  if(document.querySelector('dialog[open]')||e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||recordingWebm||$('bgPicker').open||keyHelp.open||$('rangeDialog').open||$('sequenceDialog').open||$('filmChooser').open)return;
   const target=e.target;
   if(target instanceof Element && (target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')||
     (e.key===' '&&target.closest('button,a,summary'))))return;

@@ -25,7 +25,7 @@
   }
   try{
     await office();
-    check($('propKind').querySelectorAll('optgroup[label="Furniture"] option').length===5,'Five furniture items are grouped together');
+    check($('propKind').querySelectorAll('optgroup[label="Furniture"] option').length===6 && $('propKind').querySelector('option[value="bench"]'),'Six furniture items are grouped together');
     add('chair');const chairOnly=still(0);
     check(!$('gripX').checkVisibility() && !$('propTarget').checkVisibility() && $('pickUp').hidden &&
       $('propApply').textContent==='Set position','Furniture shows position and scale without hand controls');

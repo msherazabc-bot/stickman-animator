@@ -12,6 +12,7 @@
   sheet.width=810;sheet.height=480;
   const capture=(i,col)=>sheet.getContext('2d').drawImage(exportCanvas(270,480,i),270*col,0);
   try{
+    editorMode('advanced');
     $('templatePanel').closest('.project-library').open=true;
     $('templatePanel').open=true;
     await new Promise(r=>setTimeout(r,60));

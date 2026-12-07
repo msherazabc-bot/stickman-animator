@@ -3,7 +3,7 @@
 // Chair and sofa positions are in furniture-local units. The top of the
 // cushion supports the hip, and the shoe soles meet the furniture's baseline.
 const seatTypes=new Map([
-  ['chair',{cushion:65,floor:188,offset:26}],
+  ['bench',{cushion:4,floor:138,offset:0}],['chair',{cushion:65,floor:188,offset:26}],
   ['sofa',{cushion:65,floor:183,offset:18}]
 ]);
 
@@ -64,9 +64,31 @@ function changeSeat(rising){
   if(playing || !seatTypes.has(prop?.kind) || !actorOnStage(actor,start))return;
   const key=attachmentAt(prop,start);
   if(key?.hand!=='stage' || (rising?pose.seatedOn!==prop.id:pose.seatedOn))return;
-  if(!rising && project.figures.some(f=>f!==actor && held(f.frames,start).seatedOn===prop.id && actorOnStage(f,start)))
+  if(!rising && prop.kind!=='bench' && project.figures.some(f=>f!==actor && held(f.frames,start).seatedOn===prop.id && actorOnStage(f,start)))
     return setStatus('This seat is occupied. Choose another seat.');
-  const plan=seatingMotion(actor,prop,key,rising);
+  let plan;
+  if(prop.kind==='bench'){
+    const places=[-102,102].map(x=>key.x+x*key.size).sort((a,b)=>Math.abs(a-pose.hipX)-Math.abs(b-pose.hipX));
+    for(const x of rising?[pose.hipX]:places){
+      const candidate=benchPlan(pose,actor.look,prop.id,x,key.y,key.y+138*key.size-14,project.fps,rising);
+      if(!candidate)continue;
+      const taken=!rising && project.figures.some(f=>f!==actor && candidate.poses.some((_,i)=>{
+        const at=start+i,p=poseAt(f,at);
+        return actorOnStage(f,at) && p.seatedOn===prop.id && Math.abs(p.hipX-x)<130;
+      }));
+      if(!taken){plan=candidate;break;}
+    }
+    if(plan)for(const hand of ['left','right']){
+      const heldProp=project.props.some(p=>{
+        const a=attachmentAt(p,start);return a?.actor===actor.id && a.hand===hand;
+      });
+      if(heldProp)for(const p of plan.poses)for(const field of ['ua','fa']){
+        const k=field+(hand==='left'?'L':'R');p[k]=pose[k];
+      }
+    }
+    if(!plan && benchPlan(pose,actor.look,prop.id,places[0],key.y,key.y+138*key.size-14,project.fps,rising))
+      return setStatus('Both bench seats are occupied. Choose another seat.');
+  }else plan=seatingMotion(actor,prop,key,rising);
   if(!plan)return setStatus('Adjust the seat height or scale to fit this character.');
   const end=start+plan.poses.length-1;
   const during=k=>k.frame>start && k.frame<=end;
@@ -83,7 +105,7 @@ function changeSeat(rising){
   while(until<actor.frames.length && fields.every(f=>actor.frames[until][f]===old[f]))until++;
   while(actor.frames.length<=end)actor.frames.push({...actor.frames.at(-1),caption:'',key:false});
   plan.poses.forEach((p,i)=>Object.assign(actor.frames[start+i],p));
-  for(let i=end+1;i<until;i++)for(const f of [...fields,'seatedOn','seatDirection'])if(f in last)actor.frames[i][f]=last[f];
+  for(let i=end+1;i<until;i++)for(const f of [...fields,'seatedOn','seatDirection','benchDepth','benchThigh'])if(f in last)actor.frames[i][f]=last[f];
   gotoFrame(end);
   setStatus(rising?'Standing on frame '+(end+1):'At seat on frame '+(start+plan.arrival+1)+' · seated on frame '+(end+1));
 }

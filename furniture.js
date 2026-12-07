@@ -2,7 +2,7 @@
 
 // Furniture positions are measured at the centre of the seat or worktop.
 const furnitureTypes=new Map([
-  ['chair',{x:151,y:655}],['desk',{x:390,y:635,span:[-132,-3],spot:-53}],
+  ['bench',{x:270,y:630}],['chair',{x:151,y:655}],['desk',{x:390,y:635,span:[-132,-3],spot:-53}],
   ['table',{x:298,y:635,span:[-157,157],spot:39}],
   ['sofa',{x:246,y:656}],['bed',{x:270,y:650}]
 ]);
@@ -24,7 +24,18 @@ function paintFurniture(c,kind){
       rect(centre-9,top,18,bottom-top,color,4);rect(centre-9,bottom-10,18,10,dark,3);
     }
   };
-  if(kind==='chair'){
+  if(kind==='bench'){
+    for(const x of [-184,184]){
+      rect(x-8,-104,16,241,'#29434a',6);rect(x-15,129,30,9,'#263843',4);
+    }
+    for(const y of [-115,-71,-27]){
+      rect(-215,y,430,37,'#713e30',6);rect(-213,y+2,426,30,'#b65c37',5);
+      rect(-212,y+2,424,5,'#ed9b60',3);
+      for(const x of [-184,184])rect(x-3,y+14,7,7,'#68362c',4);
+    }
+    rect(-222,3,444,25,'#693c30',6);rect(-222,1,444,14,'#db8043',5);
+    rect(-220,1,440,5,'#ffd28a',3);
+  }else if(kind==='chair'){
     legs(60,74,188,edge);
     for(const x of [-68,-24])rect(x,-149,15,232,oak,6);
     rect(-85,-177,97,159,dark,24);rect(-79,-171,85,145,teal,19);

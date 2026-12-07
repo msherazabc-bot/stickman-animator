@@ -1,6 +1,6 @@
 'use strict';
 
-// Named snapshots share the existing project store with the single recovery slot.
+// Named snapshots share the local store with drafts and the manual browser save.
 const libraryPrefix='library/';
 const previewPrefix='preview/';
 let activeCopy=null, libraryBusy=false, previewRequest=0;
@@ -115,7 +115,7 @@ $('libraryOpen').onclick=()=>libraryAction(async()=>{
   const record=await libraryRecord(libraryPrefix+name);
   if(!record){await listLibrary();throw Error('This copy is no longer available');}
   await openProject(record.scene);
-  undoStack=[];redoStack=[];renderAll();scheduleSave();
+  undoStack=[];redoStack=[];renderAll();
   activeCopy={name,revision:record.revision};$('libraryName').value=name;
   setStatus('Opened library copy “'+name+'”');
 });
@@ -168,7 +168,7 @@ function sceneTemplate(scene){
     if(first.support)key.support={...first.support};
     return {...prop,keys:[key]};
   });
-  const setup=structuredClone({stage,fps,bgColor,bgImage,scenery,cupShelf,figures,props,
+  const setup=structuredClone({stage,fps,bgColor,bgImage,scenery,bgBlur:scene.bgBlur,cupShelf,figures,props,
     camera,shots,frameFraming});
   if(scenery==='route18')setup.passingBus=false;
   // Retain the length of the last shot when the original poses are removed.
@@ -223,7 +223,7 @@ $('templateStart').onclick=()=>libraryAction(async()=>{
   const setup=key==='bus'?sceneTemplate(upgrade(busStopDemo())):await libraryRecord(key);
   if(!setup){await listTemplates();throw Error('This template is no longer available.');}
   if(playing)stop();
-  const previous=snapshot();
+  const previous=historyEntry();
   await openProject({...setup,name:name+' · New scene'});
   undoStack=[previous];redoStack=[];renderAll();scheduleSave();
   setStatus('New scene from “'+name+'”');

@@ -4,14 +4,19 @@ function titlesAt(frame,scene=project){
   return (scene.titles||[]).filter(t=>t.start<=frame && frame<=t.end);
 }
 function titleBox(c,title,width,height){
+  if(title.style==='banner'||title.style==='reaction')return comicTitleBox(c,title,width,height);
   c.font='700 '+title.size+'px system-ui, sans-serif';
   const w=Math.min(width-12,c.measureText(title.text).width),h=title.size*1.25;
   return {w,h,x:Math.max(6,Math.min(width-w-6,title.x*width)),y:Math.max(6,Math.min(height-h-6,title.y*height))};
 }
-function drawStageTitles(c,frame,width,height,scene=project){
+function drawStageTitles(c,frame,width,height,scene=project,position=frame,behind=false){
   for(const title of titlesAt(frame,scene)){
+    if((title.style==='reaction')!==behind)continue;
     c.save();
     const box=titleBox(c,title,width,height);
+    if(title.style==='banner'||title.style==='reaction'){
+      drawComicTitle(c,title,box,position,scene.fps);c.restore();continue;
+    }
     c.textAlign='left';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=4;
     c.strokeStyle='rgba(0,0,0,.8)';c.fillStyle='white';
     c.strokeText(title.text,box.x,box.y+box.h/2,box.w);
@@ -22,6 +27,7 @@ function selectedTitle(){return project.titles?.find(t=>t.id===$('titleList').va
 function showTitle(){
   const title=selectedTitle();
   $('titleText').value=title?.text||'';
+  $('titleStyle').value=title?.style||'plain';
   $('titleFrom').value=(title?.start??frameIndex)+1;
   $('titleThrough').value=(title?.end??Math.max(frameIndex,Math.min(sceneLength()-1,frameIndex+project.fps-1)))+1;
   $('titleSize').value=title?.size??30;
@@ -46,6 +52,10 @@ $('saveTitle').onclick=()=>{
   if(playing)stop();pushUndo();
   let title=selectedTitle();
   if(!title){title={id:crypto.randomUUID(),x:.06,y:.08};(project.titles??=[]).push(title);}
+  const style=$('titleStyle').value;
+  if(style!=='plain'&&!title.style)title.centered=true;
+  if(style==='plain'){delete title.style;delete title.centered;}
+  else title.style=style;
   Object.assign(title,{text,start,end,size});titleList(title.id);gotoFrame(start);renderAll();
 };
 $('removeTitle').onclick=()=>{
@@ -53,12 +63,13 @@ $('removeTitle').onclick=()=>{
   if(playing)stop();pushUndo();project.titles=project.titles.filter(t=>t!==title);titleList();renderAll();
 };
 // Keep one foot planted while the other swings to its next contact.
-function walkingPoses(start,look,x,y,fps){
+function walkingPoses(start,look,x,y,fps,landing=null){
   const rig=rigFor(look),reach=rig.thigh+rig.shin;
   const dx=x-start.hipX,dy=y-start.hipY,distance=Math.hypot(dx,dy);
   const steps=Math.max(2,1+Math.ceil(distance/(reach*.36)));
   const duration=Math.max(steps*2,Math.round(steps*.375*fps));
   const joints=computeJoints(start,look);
+  const target=landing?computeJoints({...landing,hipX:x,hipY:y},look):null;
   const direction=dx<0?-1:1;
   const lead=(joints.ftR.x-joints.ftL.x)*direction>=0?'R':'L';
   const stride=Math.min(1,distance/(reach*.3));
@@ -77,13 +88,15 @@ function walkingPoses(start,look,x,y,fps){
       const from=Math.max(0,step-1)/(steps-1),to=Math.min(1,(step+1)/(steps-1));
       const travel=moving?from+(to-from)*u*u*(3-2*u):Math.min(1,step/(steps-1));
       const foot=joints['ft'+side],offset=side==='L'?-8:8;
-      const fx=foot.x+dx*travel,fy=foot.y+dy*travel-(moving?reach*.105*lift:0);
+      const goal=target?.['ft'+side];
+      const fx=foot.x+(goal?goal.x-foot.x:dx)*travel;
+      const fy=foot.y+(goal?goal.y-foot.y:dy)*travel-(moving?reach*.105*lift:0);
       const span=fx-pose.hipX-offset;
       // Lower the hips enough to reach the planted heel at full stride.
       pose.hipY=Math.max(pose.hipY,fy-Math.sqrt(Math.max(0,reach*reach-span*span)));
       feet[side]={x:fx,y:fy,offset};
     }
-    const weight=Math.min(1,phase,steps-phase)*stride;
+    const weight=easeInOut(Math.min(1,phase,steps-phase))*stride;
     pose.hipY+=weight*(3-2*lift);
     for(const side of ['L','R']){
       const foot=feet[side],thigh='th'+side,shin='sh'+side;
@@ -92,10 +105,23 @@ function walkingPoses(start,look,x,y,fps){
       const swing=(dx*progress-(foot.x-joints['ft'+side].x))*125/reach;
       const arm='ua'+side,forearm='fa'+side;
       pose[arm]=start[arm]*(1-weight)+weight*(swing+foot.offset);
-      pose[forearm]=start[forearm]*(1-weight)+weight*(swing+direction*12);
+      // Follow the shoulder by a fraction of a step, relaxing near contact.
+      const lag=(side===lead?1:-1)*direction*6*Math.sin(phase*Math.PI);
+      pose[forearm]=start[forearm]*(1-weight)+weight*(swing+direction*(10+4*lift)+lag);
+    }
+    if(illustrated(look)){
+      // Counterbalance the support leg and let the trailing toe leave last.
+      const sway=Math.sin(phase*Math.PI),drive=weight*(4+2*lift);
+      pose.torsoA=start.torsoA-direction*drive+weight*1.6*sway;
+      pose.headA=start.headA+direction*drive*.72-weight*2*sway;
+      for(const side of ['L','R']){
+        const swing=(side===lead)===(step%2===0);
+        pose['roll'+side]=swing?direction*stride*Math.sin(Math.PI*u)*(32-54*u):0;
+        pose['fa'+side]+=direction*weight*(8+5*lift);
+      }
     }
     if(i===0 || i===duration){
-      for(const field of ['thL','shL','thR','shR'])pose[field]=start[field];
+      for(const field of ['thL','shL','thR','shR'])pose[field]=(i===duration && landing?landing:start)[field];
       pose.key=true;
     }
     poses.push(pose);
@@ -186,6 +212,7 @@ canvas.addEventListener('pointerdown',e=>{
 canvas.addEventListener('pointermove',e=>{
   if(!titleDrag)return;
   const {title,dx,dy,w,h}=titleDrag,p=screenPoint(e);
+  delete title.centered;
   title.x=Math.max(6,Math.min(stageW-w-6,p.x-dx))/stageW;
   title.y=Math.max(6,Math.min(stageH-h-6,p.y-dy))/stageH;
   drawScene(ctx,stageW,stageH,frameIndex,{handles:true});
@@ -206,7 +233,10 @@ function resetStageTools(){
   titleDrag=null;titleList();
 }
 function refreshStageTools(){
-  const follow=shotAt(frameIndex)?.follow;
+  const current=shotAt(frameIndex);
+  $('fixSpacing').hidden=true;
+  $('smartFrame').textContent=current?.smart?'Reframe shot':'Smart frame';
+  const follow=current?.follow;
   const idx=follow?project.figures.findIndex(f=>f.id===follow.actor):-1;
   $('followActor').value=idx<0?'':String(idx);
 }

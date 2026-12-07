@@ -56,27 +56,34 @@ function timedWebm(packets,width,height,fps,duration,hasAudio,colourSpace){
   return new Blob([header,Uint8Array.of(0x18,0x53,0x80,0x67,0xff),info,el(0x1654ae6b,...tracks),...clusters],{type:'video/webm'});
 }
 function sceneFilm(first,last,fps){
-  const count=last-first+1;
-  return {count,fps,duration:count/fps,hasAudio:hasSceneAudio(),
-    time:i=>i/fps,frameAt:t=>Math.min(count-1,Math.floor(t*fps)),
-    draw:(c,w,h,i)=>drawScene(c,w,h,first+i,{noOnion:true}),
+  const duration=(last-first+1)/fps,rate=motionRate(project),count=outputFrames(duration,rate);
+  const position=i=>Math.min(last,first+i*fps/rate);
+  return {count,fps:rate,duration,hasAudio:hasSceneAudio(),
+    time:i=>Math.min(duration,i/rate),frameAt:t=>Math.min(count-1,Math.floor(t*rate+1e-8)),
+    cutAt:i=>i===0||shotAt(Math.floor(position(i)))!==shotAt(Math.floor(position(i-1))),
+    draw:(c,w,h,i)=>drawScene(c,w,h,position(i),{noOnion:true}),
     schedule:(ctx,dest,from,to,when)=>scheduleMix(ctx,dest,first/fps+from,first/fps+to,when),
     progress:message=>{$('exportInfo').textContent=message;}};
 }
 async function encodeSceneWebm(canvas,first,last,fps){
   return encodeFilmWebm(canvas,sceneFilm(first,last,fps));
 }
-async function encodeFilmWebm(canvas,film){
+async function encodeFilmWebm(canvas,film){return encodeTimedFilm(canvas,film,false);}
+async function encodeTimedFilm(canvas,film,mp4){
+  const config={},format=mp4?'MP4':'WebM';
   const {count,duration,fps,hasAudio}=film;
-  const videoConfig={codec:'vp8',width:canvas.width,height:canvas.height,bitrate:5_000_000,framerate:fps};
-  const audioConfig={codec:'opus',sampleRate:48000,numberOfChannels:2,bitrate:96000};
+  const videoConfig={codec:mp4?'avc1.420028':'vp8',width:canvas.width,height:canvas.height,
+    bitrate:mp4?10_000_000:6_000_000,framerate:fps};
+  if(mp4)videoConfig.avc={format:'avc'};
+  const audioConfig={codec:mp4?'mp4a.40.2':'opus',sampleRate:48000,numberOfChannels:2,bitrate:mp4?128000:96000};
   if(!window.VideoEncoder || !(await VideoEncoder.isConfigSupported(videoConfig)).supported ||
      (hasAudio && (!window.AudioEncoder || !(await AudioEncoder.isConfigSupported(audioConfig)).supported)))return null;
   const packets=[];let failure,colourSpace;
   function output(track){return (chunk,metadata)=>{
     if(track===1 && metadata?.decoderConfig?.colorSpace)colourSpace=metadata.decoderConfig.colorSpace;
     const data=new Uint8Array(chunk.byteLength);chunk.copyTo(data);
-    packets.push({track,data,key:chunk.type==='key',ms:Math.max(0,Math.round(chunk.timestamp/1000))});
+    if(mp4 && metadata?.decoderConfig?.description)config[track]=new Uint8Array(metadata.decoderConfig.description).slice();
+    packets.push({track,data,us:chunk.timestamp,key:chunk.type==='key',ms:Math.max(0,Math.round(chunk.timestamp/1000))});
   };}
   const video=new VideoEncoder({output:output(1),error:e=>{failure=e;}});
   const context=canvas.getContext('2d');
@@ -89,7 +96,10 @@ async function encodeFilmWebm(canvas,film){
       const timestamp=Math.round(film.time(i)*1e6),end=Math.round(film.time(i+1)*1e6);
       const frame=new VideoFrame(canvas,{timestamp,duration:end-timestamp});
       try{video.encode(frame,{keyFrame:i%Math.ceil(2*fps)===0 || !!film.cutAt?.(i)});}finally{frame.close();}
-      if(i%8===7){await video.flush();film.progress('Encoding WebM… '+Math.round((i+1)/count*100)+'%');}
+      if(i%8===7){
+        while(video.encodeQueueSize>=12 && !failure)await new Promise(resolve=>setTimeout(resolve,1));
+        if(failure)throw failure;
+        film.progress('Encoding '+format+'… '+Math.round((i+1)/count*100)+'%');}
     }
     await video.flush();
     if(hasAudio){
@@ -115,6 +125,7 @@ async function encodeFilmWebm(canvas,film){
       await audio.flush();
     }
     if(failure)throw failure;
+    if(mp4)return timedMp4(packets,canvas.width,canvas.height,film,config);
     return timedWebm(packets,canvas.width,canvas.height,fps,duration,hasAudio,colourSpace);
   }finally{if(video.state!=='closed')video.close();if(audio && audio.state!=='closed')audio.close();}
 }

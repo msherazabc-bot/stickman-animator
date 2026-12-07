@@ -7,7 +7,8 @@ function bakeLine(line,buffer){
     const a=Math.floor(i*step),b=Math.min(data.length,Math.floor((i+1)*step));
     let power=0;
     for(let j=a;j<b;j++)power+=data[j]*data[j];
-    return Math.min(1,Math.round(Math.max(0,Math.sqrt(power/Math.max(1,b-a))-.009)*540)/100);
+    const opening=Math.min(1,Math.round(Math.max(0,Math.sqrt(power/Math.max(1,b-a))-.009)*540)/100);
+    return opening*(line.mouthScale??1);
   });
 }
 function dialogueAt(actor,frame){
@@ -71,6 +72,7 @@ function hasSceneAudio(){
 function refreshDialoguePanel(){
   const owner=project.figures.find(f=>f.dialogue?.includes(selectedBlock));
   syncSubtitles(owner);
+  if(typeof showLineMix==='function')showLineMix(owner?selectedBlock:null);
   const picker=$('lineSpeaker');
   picker.replaceChildren(...project.figures.map((f,i)=>new Option(f.name,i)));picker.value=figIndex;
   $('bakeLine').disabled=!owner;$('assignLine').disabled=!owner;

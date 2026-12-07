@@ -348,3 +348,69 @@ footer {padding:5px 16px;color:#b7c1cf;font-size:12px;background:var(--chrome);b
 #filmChooser h2 {margin:0}
 #sequenceDialog h2 {margin:0}
 #sequenceVideo:not([hidden]) {display:block;max-width:100%;max-height:65vh;margin:8px auto;background:#000}
+
+/* Workspace switch and local gallery */
+.workspace-switch{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+#openGallery,#resumeDraft{flex:1 1 140px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#openGallery{display:flex;align-items:center;justify-content:center;gap:8px;background:#3a2722;border-color:#895239;color:#ffba94}
+#openGallery:hover{background:#543126}
+#draftState{color:#93daca;font-size:12px}
+#draftState.storage-warning{color:#ffbc85}
+.public-library>summary{cursor:pointer;font-weight:600;color:#ffbc9b;padding:7px 0}
+#projectGallery{background:#171b21;color:var(--ink);border:1px solid #414953;border-radius:18px;width:min(935px,95vw);max-height:92dvh;padding:clamp(12px,2.3vw,26px);box-shadow:0 24px 100px #000a}
+#projectGallery[open]{display:flex;flex-direction:column;gap:14px}
+#projectGallery::backdrop{background:#070a10ba}
+.gallery-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.gallery-head h2{margin:0;font-size:clamp(18px,3vw,24px);letter-spacing:-.035em}
+.gallery-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.gallery-tabs button{background:transparent;border-color:transparent;color:#bbc3cf;padding:7px 12px}
+.gallery-tabs [aria-pressed=true]{background:#452d23;border-color:#8b5236;color:#ffbc93}
+#galleryNote{color:#bbc3cf;margin:0;font-size:13px}
+#galleryGrid{min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;overflow:auto;padding:4px}
+.scene-card{padding:0 0 12px;text-align:left;display:grid;gap:4px;min-width:0;overflow:hidden;background:#232933;border-radius:12px;align-content:start}
+.scene-card:hover,.scene-card:focus-visible{border-color:var(--accent);background:#303846}
+.scene-card strong,.scene-card small{padding:0 12px;overflow-wrap:anywhere}
+.scene-card strong{font-size:15px}
+.scene-card small{color:#b7c3d3;font-weight:400;font-size:12px}
+.scene-image{display:grid;place-items:center;position:relative;aspect-ratio:1.56;width:100%;overflow:hidden;background:radial-gradient(ellipse at center,#425469,#202732);margin-bottom:5px;font-size:36px}
+.scene-image img{position:absolute;width:100%;height:100%;object-fit:contain}
+.scene-image span{position:absolute;bottom:8px;right:8px;color:#fff;background:#111723db;border-radius:6px;padding:3px 7px;font-size:12px}
+@media(max-width:660px){#galleryGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gallery-tabs button{padding:5px;font-size:12px}.scene-card strong{font-size:13px}}
+@media(max-width:365px){#galleryGrid{grid-template-columns:minmax(0,1fr)}}
+body[data-mode=beginner] :is(.advanced-only,.range-tools,.clip-tools,.copy-tools,.timeline-view-controls,
+  #poseTiming,#interactionPanel,#sequencePanel,#templatePanel,#exportBundle,#exportPngSeqBtn,#faceDetails,#pathLegend,
+  .row:has(>#storyPoster),.row:has(#pathJoint),.row:has(#pinLeft) label,.row:has(#subtitleScope),
+  .panel:has(#actions),.panel:has(#voiceBtn),.panel:has(#lineSpeaker),.panel:has(#effectChoice),
+  .panel:has(#camY),.tool-group:has(+.panel #camY),label:has(>#onionSel),label:has(>#fps)){display:none}
+body[data-mode=beginner] .beginner-help{font-size:12px;color:#c2ccd8;line-height:1.5;margin:8px 0}
+body[data-mode=advanced] .beginner-help{display:none}
+#editorMode{font-size:13px;font-weight:600}
+@media(max-width:560px){.topbar{gap:7px}.topbar .history{margin-left:0}.transport{gap:6px}}
+/* Welcome and guided editing */
+#welcome,#manageCopy,#micPanel{color:var(--ink);background:#191e26;border:1px solid #424b58;border-radius:18px;width:min(730px,94vw);padding:clamp(16px,3vw,28px);max-height:92dvh;overflow:auto;box-shadow:0 24px 100px #0009}
+#welcome::backdrop,#manageCopy::backdrop{background:#080b10ce}
+#welcome strong,#lessonCount{color:#ffad82;letter-spacing:.09em;font-size:12px}
+.welcome-body{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:24px;margin:20px 0}
+#welcomeArt{width:100%;border-radius:14px}
+#welcomeHeading{font-size:clamp(24px,3vw,32px);margin:0;letter-spacing:-.04em;line-height:1.1}
+#welcomeMessage,#manageNote{color:#c3ccd7;line-height:1.5}
+.welcome-body button{min-height:42px;overflow-wrap:anywhere}
+.welcome-body>div>button{width:100%;margin-bottom:8px}
+.welcome-body .row{margin:0}
+.welcome-body .row button{flex:1}
+#lesson{background:#212a36;padding:9px 14px;box-shadow:inset 4px 0 #ff804a}
+#lessonTip{display:block;font-size:14px;margin:4px 0}
+#lesson .row{margin:5px 0 0}
+#lessonName,#manageName{max-width:100%;min-width:0}
+#manageCopy,#micPanel{width:min(420px,94vw);overflow-wrap:anywhere}
+#micPreview{max-width:100%}
+#lineMix{border-left:2px solid #ff925e;padding-left:10px}
+#lineMix input[type=number]{width:72px}
+#lineMix label{flex-wrap:wrap}
+#manageDelete{color:#ffb5a4;margin-left:auto}
+.project-slot{min-width:0;display:flex;flex-direction:column;gap:5px}
+.project-slot .scene-card{width:100%;flex:auto}
+.project-slot .manage{font-size:13px;color:#ccd6e2}
+button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #ffa880;outline-offset:2px}
+@media(max-width:600px){.welcome-body{grid-template-columns:1fr;gap:14px;margin:12px 0}#welcomeArt{height:clamp(95px,22dvh,175px);object-fit:cover;object-position:center 38%}#welcomeMessage{margin:8px 0}#lesson .row{flex-wrap:wrap}}
+@media(pointer:coarse){.topbar button,.topbar select,.side button:not(.swatch,.scene-tile),.side select,dialog button,.stage-bar :is(button,select),#lesson :is(button,select),.side summary{min-height:42px}.side summary{display:flex;align-items:center;gap:6px}.side input[type=range]{min-height:32px}.side input[type=text],.side textarea{font-size:16px}.time-block{touch-action:none}}

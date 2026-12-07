@@ -1,6 +1,7 @@
 'use strict';
 
 (async()=>{
+  editorMode('advanced');
   const checks=[],measure={};
   function check(ok,message){if(!ok)throw Error(message);checks.push(message);}
   async function waitFor(test){

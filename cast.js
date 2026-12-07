@@ -21,7 +21,7 @@ function makeCastActor(template,x,y){
     look:{...template.look},frames:[defaultPose(x,y)]};
 }
 function castLibrary(){
-  const entries=new Map([[callerTemplate.name,callerTemplate]]);
+  const entries=new Map([callerTemplate,...interviewCast].map(actor=>[actor.name,actor]));
   try{
     for(let i=0;i<localStorage.length;i++){
       const key=localStorage.key(i);
@@ -40,6 +40,7 @@ function refreshLibrary(preferred=$('castLibrary').value){
 function refreshCast(){
   const actor=curFig(),look=actorLook(actor);
   $('castName').value=actor.name;
+  $('cast-style').value=look.style||'Original';
   refreshOutfits(look);
   for(const field of ['body','hair','coat','trim'])$('cast-'+field).value=look[field];
   $('cast-watch').checked=look.watch;
@@ -51,9 +52,10 @@ function applyAppearance(){
   actor.name=name;actor.look={...actorLook(actor)};
   for(const field of ['body','hair','coat','trim'])actor.look[field]=$('cast-'+field).value;
   actor.look.watch=$('cast-watch').checked;
+  actor.look.style=$('cast-style').value;
   rebuildFigureSel();renderAll();
 }
-for(const id of ['castName','cast-body','cast-hair','cast-coat','cast-trim','cast-watch'])$(id).onchange=applyAppearance;
+for(const id of ['castName','cast-style','cast-body','cast-hair','cast-coat','cast-trim','cast-watch'])$(id).onchange=applyAppearance;
 $('castSave').onclick=()=>{
   const actor=curFig(),entry={name:actor.name,color:actor.color,look:{...actorLook(actor)}};
   try{
@@ -77,7 +79,7 @@ $('castAdd').onclick=async()=>{
 window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(castPrefix))refreshLibrary();});
 
 function waveMotion(){
-  const beats=[[0,-14,-4],[5,-53,-153],[9,-53,-199],[13,-53,-150],[17,-53,-198],[21,-53,-155],[27,-14,-4]];
+  const beats=[[0,-14,-4],[5,-49,-153],[9,-55,-199],[13,-51,-150],[17,-54,-192],[21,-48,-157],[27,-14,-4]];
   return Array.from({length:28},(_,i)=>{
     const j=beats.findIndex(b=>b[0]>=i),a=beats[Math.max(0,j-1)],b=beats[j];
     const t=a===b?0:easeInOut((i-a[0])/(b[0]-a[0]));

@@ -5,6 +5,8 @@ const sequenceDemos={
   phone:{name:'The Call',build:phonePickupDemo},
   bus:{name:'Right on Time',build:busStopDemo},
   handover:{name:'Cup handover',build:cupHandoverDemo},
+  interview:{name:'The Funniest Interview',build:interviewDemo,seconds:12},
+  bench:{name:'Two Strangers, One Bench',build:benchDemo,seconds:28},
   coffee:{name:'Coffee Break',build:coffeeBreakDemo,seconds:6.75}
 };
 function starterSequence(){
@@ -138,7 +140,7 @@ $('sequenceEdit').onclick=()=>filmAction(async()=>{
   const {scene,prepared}=await prepareSequenceScene(entry);
   await openProject(scene,prepared);
   if(project!==scene)return;
-  undoStack=[];redoStack=[];renderAll();scheduleSave();
+  undoStack=[];redoStack=[];renderAll();
   filmEdit={id,revision:entry.editRevision,baseline:snapshot()};
   sequenceState=state;showSequence(id);setStatus('Editing '+entry.name+' in Sequence');
 });
@@ -230,8 +232,9 @@ async function sequenceFilm(entries,signal,progress){
     // Sample blends smoothly even when the animation holds a pose for a second.
     const next=entries[index+1]?.transition;
     part.samples=part.incoming || (next && next!=='cut') ? Math.ceil(12/part.scene.fps) : 1;
-    part.rate=part.scene.fps*part.samples;
-    count+=part.count*part.samples;duration+=seconds;
+    part.rate=part.scene.motionRate||part.scene.fps*part.samples;
+    part.outputCount=outputFrames(seconds,part.rate);
+    count+=part.outputCount;duration+=seconds;
     part.end=duration;parts.push(part);
   }
   const partAt=i=>parts.findLast(p=>i>=p.first);
@@ -239,14 +242,15 @@ async function sequenceFilm(entries,signal,progress){
   const [,,width,height]=PRESETS[parts[0].scene.stage];
   return {count,duration,width,height,fps:Math.max(...parts.map(p=>p.rate)),signal,progress,
     hasAudio:parts.some(p=>p.hasAudio),cutAt:i=>partAt(i).first===i,
-    time(i){const p=partAt(i);return p.start+(i-p.first)/p.rate;},
+    time(i){if(i>=count)return duration;const p=partAt(i);return p.start+(i-p.first)/p.rate;},
     frameAt(t){
       const p=parts.findLast(p=>p.start<=t);
-      return p.first+Math.min(p.count*p.samples-1,Math.floor((t-p.start)*p.rate));
+      return p.first+Math.min(p.outputCount-1,Math.floor((t-p.start)*p.rate+1e-8));
     },
     draw(c,w,h,i){
       const p=partAt(i),local=i-p.first;
-      drawFilmPart(c,w,h,p,Math.floor(local/p.samples));
+      const pos=p.scene.motionRate?Math.min(p.count-1,local*p.scene.fps/p.rate):Math.floor(local/p.samples);
+      drawFilmPart(c,w,h,p,pos);
       const elapsed=local/p.rate,remaining=p.end-p.start-elapsed;
       const edge=elapsed<remaining?p.incoming:p.outgoing;
       const distance=Math.min(elapsed,remaining);
@@ -305,7 +309,7 @@ async function runSequence(exporting){
       const film=await sequenceFilm(state.entries,run.signal,progress);
       run.signal.throwIfAborted();
       const canvas=document.createElement('canvas');canvas.width=film.width;canvas.height=film.height;
-      let blob=!mp4 && await encodeFilmWebm(canvas,film);
+      let blob=await encodeTimedFilm(canvas,film,mp4);
       if(!blob){
         const stream=canvas.captureStream(30);
         try{blob=await recordFilm(stream,canvas,film,mp4?mp4Mime:'video/webm',format);}

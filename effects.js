@@ -1,6 +1,7 @@
 'use strict';
 const effectBuffers=new Map();
 function effectContext(){
+  if(!window.AudioContext&&!window.webkitAudioContext)throw Error('Audio is unavailable in this browser. Open a silent project or try Edge or Chrome.');
   audioCtx??=new (window.AudioContext||window.webkitAudioContext)();
   return audioCtx;
 }

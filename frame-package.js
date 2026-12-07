@@ -58,16 +58,17 @@ async function sceneWav(count,fps){
   }
   return bytes;
 }
-async function sceneFramePackage(canvas,count,fps){
+async function sceneFramePackage(canvas,film){
+  const {count}=film;
   const zip=new FrameArchive(),context=canvas.getContext('2d');
   const digits=String(count).length;
   for(let i=0;i<count;i++){
-    drawScene(context,canvas.width,canvas.height,i,{noOnion:true});
+    film.draw(context,canvas.width,canvas.height,i);
     const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
     if(!png)throw Error('Could not encode frame '+(i+1));
     zip.add('frames/frame-'+String(i+1).padStart(digits,'0')+'.png',new Uint8Array(await png.arrayBuffer()));
     $('exportInfo').textContent='Rendering frame '+(i+1)+' of '+count;
   }
-  zip.add('mix.wav',await sceneWav(count,fps));
+  zip.add('mix.wav',await sceneWav(film.duration,1));
   return zip.finish();
 }

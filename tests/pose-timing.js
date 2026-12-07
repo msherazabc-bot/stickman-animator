@@ -16,7 +16,8 @@
     check(library.open && $('libraryCreate').checkVisibility(),'Named copies are accessible from Project library');
     library.querySelector('summary').click();
     await $('newBtn').onclick();
-    check(!$('poseTiming').open,'Timing starts collapsed');
+    editorMode('advanced');
+    check($('poseTiming').checkVisibility() && !$('poseTiming').open,'Timing starts collapsed');
     const posePanel=document.querySelector('[data-preset="point"]').closest('details');
     posePanel.querySelector('summary').click();
     check(document.querySelector('[data-preset="point"]').checkVisibility(),'Pose presets open from their sidebar heading');

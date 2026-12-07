@@ -41,6 +41,7 @@ function clearCloseUpEdge(pan,actor,frame,zoom){
 // A push is a shot-local offset that fades to the destination framing.
 // The scene camera and any later shots keep their own keyframes.
 function pushOffset(shot,frame){
+  if(shot?.smart?.length)return held(shot.smart,frame-shot.start);
   const move=shot?.push;
   if(!move)return {x:0,y:0,zoom:1};
   const elapsed=frame-shot.start+(move.elapsed||0);
@@ -125,6 +126,7 @@ function splitShot(){
   project.shots??=[firstShot()];
   const current=shotAt(frameIndex);
   const next={...current,start:frameIndex,name:'Shot '+(project.shots.length+1)};
+  if(current.smart)next.smart=current.smart.slice(Math.min(frameIndex-current.start,current.smart.length-1));
   if(current.push){
     const elapsed=frameIndex-current.start+(current.push.elapsed||0);
     if(elapsed<current.push.frames)next.push={...current.push,elapsed};

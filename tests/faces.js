@@ -1,6 +1,7 @@
 'use strict';
 
 (async()=>{
+  editorMode('advanced');
   const checks=[];
   function check(ok,label){if(!ok)throw Error(label);checks.push(label);}
   const preset=name=>document.querySelector('[data-expression="'+name+'"]').click();

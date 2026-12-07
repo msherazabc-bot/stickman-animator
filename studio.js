@@ -7,7 +7,7 @@ function editablePose() {
   return frames[frameIndex];
 }
 function sceneLength(scene=project,voiceSeconds=voice.duration,musicSeconds=music.buffer?.duration||0) {
-  const faceLength=scene.figures.reduce((end,f)=>(f.face||[]).reduce((n,c)=>Math.max(n,c.frame+Math.max(c.blink||1,c.nod||1)),end),0);
+  const faceLength=scene.figures.reduce((end,f)=>(f.face||[]).reduce((n,c)=>Math.max(n,c.frame+Math.max(c.blink||1,c.nod||1,c.reaction?.frames||1)),end),0);
   const visibilityLength=scene.figures.reduce((n,f)=>Math.max(n,(f.visibility?.at(-1)?.frame??0)+1),1);
   const dialogueLength=scene.figures.reduce((end,f)=>(f.dialogue||[]).reduce((n,c)=>Math.max(n,c.end+1),end),0);
   return Math.max(1, (scene.titles||[]).reduce((n,t)=>Math.max(n,t.end+1),0), dialogueLength, visibilityLength, faceLength, (scene.effects||[]).reduce((n,c)=>Math.max(n,c.end+1),0), ...(scene.props||[]).map(p=>p.keys.at(-1).frame+1), ...scene.figures.map(f => (f.clips||[]).reduce((n,c)=>Math.max(n,c.end+1),f.frames.length)),
@@ -28,7 +28,7 @@ function sceneCameraAt(i,scene=project) {
   return Object.fromEntries(Object.keys(neutralCamera).map(f => [f,from[f]+(keys[b][f]-from[f])*k]));
 }
 function upgrade(raw) {
-  if (!Array.isArray(raw?.figures) || !raw.figures.length || !Number.isFinite(raw.fps) || raw.fps<1 || raw.fps>24)
+  if (!Array.isArray(raw?.figures) || !raw.figures.length || !Number.isFinite(raw.fps) || raw.fps<1 || raw.fps>30)
     throw Error('Choose a Stickman Animator project');
   for (const fig of raw.figures) {
     if (!Array.isArray(fig.frames) || !fig.frames.length || fig.frames.some(p => !Number.isFinite(p?.hipX) || !Number.isFinite(p.hipY)))
@@ -40,6 +40,9 @@ function upgrade(raw) {
       !Number.isFinite(s.panX) || !Number.isFinite(s.panY) || !Number.isFinite(s.zoom) || s.zoom<=0)))
     throw Error('Invalid shot track');
   for(const shot of raw.shots||[]){
+    if(shot.smart!==undefined && (!Array.isArray(shot.smart) || !shot.smart.length ||
+      shot.smart.some(v=>!Number.isFinite(v?.x)||!Number.isFinite(v.y)||!Number.isFinite(v.zoom)||v.zoom<=0)))
+      throw Error('Invalid smart camera track');
     const move=shot.push;
     if(move && (!Number.isFinite(move.frames) || move.frames<=0 || !Number.isFinite(move.x) ||
       !Number.isFinite(move.y) || !Number.isFinite(move.zoom) || move.zoom<=0 ||
@@ -50,6 +53,7 @@ function upgrade(raw) {
   if(raw.titles!==undefined && (!Array.isArray(raw.titles)||raw.titles.some(t=>!t || typeof t.text!=='string' ||
     !Number.isInteger(t.start)||!Number.isInteger(t.end)||t.start<0||t.end<t.start||
     !Number.isFinite(t.x)||!Number.isFinite(t.y)||!Number.isFinite(t.size))))throw Error('Invalid stage title');
+  if(![24,30].includes(raw.motionRate))delete raw.motionRate;
   raw.version = 2;
   raw.stage = Object.hasOwn(PRESETS, raw.stage) ? raw.stage : '9:16';
   raw.captions ??= []; raw.media ??= {}; raw.actions ??= []; raw.volume ??= 0.4;
@@ -65,16 +69,15 @@ function database() {
   });
 }
 async function saveLocal() {
-  const db = await database();
-  return new Promise((resolve,reject) => {
-    const tx = db.transaction('projects','readwrite');
-    tx.objectStore('projects').put(project,'current');
-    tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+  const scene=structuredClone(project);
+  let preview={savedAt:Date.now()};
+  try{preview=captureLibraryPreview();}catch{/* Saving the project takes priority over its poster. */}
+  const db=await database();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('projects','readwrite'),store=tx.objectStore('projects');
+    store.put(scene,'current');store.put(preview,'manual/preview');
+    tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);
   });
-}
-function scheduleSave() {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => saveLocal().catch(() => setStatus('Browser storage unavailable. Download your project.')),450);
 }
 async function readLocal() {
   const db = await database();
@@ -149,6 +152,7 @@ function applySettings() {
   $('presetSel').value = stagePreset; $('musicVol').value=project.volume;
   $('bgColor').value=project.bgColor; $('scriptText').value=project.script||'';
   $('cameraMode').value=project.shots?'shot':'motion';
+  $('phrase').replaceChildren();
   resetStageTools();effectLibrary(); propIndex=0; selectedBlock=null; refreshActions(); refreshPhrases();
 }
 async function openProject(data,prepared=null) {
@@ -156,6 +160,8 @@ async function openProject(data,prepared=null) {
   const next=upgrade(data);
   const ready=prepared??await prepareProject(next);
   sceneLength(next,ready.voice?.duration||0,ready.music?.duration||0);
+  flushDraft();beginDraft();
+  if(typeof finishLesson==='function')finishLesson();
   timelineViewport.scrollLeft=0;timelineViewport.scrollTop=0;
   detachLibraryCopy();
   filmEdit=null;refreshSequenceButtons();
@@ -166,7 +172,7 @@ async function openProject(data,prepared=null) {
 $('loadBtn').onclick = async () => {
   try {
     const data = await readLocal() || JSON.parse(localStorage.getItem('stickman-project'));
-    if (!data) return setStatus('No browser save yet');
+    if (!data) return setStatus('No manual save yet. Find autosaves in Project gallery → Recovery.');
     await openProject(data); undoStack=[]; redoStack=[]; setStatus('Project restored');
   } catch (e) { setStatus(e.message); }
 };
@@ -178,19 +184,19 @@ $('projectInput').onchange = async e => {
     await openProject(JSON.parse(await file.text())); undoStack=[]; redoStack=[]; scheduleSave(); setStatus('Opened '+file.name);
   } catch(err) { setStatus(err.message); } finally { e.target.value=''; }
 };
-$('projectName').onchange = e => {project.name=e.target.value;markUnsaved();};
+$('projectName').oninput = $('projectName').onchange = e => {project.name=e.target.value;markUnsaved();};
 $('scriptText').oninput = e => {project.script=e.target.value;markUnsaved();};
 $('newBtn').onclick = async () => {
-  pushUndo(); await openProject({name:'Untitled',fps:12,bgColor:'#ffffff',figures:[{name:'Stickman',color:COLORS[0],frames:[standingPose()]}]}); scheduleSave();
+  rememberUndo(); await openProject({name:'Untitled',fps:12,bgColor:'#ffffff',figures:[{name:'Stickman',color:COLORS[0],frames:[standingPose()]}]});
 };
 // Each example is a new editable scene. Browser copies and film entries stay separate.
-for(const [button,demo] of Object.entries({sampleBtn:'bus',phoneDemo:'phone',coffeeDemo:'coffee',handoverDemo:'handover'})){
+for(const [button,demo] of Object.entries({interviewDemo:'interview',benchDemo:'bench',sampleBtn:'bus',phoneDemo:'phone',coffeeDemo:'coffee',handoverDemo:'handover'})){
   $(button).onclick=async()=>{
     try{
       const {scene,prepared}=await prepareSequenceScene({demo});
-      pushUndo();
+      rememberUndo();
       await openProject(scene,prepared);
-      scheduleSave();play();
+      play();
       setStatus(scene.name+' · '+sceneLength()/scene.fps+' seconds');
     }catch(e){setStatus(e.message);}
   };
@@ -209,21 +215,51 @@ function drawPage(mode) {
 }
 $('seek').oninput=e=>seekFrame(+e.target.value);
 function refreshPhrases() {
-  const select=$('phrase'); const previous=select.selectedIndex;
-  select.replaceChildren(...project.captions.map((c,i)=>new Option(c.text,i)));
-  if(select.length) select.selectedIndex=Math.max(0,Math.min(previous,select.length-1));
+  const select=$('phrase'),previous=select.selectedIndex;
+  select.replaceChildren(...project.captions.map((c,i)=>new Option(c.text,i)),new Option('New phrase','new'));
+  select.selectedIndex=Math.max(0,Math.min(previous,project.captions.length));
   showPhrase();
+}
+function phraseSpeakers(selected){
+  const speaker=$('phraseSpeaker');
+  speaker.replaceChildren(...project.figures.map((f,i)=>new Option(f.name,String(i))));
+  const idx=project.figures.findIndex(f=>f.id && f.id===selected);
+  speaker.selectedIndex=idx<0?figIndex:idx;
 }
 function showPhrase(){
   const c=project.captions[$('phrase').selectedIndex];
-  $('cueStart').value=c?c.start+1:''; $('cueEnd').value=c?c.end+1:'';
+  $('cueStart').value=(c?.start??frameIndex)+1;
+  $('cueEnd').value=(c?.end??frameIndex+Math.ceil(project.fps*1.5)-1)+1;
+  $('phraseText').value=c?.text||'';
+  $('phraseStyle').value=c?.speaker?'speech':c?.bubble?'box':c?'plain':'speech';
+  phraseSpeakers(c?.speaker);
+  $('phraseSpeaker').parentElement.hidden=$('phraseStyle').value!=='speech';
+  $('retime').textContent=c?'Update phrase':'Add phrase';
 }
-$('phrase').onchange=()=>{showPhrase(); const c=project.captions[$('phrase').selectedIndex]; if(c) gotoFrame(c.start);};
+$('phraseStyle').onchange=()=>{$('phraseSpeaker').parentElement.hidden=$('phraseStyle').value!=='speech';};
+$('phraseEditor').ontoggle=()=>{if($('phraseEditor').open)showPhrase();};
+$('phrase').onchange=()=>{
+  if(playing)stop();
+  showPhrase();
+  const c=project.captions[$('phrase').selectedIndex];if(c)gotoFrame(c.start);
+};
 $('retime').onclick=()=>{
-  const c=project.captions[$('phrase').selectedIndex]; if(!c)return;
+  const i=$('phrase').selectedIndex,c=project.captions[i],text=$('phraseText').value.trim();
   const start=Number($('cueStart').value)-1,end=Number($('cueEnd').value)-1;
-  if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||end<start||end>86400)return setStatus('Enter a valid frame range');
-  pushUndo(); Object.assign(c,{start,end}); gotoFrame(start);
+  if(!text||!Number.isInteger(start)||!Number.isInteger(end)||start<0||end<start||end>86400)
+    return setStatus('Enter phrase text and a valid frame range');
+  if(project.captions.some(p=>p!==c && p.start<=end && p.end>=start) && (!c||c.start!==start||c.end!==end))
+    return setStatus('Choose a free range on the Phrases row');
+  const style=$('phraseStyle').value,actor=project.figures[$('phraseSpeaker').selectedIndex];
+  if(style==='speech'&&!actor)return setStatus('Choose a speaker');
+  if(playing)stop();
+  pushUndo();
+  const phrase=c||{size:30};
+  Object.assign(phrase,{text,start,end,bubble:style!=='plain'});
+  if(style==='speech')phrase.speaker=actor.id??=crypto.randomUUID();
+  else delete phrase.speaker;
+  if(!c)project.captions.push(phrase);
+  selectedBlock=phrase;refreshPhrases();gotoFrame(start);
 };
 const walkFrames=walkCycle();
 const builtins=[{name:'Walk',frames:walkFrames,cycleTravel:{x:(walkFrames[1].hipX-walkFrames[0].hipX)*walkFrames.length,y:0}},{name:'Point',frames:[pointPose()]},{name:'Wave',frames:waveMotion()}];
@@ -291,3 +327,4 @@ $('applyAction').onclick=()=>placeAction(curFig(),frameIndex);
 refreshLibrary();project=upgrade(project);applySettings();rebuildFigureSel();renderAll();
 
 refreshLibraryList();
+initRecovery();

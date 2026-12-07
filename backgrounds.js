@@ -2,7 +2,7 @@
 
 // Scenery is stored by ID. Draw in the same 960-unit world for previews and exports.
 const backgroundLocations = new Map([
-  ['meadow','Sunny park'],['front-door','Outside a house'],['lounge','Living room'],
+  ['interview','Interview studio'],['golden-park','Autumn park'],['meadow','Sunny park'],['front-door','Outside a house'],['lounge','Living room'],
   ['kitchen','Kitchen'],['study','Home office'],['beach','Beach'],
   ['lake','Mountain lake'],['skyline','City at dusk'],['park-bench','Park bench'],['route18','Bus stop']
 ]);
@@ -23,6 +23,8 @@ function stageSurfaceFor(scene,w,h){
 
 function drawLocation(c,scene,frame,w,h){
   const id=scene.scenery;
+  if(id==='interview')return interviewStudio(c,w,h);
+  if(id==='golden-park')return goldenPark(c,w,h);
   if(!backgroundLocations.has(id))return;
   c.save();
   c.translate(w/2,h/2);c.scale(h/960,h/960);c.translate(-270,-480);
@@ -226,7 +228,12 @@ $('bgChoose').onclick=()=>{
   $('bgInfo').textContent=project.bgImage?'Imported image':backgroundLocations.get(project.scenery)||'Solid colour';
   $('bgError').textContent='';
   $('bgColor').value=project.bgColor||'#ffffff';
+  $('bgBlur').value=String(project.bgBlur||0);
   bgPicker.showModal();
+};
+$('bgBlur').onchange=()=>{
+  pushUndo();project.bgBlur=Number($('bgBlur').value);
+  bgPicker.close();renderAll();
 };
 $('bgClose').onclick=()=>bgPicker.close();
 $('bgClearBtn').onclick=()=>applyBackground(null,'#ffffff');

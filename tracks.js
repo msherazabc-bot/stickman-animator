@@ -42,6 +42,10 @@ function edgeWeight(clip,offset){
   return easeInOut(Math.min(1,offset/ramp,(span-offset)/ramp));
 }
 function poseAt(figure,index){
+  const pose=actionPoseAt(figure,index);
+  return figure.face?.length?pointOverlay(figure,pose,index):pose;
+}
+function actionPoseAt(figure,index){
   const base=held(figure.frames,index);
   const clip=figure.clips?.find(c=>c.start<=index && index<=c.end);
   if(!clip)return base;

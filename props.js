@@ -2,7 +2,7 @@
 
 let propIndex = 0;
 const propImages = new WeakMap();
-const propNames = {phone:'Phone', cup:'Coffee cup', envelope:'Envelope',chair:'Chair',desk:'Desk',table:'Table',sofa:'Sofa',bed:'Bed'};
+const propNames = {phone:'Phone', cup:'Coffee cup', envelope:'Envelope',notebook:'Notebook',bench:'Two-seat bench',chair:'Chair',desk:'Desk',table:'Table',sofa:'Sofa',bed:'Bed'};
 let propDrag=null;
 const propHitPixel=document.createElement('canvas');
 propHitPixel.width=propHitPixel.height=1;
@@ -34,13 +34,13 @@ function matchedArm(pose,look,hand,target){
   const arm=travel(a)<=travel(b)?a:b;
   return {['ua'+side]:arm.a1,['fa'+side]:arm.a2};
 }
-function propTransform(key, frame,scene=project,preview=false) {
+function propTransform(key, frame,scene=project,preview=false,sample=null) {
   if(key.hand==='stage' && key.support)return {...supportedPosition(key,frame,scene,preview),angle:key.angle};
   let x=key.x, y=key.y, angle=key.angle;
   if (key.hand !== 'stage') {
     const actor=scene.figures.find(f=>f.id===key.actor);
     if(actor){
-      const pose=poseAt(actor,frame), joints=computeJoints(pose,actor.look);
+      const pose=sample?.actors.get(actor)?.pose??poseAt(actor,frame), joints=computeJoints(pose,actor.look);
       const left=key.hand==='left', hand=left?joints.haL:joints.haR;
       x=hand.x; y=hand.y;
       if(!key.lockAngle)angle+=handRotation(pose,left);
@@ -62,6 +62,12 @@ function paintProp(c,prop) {
       const factor=80/Math.max(img.naturalWidth,img.naturalHeight);
       const w=img.naturalWidth*factor,h=img.naturalHeight*factor;c.drawImage(img,-w/2,-h/2,w,h);
     }
+  } else if(prop.kind==='notebook'){
+    rect(-33,-42,66,84,6,'#272035');rect(-30,-39,60,78,4,'#fa9956');
+    rect(-26,-39,4,78,1,'#ca5141');rect(-16,-23,37,19,2,'#fff4dc');
+    for(const y of [-17,-11])rect(-11,y,26,2,1,'#955443');
+    for(let x=-20;x<28;x+=10)rect(x,-46,5,12,2,'#272035');
+    rect(-19,31,45,3,1,'#ffdb92');
   } else if(prop.kind==='phone'){
     rect(-15,-28,30,56,6,'#202e38');rect(-12,-23,24,44,3,'#57bbaa');
     rect(-6,-20,12,3,1,'#203a40');rect(-6,23,12,2,1,'#b7ccc8');
@@ -73,19 +79,19 @@ function paintProp(c,prop) {
     c.beginPath();c.moveTo(-24,-14);c.lineTo(0,2);c.lineTo(24,-14);c.stroke();
   }
 }
-function drawProp(c,prop,key,frame,scene=project,preview=false){
-  const t=propTransform(key,frame,scene,preview);
+function drawProp(c,prop,key,frame,scene=project,preview=false,sample=null){
+  const t=propTransform(key,frame,scene,preview,sample);
   c.save();c.translate(t.x,t.y);c.rotate(t.angle*DEG);c.scale(key.size,key.size);
-  c.translate(-key.gripX,-key.gripY);paintProp(c,prop);c.restore();
+  c.translate(-key.gripX,-key.gripY);if(prop.mirror)c.scale(-1,1);paintProp(c,prop);c.restore();
 }
-function drawProps(c,frame,preview=false,scene=project,furniture=false) {
+function drawProps(c,frame,preview=false,scene=project,furniture=false,sample=null) {
   for(const prop of scene.props||[]){
     if(isFurniture(prop)!==furniture)continue;
     const key=attachmentAt(prop,frame);if(!key)continue;
     const owner=key.hand!=='stage' && scene.figures.find(f=>f.id===key.actor);
     if(owner && !actorOnStage(owner,frame))continue;
     const moving=preview && propDrag?.prop===prop && propDrag.frame===frame;
-    drawProp(c,prop,moving?propDrag.placement:key,frame,scene,preview);
+    drawProp(c,prop,moving?propDrag.placement:key,frame,scene,preview,sample);
   }
 }
 function stagePropAt(point,furniture=false){
@@ -109,7 +115,7 @@ function beginPropDrag(e,point){
     const hit=stagePropAt(point)||stagePropAt(point,true);
     if(!hit)return false;
     if(isFurniture(hit.prop) && actorOnStage(curFig(),frameIndex) &&
-      nearestJoint(point,computeJoints(curPose(),curFig().look)))return false;
+      nearestJoint(point,editorJoints(curFig(),frameIndex)))return false;
     const {prop,key,index}=hit;
     propIndex=index;fillPropPanel();
     const origin=propTransform(key,frameIndex);
@@ -400,7 +406,7 @@ $('pickUp').onclick=()=>{
   const prior=held(actor.frames,end);
   const oldUpper=prior[upper],oldLower=prior[lower];
   const seated=held(actor.frames,frameIndex);
-  if(seated.seatedOn)for(const p of poses)for(const f of ['thL','shL','thR','shR','seatedOn','seatDirection'])p[f]=seated[f];
+  if(seated.seatedOn)for(const p of poses)for(const f of ['thL','shL','thR','shR','seatedOn','seatDirection','benchDepth','benchThigh'])p[f]=seated[f];
   applyWalk(actor,frameIndex,poses);
   const contact=actor.frames[touch],raised=actor.frames[end];
   // Carry the hold through duplicate poses, stopping at the next arm edit.

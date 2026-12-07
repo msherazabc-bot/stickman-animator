@@ -73,16 +73,30 @@ function faceAt(figure,frame,fps=project.fps){
       if(phase<length)closure=Math.sin(Math.PI*(phase+.5)/length);
     }
     if(figure.eyeDrift){
-      const beat=Math.floor(seconds*1.45+seed);
-      dx=.14*Math.sin(beat*13.9);dy=.085*Math.cos(beat*3.4);
+      const clock=seconds*1.45+seed,beat=Math.floor(clock);
+      // Brief eye travel between holds, attenuated as the lids close.
+      const travel=easeInOut(Math.min(1,(clock-beat)*5));
+      const drift=(fn,k)=>(fn((beat-1)*k)*(1-travel)+fn(beat*k)*travel)*(1-closure);
+      dx=.115*drift(Math.sin,13.9);dy=.07*drift(Math.cos,3.4);
     }
   }
-  return {look,shape,closure,dip,dx,dy,seconds:frame/fps,speaking:!!figure.dialogue && !!dialogueAt(figure,frame)};
+  // A small eye lead lets the gaze settle before the head follows.
+  if(['Expressive','Comic'].includes(figure.look?.faceStyle)){
+    const next=cues.find(c=>c.look && c.frame>frame);
+    if(next){
+      const n=Math.max(1,Math.round(fps*.13)),age=next.frame-frame;
+      if(age<n){
+        const blend=easeInOut(1-age/n);
+        dx+=(next.look.x-look.x)*blend;dy+=(next.look.y-look.y)*blend;
+      }
+    }
+  }
+  return reactionAt(figure,frame,{look,shape,closure,dip,dx,dy,seconds:frame/fps,speaking:!!figure.dialogue && !!dialogueAt(figure,frame)});
 }
 function visibleFace(figure,frame,fps=project.fps){
-  if(!figure.face?.length && !figure.autoBlink && !figure.eyeDrift)return null;
+  if(!figure.face?.length && !figure.autoBlink && !figure.eyeDrift && !['Expressive','Comic'].includes(figure.look?.faceStyle))return null;
   const face=faceAt(figure,frame,fps);
-  return face.look!==neutralFace || face.shape || face.dip || face.closure || figure.eyeDrift || figure.autoBlink ? face : null;
+  return ['Expressive','Comic'].includes(figure.look?.faceStyle) || face.look!==neutralFace || face.shape || face.dip || face.closure || figure.eyeDrift || figure.autoBlink ? face : null;
 }
 function drawExpression(c,fx,fy,face){
   const {look,shape:s,closure}=face,ink=c.fillStyle;
@@ -149,17 +163,63 @@ function editFace(change,undo=true){
   putFaceCue(curFig(),frameIndex,change);renderAll();
 }
 $('facePanel').ontoggle=()=>{if(!playing)renderAll();};
+for(const name of Object.keys(reactions))$('reactionChoice').add(new Option(name,name));
+$('faceStyle').onchange=e=>{
+  const style=e.target.value;
+  if(playing)stop();
+  const actor=curFig();pushUndo();
+  actor.look={...actorLook(actor),faceStyle:style};renderAll();
+};
+$('addReaction').onclick=()=>{
+  const name=$('reactionChoice').value,actor=curFig(),start=frameIndex;
+  const partner=project.figures[$('reactionPartner').value];
+  const reaction=reactionCue(name,project.fps);
+  if(name==='Point'){
+    const right=facingSign(poseAt(actor,start))>=0;
+    const busy=hand=>actor.id && project.props?.some(prop=>{
+      for(let i=start;i<start+reaction.frames;i++){
+        const k=attachmentAt(prop,i);
+        if(k?.actor===actor.id && k.hand===hand)return true;
+      }
+      return false;
+    });
+    const hand=(right?['right','left']:['left','right']).find(h=>!busy(h));
+    if(!hand)return setStatus('Point needs a free hand during the gesture');
+    reaction.side=hand==='right'?'R':'L';
+  }
+  const response=partnerResponse(name,project.fps),replyAt=start+response.delay;
+  if(partner?.face?.some(c=>c.reaction && c.frame<replyAt+response.reaction.frames && c.frame+c.reaction.frames>replyAt))
+    return setStatus('That partner already has a reaction here. Choose a different time or Solo.');
+  if(playing)stop();
+  pushUndo();
+  putFaceCue(actor,start,{reaction});
+  if(partner){
+    putFaceCue(partner,replyAt,{reaction:response.reaction});
+    setStatus(partner.name+' · '+response.reaction.name+' at frame '+(replyAt+1));
+  }
+  $('reactionPartner').value='';
+  renderAll();
+};
 const expressionButtons=[];
 for(const name of Object.keys(facePresets)){
   const button=document.createElement('button'),icon=document.createElement('canvas');
   icon.width=icon.height=110;icon.setAttribute('aria-hidden','true');
-  const c=icon.getContext('2d');c.scale(1.45,1.45);c.translate(38,38);
-  c.fillStyle='#ffdfb9';c.strokeStyle='#171e27';c.lineWidth=3;c.lineCap='round';
-  c.beginPath();c.arc(0,0,34,0,Math.PI*2);c.fill();c.stroke();
-  c.fillStyle=c.strokeStyle;
-  const look={x:0,y:0,brow:'Automatic'};
-  const face={look,shape:expressionShape(expressionPreset(name),'Automatic'),dx:0,dy:0,closure:0,dip:0,seconds:0};
-  c.rotate(face.shape.tilt*DEG);drawExpression(c,0,-3,face);drawMoodMouth(c,0,-3,face,{});
+  button.paintFace=style=>{
+    const c=icon.getContext('2d');
+    c.resetTransform();c.clearRect(0,0,icon.width,icon.height);c.save();
+    const ink='#171e27',expressive=style==='Expressive';
+    c.scale(1.45,1.45);c.translate(38,38);
+    c.fillStyle=expressive?'#fffdf9':'#ffdfb9';c.strokeStyle=ink;c.lineWidth=3;c.lineCap='round';c.lineJoin='round';
+    c.beginPath();c.arc(0,0,34,0,Math.PI*2);c.fill();c.stroke();
+    c.fillStyle=ink;
+    const look={x:0,y:0,brow:'Automatic'};
+    const face={look,shape:expressionShape(expressionPreset(name),'Automatic'),dx:0,dy:0,closure:0,dip:0,seconds:0};
+    c.rotate(face.shape.tilt*DEG);
+    if(style==='Comic'){c.scale(.55,.55);comicHead(c,{},face,{hair:'Bald'},ink);}
+    else if(expressive){c.scale(34/60,34/60);expressiveFace(c,{},face,ink);}
+    else{drawExpression(c,0,-3,face);drawMoodMouth(c,0,-3,face,{});}
+    c.restore();
+  };
   button.type='button';button.append(icon,name);button.dataset.expression=name;
   button.onclick=()=>{
     const look={...faceAt(curFig(),frameIndex).look,brow:'Automatic'};
@@ -170,6 +230,22 @@ for(const name of Object.keys(facePresets)){
 const faceFields={faceIntensity:'intensity',faceOpen:'open',faceSmile:'smile',faceEyes:'eyes',faceTilt:'tilt'};
 function refreshFace(){
   const actor=curFig(),face=faceAt(actor,frameIndex);
+  $('faceStyle').value=actor.look?.faceStyle||'Original';
+  const partner=$('reactionPartner'),others=project.figures.filter(f=>f!==actor);
+  partner.parentElement.hidden=!others.length;
+  const signature=JSON.stringify(others.map(f=>[project.figures.indexOf(f),f.name]));
+  if(partner.dataset.list!==signature){
+    partner.dataset.list=signature;
+    partner.replaceChildren(new Option('Solo',''),...others.map(f=>new Option(f.name,String(project.figures.indexOf(f)))));
+  }
+  refreshComic(actor.look);
+  const grid=$('expressionGrid');
+  if(grid.dataset.style!==$('faceStyle').value){
+    grid.dataset.style=$('faceStyle').value;
+    for(const b of expressionButtons)b.paintFace(grid.dataset.style);
+  }
+  const cue=actor.face?.findLast(c=>c.reaction && c.frame<=frameIndex);
+  if(cue && frameIndex<cue.frame+cue.reaction.frames)$('reactionChoice').value=cue.reaction.name;
   const active=currentExpression(actor,frameIndex),settings=active||expressionPreset('Neutral');
   for(const b of expressionButtons)b.setAttribute('aria-pressed',String(b.dataset.expression===active?.name));
   for(const [id,key] of Object.entries(faceFields)){
@@ -225,14 +301,14 @@ function drawFaceLane(figure,len){
   };
   cues.forEach((cue,i)=>{
     const b=document.createElement('button');b.type='button';b.className='time-block face-cue';
-    const label=[cue.expression?.name || (cue.look?.brow==='Automatic'?'Gaze':cue.look?.brow),cue.nod?'Nod':'',cue.blink?'Blink':''].filter(Boolean).join(' + ');
+    const label=[cue.reaction?.name,cue.expression?.name || (cue.look?.brow==='Automatic'?'Gaze':cue.look?.brow),cue.nod?'Nod':'',cue.blink?'Blink':''].filter(Boolean).join(' + ');
     b.dataset.actor=project.figures.indexOf(figure);b.dataset.frame=cue.frame;
     b.textContent=label;b.title=label+' · frame '+(cue.frame+1)+' · drag or use arrow keys to retime';
     b.setAttribute('aria-label',figure.name+' · '+b.title);
     const lo=(cues[i-1]?.frame??-1)+1,hi=(cues[i+1]?.frame??len)-1;
     function position(start){
       b.style.left=100*start/len+'%';
-      const span=cue.look||cue.expression ? hi-start+1 : Math.min(Math.max(cue.blink||0,cue.nod||0),hi-start+1);
+      const span=cue.look||cue.expression ? hi-start+1 : Math.min(Math.max(cue.blink||0,cue.nod||0,cue.reaction?.frames||0),hi-start+1);
       b.style.width=100*span/len+'%';
     }
     function finish(start){

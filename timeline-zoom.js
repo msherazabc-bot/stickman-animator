@@ -38,4 +38,7 @@ function seekFromLane(e){
 }
 frameRuler.onclick=seekFromLane;
 $('waveform').onclick=seekFromLane;
-new ResizeObserver(renderFrameRuler).observe(frameRuler);
+// Wait for studio.js to define sceneLength before the initial resize callback.
+document.addEventListener('DOMContentLoaded',()=>{
+  new ResizeObserver(renderFrameRuler).observe(frameRuler);
+},{once:true});

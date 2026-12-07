@@ -55,8 +55,10 @@ function computeJoints(p,look) {
   const shL = { x: chest.x - 14, y: chest.y + 8 }, shR = { x: chest.x + 14, y: chest.y + 8 };
   const elL = seg(shL.x, shL.y, p.uaL, rig.upperArm), haL = seg(elL.x, elL.y, p.faL, rig.forearm);
   const elR = seg(shR.x, shR.y, p.uaR, rig.upperArm), haR = seg(elR.x, elR.y, p.faR, rig.forearm);
-  const knL = seg(hip.x - 8, hip.y, p.thL, rig.thigh), ftL = seg(knL.x, knL.y, p.shL, rig.shin);
-  const knR = seg(hip.x + 8, hip.y, p.thR, rig.thigh), ftR = seg(knR.x, knR.y, p.shR, rig.shin);
+  // A front-facing sit projects the thighs toward the viewer.
+  const thigh=p.benchThigh||rig.thigh;
+  const knL = seg(hip.x - 8, hip.y, p.thL, thigh), ftL = seg(knL.x, knL.y, p.shL, rig.shin);
+  const knR = seg(hip.x + 8, hip.y, p.thR, thigh), ftR = seg(knR.x, knR.y, p.shR, rig.shin);
   return { hip, chest, neckBase, headC, headBase: hb, shL, shR, elL, elR, haL, haR, knL, knR, ftL, ftR };
 }
 function angleTo(x1, y1, x2, y2) { return Math.atan2(x2 - x1, y2 - y1) / DEG; } // 0 = down
@@ -93,8 +95,16 @@ let bgImgEl = null;
 function curFig() { return project.figures[figIndex]; }
 function curPose() { return poseAt(curFig(), frameIndex); }
 function snapshot() { return JSON.stringify(project); }
-function pushUndo() { undoStack.push(snapshot()); if (undoStack.length > 60) undoStack.shift(); redoStack = []; markUnsaved(); }
-function restore(json) { project = upgrade(JSON.parse(json)); applySettings(); restoreSounds().then(renderAll).catch(e => setStatus(e.message)); scheduleSave(); figIndex = 0; frameIndex = 0; syncBgImage(); rebuildFigureSel(); renderAll(); }
+function historyEntry(){return {data:snapshot(),draftId};}
+function rememberUndo(){undoStack.push(historyEntry());if(undoStack.length>60)undoStack.shift();redoStack=[];}
+function pushUndo(){rememberUndo();markUnsaved();}
+function restore(entry){
+  const next=upgrade(JSON.parse(entry.data));
+  if(entry.draftId!==draftId){flushDraft();beginDraft(entry.draftId);}
+  project=next;figIndex=0;frameIndex=0;
+  applySettings();restoreSounds().then(renderAll).catch(e=>setStatus(e.message));
+  scheduleSave();syncBgImage();rebuildFigureSel();renderAll();
+}
 let timelineDirty = true;
 function markUnsaved() { timelineDirty = true; scheduleSave(); $('status').classList.add('unsaved'); }
 function clearUnsaved() { $('status').classList.remove('unsaved'); }
@@ -103,7 +113,8 @@ function clearUnsaved() { $('status').classList.remove('unsaved'); }
 function drawFigure(c, pose, color, scale, alpha, face, look) {
   c.save(); c.globalAlpha = alpha == null ? 1 : alpha;
   c.strokeStyle = color; c.fillStyle = color; c.lineWidth = 7 * scale; c.lineCap = 'round'; c.lineJoin = 'round';
-  const J = computeJoints(pose,look),direction=facingSign(pose);
+  if(illustrated(look)){drawIllustration(c,pose,look,color,face);c.restore();return;}
+  const J = actingJoints(pose,look,face),direction=facingSign(pose);
   const line = (a, b) => { c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); };
   line(J.hip, J.chest);
   line(J.neckBase, J.headBase); // neck stops at head edge
@@ -136,9 +147,13 @@ function drawFigure(c, pose, color, scale, alpha, face, look) {
   const toe=direction?direction*10:6;
   c.beginPath(); c.ellipse(J.ftL.x + toe, J.ftL.y + 4, 16 * scale, 7 * scale, 0, 0, Math.PI * 2); c.stroke();
   c.beginPath(); c.ellipse(J.ftR.x + toe, J.ftR.y + 4, 16 * scale, 7 * scale, 0, 0, Math.PI * 2); c.stroke();
+  if(look?.faceStyle==='Comic'){
+    for(const side of ['L','R'])comicHand(c,J,pose,look,side,color);
+  }else{
   // fist hands
   c.beginPath(); c.arc(J.haL.x, J.haL.y, 7 * scale, 0, Math.PI * 2); c.fill();
   c.beginPath(); c.arc(J.haR.x, J.haR.y, 7 * scale, 0, Math.PI * 2); c.fill();
+  }
   if (look ? look.watch : pose.commuter) {
     const wx=J.haR.x*0.86+J.elR.x*0.14, wy=J.haR.y*0.86+J.elR.y*0.14;
     c.save(); c.fillStyle='#ffe4a6';c.lineWidth=3;
@@ -150,9 +165,13 @@ function drawFigure(c, pose, color, scale, alpha, face, look) {
     c.translate(J.headC.x,J.headC.y+4*(face.dip||0));
     c.rotate((face.shape?.tilt||0)*DEG);c.translate(-J.headC.x,-J.headC.y);
   }
+  if(look?.faceStyle==='Comic'){
+    c.translate(J.headC.x,J.headC.y);c.scale(GEO.headR/60,GEO.headR/60);
+    comicHead(c,pose,face,look,color);c.restore();return;
+  }
   // head: bigger round head, face shifted up 3px (the neck fix)
   c.lineWidth = 6 * scale;
-  c.beginPath(); c.arc(J.headC.x, J.headC.y, GEO.headR * scale, 0, Math.PI * 2); if(coat||styled){c.save();c.fillStyle="#ffdbb2";c.fill();c.restore();} c.stroke();
+  c.beginPath(); c.arc(J.headC.x, J.headC.y, GEO.headR * scale, 0, Math.PI * 2); if(coat||styled||look?.faceStyle==='Expressive'){c.save();c.fillStyle=coat||styled?"#ffdbb2":"white";c.fill();c.restore();} c.stroke();
   // hair tufts
   c.save();c.translate(-direction*7,0);
   c.lineWidth = 4 * scale;
@@ -165,6 +184,10 @@ function drawFigure(c, pose, color, scale, alpha, face, look) {
     c.lineTo(J.headC.x + (dx + (i - 1) * 6) * scale, J.headC.y - (GEO.headR + 14) * scale); c.stroke();
   });
   c.restore();
+  if(look?.faceStyle==='Expressive'){
+    c.translate(J.headC.x,J.headC.y);c.scale(GEO.headR/60,GEO.headR/60);
+    expressiveFace(c,pose,face,color);c.restore();return;
+  }
   if(direction){
     drawProfile(c,J.headC,pose,face,coat||styled);
     c.restore();return;
@@ -208,18 +231,22 @@ function drawScene(c, W, H, frameIdx, opts) {
   c.save(); c.scale(W / width, H / height); W = width; H = height; const scale = 1;
   c.clearRect(0, 0, W, H);
   
-  const cam = cameraAt(frameIdx,scene);
-  // camera transform: pan/zoom around centre
-  c.save();
-  c.translate(W / 2, H / 2); c.scale(cam.camZoom || 1, cam.camZoom || 1);
-  c.translate(-W / 2 - (cam.camX || 0) * scale, -H / 2 - (cam.camY || 0) * scale);
-  if (visible.bg) {
-    if (background?.naturalWidth) { // cover
-      const iw = background.width, ih = background.height, s = Math.max(W / iw, H / ih);
-      c.drawImage(background, (W - iw * s) / 2, (H - ih * s) / 2, iw * s, ih * s);
-    } else { c.fillStyle = scene.bgColor || '#ffffff'; c.fillRect(-W, -H, W * 3, H * 3); }
+  const position=frameIdx,sample=motionSample(scene,position);
+  frameIdx=Math.floor(position+1e-8);
+  const cam=sample?.cam||cameraAt(frameIdx,scene);
+  const blurred=visible.bg && scene.bgBlur>0 && (background?.naturalWidth||scene.scenery);
+  if(blurred)softBackdrop(c,scene,background,sample?position:frameIdx,W,H,cam);
+  function applyCamera(){
+    c.translate(W/2,H/2);c.scale(cam.camZoom||1,cam.camZoom||1);
+    c.translate(-W/2-(cam.camX||0),-H/2-(cam.camY||0));
   }
-  if (visible.bg && !background && scene.scenery) drawLocation(c,scene,frameIdx,W,H);
+  c.save();applyCamera();
+  if(visible.bg&&!blurred)paintBackdrop(c,scene,background,sample?position:frameIdx,W,H);
+  if(visible.fg && scene.titles?.some(t=>t.style==='reaction' && t.start<=frameIdx && frameIdx<=t.end)){
+    c.restore();
+    drawStageTitles(c,frameIdx,W,H,scene,position,true);
+    c.save();applyCamera();
+  }
   if (visible.fig) drawProps(c,frameIdx,opts.handles,scene,true);
   if (visible.fig && !opts.hideOnion) {
     // onion skin: red = before, blue = after
@@ -231,20 +258,28 @@ function drawScene(c, W, H, frameIdx, opts) {
     }
     scene.figures.forEach(f => {
       if(!actorOnStage(f,frameIdx))return;
-      const fp = speakingPose(f,frameIdx,scene.fps);
-      drawFigure(c, fp, f.color, scale, 1, visibleFace(f,frameIdx,scene.fps),f.look);
+      const tween=sample?.actors.get(f);
+      const fp=tween?.pose??speakingPose(f,frameIdx,scene.fps);
+      const face=tween?tween.face:visibleFace(f,frameIdx,scene.fps);
+      if(illustrated(f.look)){
+        const j=computeJoints(fp,f.look);
+        groundShadow(c,j,fp);
+      }
+      const acting=face || (illustrated(f.look)?{seconds:position/scene.fps}:null);
+      drawFigure(c, fp, f.color, scale, 1, acting,f.look);
     });
   }
-  if (visible.fig) drawProps(c,frameIdx,opts.handles,scene);
+  if (visible.fig) drawProps(c,frameIdx,opts.handles,scene,false,sample);
   if (opts.handles && visible.fig && actorOnStage(curFig(),frameIdx)){
     drawMotionPath(c,curFig(),frameIdx);
-    drawHandles(c,poseAt(curFig(),frameIdx),scale,curFig().look);
+    drawHandles(c,editorJoints(curFig(),frameIdx),scale);
   }
   c.restore();
   if (visible.fg) {
-    drawStageTitles(c,frameIdx,W,H,scene);
+    drawStageTitles(c,frameIdx,W,H,scene,position);
     const cap=frameCaption(frameIdx,scene);
-    if (cap && cap.text) {
+    if(cap?.speaker && cap.text)drawSpeech(c,cap,scene,frameIdx,position,sample,cam,W,H);
+    else if (cap && cap.text) {
       const fs = (cap.size || 28) * scale;
       c.font = '700 ' + fs + 'px system-ui, sans-serif'; c.textAlign = 'center';
       const y = H - 90 * scale;
@@ -258,29 +293,31 @@ function drawScene(c, W, H, frameIdx, opts) {
         c.strokeText(cap.text, W / 2, y); c.fillStyle = '#fff'; c.fillText(cap.text, W / 2, y);
       }
     }
-    if(scene.showDialogueSubs)drawDialogueSubtitles(c,frameIdx,W,H,cap?.text?(cap.size||28):0,scene);
+    if(scene.showDialogueSubs)drawDialogueSubtitles(c,frameIdx,W,H,cap?.text&&!cap.speaker?(cap.size||28):0,scene);
   }
   c.restore();
 }
-function drawHandles(c, pose, scale,look) {
-  const J = computeJoints(pose,look);
+function editorJoints(actor,frame){
+  return actingJoints(poseAt(actor,frame),actor.look,visibleFace(actor,frame));
+}
+function drawHandles(c, J, scale) {
   c.save();
   Object.values(J).forEach(pt => {
-    if(pt===J.headC && $('facePanel').open)return;
+    if((pt===J.headC||pt===J.headBase) && $('facePanel').open)return;
     c.fillStyle = '#e4572e'; c.strokeStyle = '#fff'; c.lineWidth = 2;
     c.beginPath(); c.arc(pt.x * scale, pt.y * scale, 8, 0, Math.PI * 2); c.fill(); c.stroke();
   });
   c.restore();
 }
-function renderAll(mode) {
+function renderAll(mode,position=frameIndex) {
   if($('walkTo').getAttribute('aria-pressed')==='true')cancelWalk();
   // stage canvas is in preview size; drawScene expects W/H in its own coords — use canvas size
   canvas.style.setProperty('--stage-ratio',stageW/stageH);
   if (canvas.width !== stageW || canvas.height !== stageH) { canvas.width = stageW; canvas.height = stageH; }
-  drawScene(ctx, stageW, stageH, frameIndex, { handles: !playing, noOnion: playing });
+  drawScene(ctx, stageW, stageH, position, { handles: !playing, noOnion: playing });
   if(drag)return;
   if(!playing){renderTimeline(mode);refreshStageTools();}
-  updateLabels();drawWaveform();
+  spacingHint();updateLabels();drawWaveform();
 }
 function updateLabels() {
   const frames=sceneLength(),position=100*frameIndex/frames+'%';
@@ -289,6 +326,7 @@ function updateLabels() {
   $('removeCut').disabled=!shotAt(frameIndex)?.start;
   $('frameLabel').textContent = 'Frame ' + (frameIndex + 1) + ' / ' + frames;
   $('fps').value = project.fps;
+  $('motionRate').value=String(project.motionRate||0);
   if($('poseTiming').open)refreshPoseTiming();
   $('captionText').value = curPose().caption || '';
   $('bubbleChk').checked = !!curPose().bubble;
@@ -316,8 +354,9 @@ function canvasPos(e) {
   const cam = cameraAt(frameIndex);
   return { x: (cx-stageW/2)/cam.camZoom+stageW/2+cam.camX, y: (cy-stageH/2)/cam.camZoom+stageH/2+cam.camY };
 }
-function nearestJoint(p, J) {
-  let best = null, bd = 26;
+function nearestJoint(p, J, touch=false) {
+  // A fingertip needs the same screen-space target on a scaled stage.
+  let best=null,bd=touch?Math.max(26,21*stageW/canvas.getBoundingClientRect().width/cameraAt(frameIndex).camZoom):26;
   const names = { hip: 'hip', chest: 'chest', headC: 'head', shL: 'shL', shR: 'shR', elL: 'elL', elR: 'elR', haL: 'haL', haR: 'haR', knL: 'knL', knR: 'knR', ftL: 'ftL', ftR: 'ftR' };
   Object.keys(names).forEach(k => {
     const d = Math.hypot(p.x - J[k].x, p.y - J[k].y);
@@ -329,19 +368,19 @@ canvas.addEventListener('pointerdown', e => {
   if(playing || !layers.fig || e.button!==0 || drag || propDrag || (e.pointerType==='touch' && !e.isPrimary))return;
   const p=canvasPos(e);
   if(beginPropDrag(e,p) || !actorOnStage(curFig(),frameIndex))return;
-  const pose = curPose(), J = computeJoints(pose,curFig().look);
-  const joint = nearestJoint(p, J);
+  const pose = curPose(), J = editorJoints(curFig(),frameIndex);
+  const joint = nearestJoint(p, J, e.pointerType==='touch');
   if (!joint) return;
   canvas.setPointerCapture(e.pointerId);
   pushUndo(); editablePose();
-  drag = { joint, start: p, pose: JSON.parse(JSON.stringify(pose)), pinL: pinnedFoot.L, pinR: pinnedFoot.R };
+  drag = { pointer:e.pointerId, joint, start: p, pose: JSON.parse(JSON.stringify(pose)), pinL: pinnedFoot.L, pinR: pinnedFoot.R };
   if (joint === 'hip') {
     if (pinL) pinnedFoot.L = { x: J.ftL.x, y: J.ftL.y };
     if (pinR) pinnedFoot.R = { x: J.ftR.x, y: J.ftR.y };
   }
 });
 canvas.addEventListener('pointermove', e => {
-  if (!drag) return;
+  if (!drag || e.pointerId!==drag.pointer) return;
   const p = canvasPos(e), pose = curPose(), orig = drag.pose;
   const dx = p.x - drag.start.x, dy = p.y - drag.start.y;
   const rig=rigFor(curFig().look);
@@ -353,7 +392,7 @@ canvas.addEventListener('pointermove', e => {
       const pin = side === 'L' ? pinnedFoot.L : pinnedFoot.R;
       if (!pin) return;
       const hipPt = { x: pose.hipX + (side === 'L' ? -8 : 8), y: pose.hipY };
-      const sol = solveIK(hipPt.x, hipPt.y, rig.thigh, rig.shin, pin.x, pin.y, bend);
+      const sol = solveIK(hipPt.x, hipPt.y, pose.benchThigh||rig.thigh, rig.shin, pin.x, pin.y, bend);
       pose[th] = sol.a1; pose[sh] = sol.a2;
     });
   } else if (drag.joint === 'haL' || drag.joint === 'haR') {
@@ -368,7 +407,7 @@ canvas.addEventListener('pointermove', e => {
   } else if (drag.joint === 'ftL' || drag.joint === 'ftR') {
     const isL = drag.joint === 'ftL';
     const hipPt = { x: orig.hipX + (isL ? -8 : 8), y: orig.hipY };
-    const sol = solveIK(hipPt.x, hipPt.y, rig.thigh, rig.shin, p.x, p.y, isL ? -1 : 1);
+    const sol = solveIK(hipPt.x, hipPt.y, pose.benchThigh||rig.thigh, rig.shin, p.x, p.y, isL ? -1 : 1);
     pose[isL ? 'thL' : 'thR'] = sol.a1; pose[isL ? 'shL' : 'shR'] = sol.a2;
   } else if (drag.joint === 'elL' || drag.joint === 'elR' || drag.joint === 'knL' || drag.joint === 'knR') {
     // FK: rotate this segment, children follow by the same delta
@@ -390,8 +429,8 @@ canvas.addEventListener('pointermove', e => {
   }
   storeJointEdit(pose); renderAll();
 });
-function finishJointDrag() {
-  if (!drag) return;
+function finishJointDrag(e) {
+  if (!drag || (e?.pointerId!=null && drag.pointer!==e.pointerId)) return;
   drag = null;
   pinnedFoot = { L: null, R: null };
   markUnsaved();
@@ -404,11 +443,15 @@ canvas.addEventListener('lostpointercapture', finishJointDrag);
 let raf = null, audioSources = [];
 function stopAudio() { audioSources.forEach(s => { try { s.stop(); } catch (_) {} }); audioSources = []; }
 function playAudioAt(offsetSec, endSec) {
-  stopAudio(); if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  stopAudio();
+  if(!hasSceneAudio())return;
+  if(!window.AudioContext&&!window.webkitAudioContext){setStatus('This browser cannot play audio. Try Edge or Chrome.');return;}
+  if(!audioCtx)audioCtx=effectContext();
   if (audioCtx.state === 'suspended') audioCtx.resume();
   audioSources=scheduleMix(audioCtx,audioCtx.destination,offsetSec,endSec);
 }
 function play(range=null, repeat=false) {
+  if(typeof endMonitor==='function')endMonitor();
   if (playing) return; playing = true; $('playBtn').textContent = '⏸ Pause';
   $('placeProp').hidden=true;$('sitDown').hidden=true;$('standUp').hidden=true;$('drinkCup').hidden=true;
   const startFrame = frameIndex, fps = project.fps;
@@ -417,7 +460,7 @@ function play(range=null, repeat=false) {
   // A short stall can hide an entire pose at 12 fps. Recover on successive
   // screen refreshes, bounded so a long stall cannot leave the picture behind.
   const recoveryFrames=.160*fps;
-  let lastCycle=0;
+  let lastCycle=0,lastSample=-1;
   playAudioAt(startFrame/fps,end/fps);
   const t0=performance.now();
   renderAll();
@@ -433,11 +476,17 @@ function play(range=null, repeat=false) {
     if(cycle!==lastCycle){
       playAudioAt(withinCycle/fps,end/fps);
       lastCycle=cycle;
-    } else if(f>frameIndex+1 && f-frameIndex-1<=Math.ceil(recoveryFrames)){
+    } else if(!project.motionRate && f>frameIndex+1 && f-frameIndex-1<=Math.ceil(recoveryFrames)){
       // If only part of the backlog fits the 160 ms window, keep those poses.
       f=Math.max(frameIndex+1,Math.ceil(withinCycle-recoveryFrames));
     }
-    if (frameIndex !== f) { frameIndex = f; renderAll(); }
+    if(project.motionRate){
+      const step=Math.floor((withinCycle-first)*project.motionRate/fps+1e-8);
+      const pos=Math.min(end-1,first+step*fps/project.motionRate);
+      if(step!==lastSample){
+        frameIndex=Math.floor(pos+1e-8);lastSample=step;renderAll(null,pos);
+      }
+    }else if(frameIndex!==f){frameIndex=f;renderAll();}
     raf = requestAnimationFrame(step);
   };
   raf = requestAnimationFrame(step);
@@ -446,7 +495,7 @@ function stop() { playing = false; cancelAnimationFrame(raf); stopAudio(); $('pl
 $('playBtn').onclick = () => playing ? stop() : play();
 $('stopBtn').onclick = () => { stop(); frameIndex = 0; renderAll(); };
 $('fps').onchange = e => {
-  const fps=Math.max(1,Math.min(24,+e.target.value||12));
+  const fps=Math.max(1,Math.min(30,+e.target.value||12));
   if(playing)stop();
   pushUndo();project.fps=fps;gotoFrame(frameIndex);
 };
@@ -464,8 +513,8 @@ $('delFrameBtn').onclick = () => { if (curFig().frames.length <= 1) return setSt
 $('prevFrameBtn').onclick = () => seekFrame(frameIndex - 1);
 $('nextFrameBtn').onclick = () => seekFrame(frameIndex + 1);
 $('keyChk').onchange = e => { pushUndo(); editablePose().key = e.target.checked; renderAll(); };
-$('undoBtn').onclick = () => { if (!undoStack.length) return; redoStack.push(snapshot()); restore(undoStack.pop()); };
-$('redoBtn').onclick = () => { if (!redoStack.length) return; undoStack.push(snapshot()); restore(redoStack.pop()); };
+$('undoBtn').onclick = () => { if (!undoStack.length) return; redoStack.push(historyEntry()); restore(undoStack.pop()); };
+$('redoBtn').onclick = () => { if (!redoStack.length) return; undoStack.push(historyEntry()); restore(redoStack.pop()); };
 function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
 function poseSpanAt(frames,index){
   let start=Math.min(index,frames.length-1);
@@ -549,6 +598,7 @@ $('delFigureBtn').onclick = () => { if (project.figures.length <= 1) return; pus
 $('figureSel').onchange = e => { figIndex = +e.target.value; rebuildFigureSel(); renderAll(); };
 function rebuildFigureSel() {
   refreshFollowActors();
+  phraseSpeakers(project.captions[$('phrase').selectedIndex]?.speaker);
   const s = $('figureSel'); s.innerHTML = '';
   project.figures.forEach((f, i) => { const o = document.createElement('option'); o.value = i; o.textContent = f.name; s.appendChild(o); });
   s.value = figIndex;
@@ -700,7 +750,7 @@ $('exportGifBtn').onclick = () => {
   const W = 270, H = Math.round(270 * stageH / stageW);
   const out = frames.map((_, i) => {
     const c = exportCanvas(W, H, i);
-    return { rgba: c.getContext('2d').getImageData(0, 0, W, H).data, delayCs: Math.round(100 / project.fps) };
+    return { rgba: c.getContext('2d').getImageData(0, 0, W, H).data, delayCs: Math.round((i+1)*100/project.fps)-Math.round(i*100/project.fps) };
   });
   const blob = GifEncoder.encode(W, H, out);
   downloadBlob(blob, 'stickman.gif');
@@ -779,19 +829,21 @@ async function exportScene(range=null,format='WebM'){
     const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
     $('exportInfo').textContent='Preparing '+format+'…';
     if(format==='ZIP'){
-      const bundle=await sceneFramePackage(canvas,last+1,project.fps);
-      downloadBlob(bundle,stem+'-'+project.fps+'fps.zip');
+      const film=sceneFilm(0,last,project.fps);
+      const bundle=await sceneFramePackage(canvas,film);
+      downloadBlob(bundle,stem+'-'+film.fps+'fps.zip');
     }else{
-      let movie=format==='WebM' && await encodeSceneWebm(canvas,first,last,project.fps);
+      const film=sceneFilm(first,last,project.fps);
+      let movie=await encodeTimedFilm(canvas,film,format==='MP4');
       if(!movie){
         const mime=format==='MP4'?mp4Mime:(MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')?'video/webm;codecs=vp9,opus':'video/webm');
         if(!mime)throw Error('This browser cannot record that format');
         stream=canvas.captureStream(30);
-        movie=await recordFilm(stream,canvas,sceneFilm(first,last,project.fps),mime,format);
+        movie=await recordFilm(stream,canvas,film,mime,format);
       }
       downloadBlob(movie,stem+'.'+format.toLowerCase());
     }
-    $('exportInfo').textContent='Exported '+width+'×'+height+' · frames '+(first+1)+'–'+(last+1);
+    $('exportInfo').textContent='Exported '+width+'×'+height+' · '+(stream?'real-time recording':motionRate(project)+' fps')+' · frames '+(first+1)+'–'+(last+1);
     setStatus(range?'Rehearsal range exported':'Full scene exported');
   }catch(error){
     $('exportInfo').textContent='Could not export '+format+': '+error.message;
