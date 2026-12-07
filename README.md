@@ -1,6 +1,14 @@
 # Stickman Animator by Agi Agents
 
+[![Stickman Animator by Agi Agents. Watch the 18-second demo.](media/github-cover.png)](media/stickman-animator.mp4)
+
 Create animated scenes with editable characters, props, camera moves and dialogue. Open `index.html` in Edge or Chrome to start. The hand-drawn character design is based on Agi’s sketch.
+
+## See it in motion
+
+![A character walks to a desk, sits and drinks coffee. A second character answers a phone and waves.](media/github-demo.gif)
+
+[Watch the 18-second demo](media/stickman-animator.mp4) · [Try the coffee walkthrough](#face-the-desk-sit-down-and-drink-coffee) · [Read the licence](LICENSE)
 
 ## Who can use it?
 
@@ -11,6 +19,8 @@ This release is **free for personal use and non-commercial teaching and learning
 The source is available for inspection and private modification under the [full licence](LICENSE). The free licence does not allow resale, republishing the editor or distributing its assets separately.
 
 ## Start with a scene
+
+On GitHub, choose **Code → Download ZIP**, extract the folder and open `index.html` in Edge or Chrome. Keep the scripts and stylesheet in the same folder.
 
 In **Project**, choose **Play phone pickup** to watch *The Call*, an eight-second scene with props, camera cuts and sound. **Play bus-stop demo** opens *Right on Time*, a two-character exchange with editable gestures and dialogue. Use **Save new copy** in the Project library or **Download project** before switching demos to keep a separate copy.
 
