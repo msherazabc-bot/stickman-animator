@@ -4,7 +4,8 @@ const sequenceKey='sequence/current';
 const sequenceDemos={
   phone:{name:'The Call',build:phonePickupDemo},
   bus:{name:'Right on Time',build:busStopDemo},
-  handover:{name:'Cup handover',build:cupHandoverDemo}
+  handover:{name:'Cup handover',build:cupHandoverDemo},
+  coffee:{name:'Coffee Break',build:coffeeBreakDemo,seconds:6.75}
 };
 function starterSequence(){
   return {revision:'starter',entries:[
@@ -79,7 +80,7 @@ async function readSequence(action='',id='',source='',change=null){
           if(saved){
             if(!copy.result)throw Error('This saved copy is no longer available.');
             entries.push({id:selected,name:source.slice(libraryPrefix.length),scene:copy.result.scene,seconds:meta.result?.seconds});
-          }else entries.push({id:selected,name:sequenceDemos[source].name,demo:source,seconds:8});
+          }else entries.push({id:selected,name:sequenceDemos[source].name,demo:source,seconds:sequenceDemos[source].seconds??8});
         }else{
           if(i<0)throw Error('The selected scene has moved. Reopen Sequence to refresh.');
           if(action==='remove'){entries.splice(i,1);selected=entries[Math.min(i,entries.length-1)]?.id;}

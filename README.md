@@ -2,7 +2,9 @@
 
 [![Stickman Animator by Agi Agents. Watch the 18-second demo.](media/github-cover.png)](media/stickman-animator.mp4)
 
-Create animated scenes with editable characters, props, camera moves and dialogue. Open `index.html` in Edge or Chrome to start. The hand-drawn character design is based on Agi’s sketch.
+**[Open Stickman Animator online](https://msherazabc-bot.github.io/stickman-animator/)** · [Public library](#public-library)
+
+Create animated scenes with editable characters, props, camera moves and dialogue. The hand-drawn character design is based on Agi’s sketch.
 
 ## See it in motion
 
@@ -20,9 +22,20 @@ The source is available for inspection and private modification under the [full 
 
 ## Start with a scene
 
-On GitHub, choose **Code → Download ZIP**, extract the folder and open `index.html` in Edge or Chrome. Keep the scripts and stylesheet in the same folder.
+[Open the live editor](https://msherazabc-bot.github.io/stickman-animator/) in Edge or Chrome. No account is required. For offline use, choose **Code → Download ZIP** on GitHub, extract the folder and open `index.html`. Keep the scripts and stylesheet together.
 
-In **Project**, choose **Play phone pickup** to watch *The Call*, an eight-second scene with props, camera cuts and sound. **Play bus-stop demo** opens *Right on Time*, a two-character exchange with editable gestures and dialogue. Use **Save new copy** in the Project library or **Download project** before switching demos to keep a separate copy.
+### Public library
+
+In **Project → Public library**, choose any example and press **Pause** to edit it. **GitHub & guide ↗** opens the public repository and instructions.
+
+| Button | What to try |
+| --- | --- |
+| **Play Coffee Break** | Watch the right-facing walk, seated pickup and sip. Pause on frame 58 for the close-up. |
+| **Play phone pickup** | Explore the camera cuts and one-handed wave in *The Call*. |
+| **Play bus-stop demo** | Edit gestures and dialogue in *Right on Time*. |
+| **Play cup handover** | Follow the coffee cup as it changes hands. |
+
+Opening a demo replaces the current scene. Use **Project library → Save new copy** or **Download project** first to keep your work. The four public examples always reopen as fresh copies. Your browser saves are private to the current browser profile and site. To move a project from an old local preview, use **Download project** there and **Open project** on the live site. You can also add any example under **Project library → Sequence → Scene to add**.
 
 **Project** opens at the top of the sidebar. Expand **Project library** for named copies, reusable **Scene templates** and **Sequence**. **Export** sits directly below **Project** and shows the current scene’s output size. Change **Stage** below the canvas to see that size update. Use **Sequence → Export video** for a whole film.
 

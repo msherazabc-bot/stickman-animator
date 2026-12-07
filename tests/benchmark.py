@@ -110,6 +110,8 @@ if __name__ == '__main__':
                 server.script = 'stage-tools.js'
             elif '--check-interactions' in sys.argv:
                 server.script = 'interactions.js'
+            elif '--check-public' in sys.argv:
+                server.script = 'public-library.js'
             elif '--check-direction' in sys.argv:
                 server.script = 'direction.js'
             elif '--check-seating' in sys.argv:

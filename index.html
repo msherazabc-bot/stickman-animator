@@ -84,7 +84,16 @@
         <button id="uploadBtn">Open project</button>
         <input type="file" id="projectInput" accept=".json,application/json" hidden>
       </div>
-      <div class="row project-grid demos"><button id="sampleBtn">Play bus-stop demo</button><button id="phoneDemo">Play phone pickup</button></div>
+      <section class="public-library" aria-labelledby="publicTitle">
+        <div class="row"><strong id="publicTitle">Public library</strong>
+          <a href="https://github.com/msherazabc-bot/stickman-animator#readme" target="_blank" rel="noopener">GitHub &amp; guide ↗</a>
+        </div>
+        <div class="row project-grid demos">
+          <button id="coffeeDemo">Play Coffee Break</button><button id="phoneDemo">Play phone pickup</button>
+          <button id="sampleBtn">Play bus-stop demo</button><button id="handoverDemo">Play cup handover</button>
+        </div>
+        <p class="hint">Editable examples. Your saved copies stay in this browser.</p>
+      </section>
       <details class="project-library"><summary>Project library</summary>
         <div class="row"><label>Copy name <input id="libraryName" type="text" maxlength="100" placeholder="Uses scene name if blank"></label><button id="libraryCreate">Save new copy</button></div>
         <div class="row"><label>Saved copies <select id="libraryList"></select></label><button id="libraryOpen" disabled>Open copy</button><button id="libraryUpdate" disabled>Update copy</button></div>
@@ -389,6 +398,6 @@
   <button id="sequenceClose">Close</button>
 </dialog>
 <script src="gif.js"></script><script src="frame-package.js"></script>
-<script src="sample.js"></script><script src="app.js"></script><script src="backgrounds.js"></script><script src="props.js"></script><script src="furniture.js"></script><script src="seating.js"></script><script src="direction.js"></script><script src="tracks.js"></script><script src="shots.js"></script><script src="effects.js"></script><script src="face.js"></script><script src="cast.js"></script><script src="costumes.js"></script><script src="visibility.js"></script><script src="excerpt.js"></script><script src="rehearsal.js"></script><script src="range-edit.js"></script><script src="storyboard.js"></script><script src="bus-voices.js"></script><script src="dialogue.js"></script><script src="subtitles.js"></script><script src="library.js"></script><script src="motion-path.js"></script><script src="timeline-zoom.js"></script><script src="thumbnails.js"></script><script src="stage-tools.js"></script><script src="interactions.js"></script><script src="under-pressure.js"></script><script src="sequence-timeline.js"></script><script src="sequence.js"></script><script src="studio.js"></script><script src="shortcuts.js"></script>
+<script src="sample.js"></script><script src="app.js"></script><script src="backgrounds.js"></script><script src="props.js"></script><script src="furniture.js"></script><script src="seating.js"></script><script src="direction.js"></script><script src="tracks.js"></script><script src="shots.js"></script><script src="effects.js"></script><script src="face.js"></script><script src="cast.js"></script><script src="costumes.js"></script><script src="visibility.js"></script><script src="excerpt.js"></script><script src="rehearsal.js"></script><script src="range-edit.js"></script><script src="storyboard.js"></script><script src="bus-voices.js"></script><script src="dialogue.js"></script><script src="subtitles.js"></script><script src="library.js"></script><script src="motion-path.js"></script><script src="timeline-zoom.js"></script><script src="thumbnails.js"></script><script src="stage-tools.js"></script><script src="interactions.js"></script><script src="under-pressure.js"></script><script src="sequence-timeline.js"></script><script src="coffee-break.js"></script><script src="sequence.js"></script><script src="studio.js"></script><script src="shortcuts.js"></script>
 </body>
 </html>

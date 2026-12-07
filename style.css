@@ -153,7 +153,10 @@ select { padding: 8px 10px; }
 .panel label {overflow-wrap:anywhere}
 .project-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .project-grid button {height:100%}
-.demos {border-top:1px solid var(--line-soft);padding-top:8px}
+.public-library {border-top:1px solid var(--line-soft);padding-top:4px;margin-top:10px;font-size:13px}
+.public-library .row:first-child {justify-content:space-between}
+.public-library a {color:#ffbc9b;text-underline-offset:3px}
+.public-library .hint {margin:5px 0 10px}
 .demos button {color:#ffbc9b;background:#302826;border-color:#594036}
 .demos button:hover {background:#4b332b}
 .project-library > summary {cursor:pointer;font-weight:600;padding:6px 8px;border-radius:6px}

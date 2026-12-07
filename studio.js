@@ -183,21 +183,18 @@ $('scriptText').oninput = e => {project.script=e.target.value;markUnsaved();};
 $('newBtn').onclick = async () => {
   pushUndo(); await openProject({name:'Untitled',fps:12,bgColor:'#ffffff',figures:[{name:'Stickman',color:COLORS[0],frames:[standingPose()]}]}); scheduleSave();
 };
-$('sampleBtn').onclick = async () => {
-  try {
-    pushUndo();
-    await openProject(busStopDemo());
-    for(const actor of project.figures)for(const line of actor.dialogue||[])bakeLine(line,getEffectBuffer(line.source));
-    renderAll();
-    scheduleSave();
-    play();
-    setStatus('Right on Time · 8 seconds');
-  } catch(e) { setStatus(e.message); }
-};
-$('phoneDemo').onclick=async()=>{
-  try {pushUndo();await openProject(phonePickupDemo());scheduleSave();play();setStatus('The Call · 8 seconds');}
-  catch(e){setStatus(e.message);}
-};
+// Each example is a new editable scene. Browser copies and film entries stay separate.
+for(const [button,demo] of Object.entries({sampleBtn:'bus',phoneDemo:'phone',coffeeDemo:'coffee',handoverDemo:'handover'})){
+  $(button).onclick=async()=>{
+    try{
+      const {scene,prepared}=await prepareSequenceScene({demo});
+      pushUndo();
+      await openProject(scene,prepared);
+      scheduleSave();play();
+      setStatus(scene.name+' · '+sceneLength()/scene.fps+' seconds');
+    }catch(e){setStatus(e.message);}
+  };
+}
 function drawPage(mode) {
   const navigating=mode==='seek' && !timelineDirty;
   timelineDirty=false;
