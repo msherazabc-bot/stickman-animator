@@ -1,8 +1,8 @@
 'use strict';
 
 const interviewCast=[
-  {name:'Mina',color:'#241d32',look:{style:'Cartoon',faceStyle:'Comic',body:'Classic',outfit:'Coat',
-    hair:'Curls',head:'Round',skin:'#be724b',hat:'None',coat:'#793e99',trim:'#ffc45c'}},
+  {name:'Mina',speechVoice:'mina',color:'#241d32',look:{style:'Cartoon',faceStyle:'Comic',body:'Classic',outfit:'Dress',
+    hair:'Long',head:'Round',skin:'#be724b',hat:'None',coat:'#a53362',trim:'#ffcf86'}},
   {name:'Jules',color:'#241d32',look:{style:'Cartoon',faceStyle:'Comic',body:'Classic',outfit:'Coat',
     hair:'Tufts',head:'Square',skin:'#ffbf8e',hat:'Cap',coat:'#d84a35',trim:'#ffbf45'}}
 ];

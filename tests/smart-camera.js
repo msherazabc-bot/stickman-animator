@@ -33,7 +33,7 @@
     }
     check(original===snapshot(),'Checking all shots preserves poses and handshake');
     seekFrame(240);document.querySelector('[data-camera-preset="wide"]').click();
-    check($('smartFrame').textContent==='Smart frame' && cameraAt(240).camZoom===1,'Wide resets the Morning shot');
+    check($('smartFrame').textContent==='Smart frame' && cameraAt(240).camZoom===1,'Wide resets the Salam shot');
     $('smartFrame').click();
     check($('smartFrame').textContent==='Reframe shot' && same(views(),all),'Guide restores the group view after Wide');
     seekFrame(251);$('smartFrame').click();
@@ -44,11 +44,11 @@
     $('undoBtn').click();
     await openProject(JSON.parse(original));check(same(views(),all),'Project round trip');
     change('figureSel',1);seekFrame(240);
-    const sam=curFig();
-    for(let i=270;i<283;i++)sam.frames[i].hipX-=108;
+    const osaka=curFig();
+    for(let i=270;i<283;i++)osaka.frames[i].hipX-=108;
     const crowded=snapshot();
     $('checkSpacing').click();
-    check(frameIndex===270 && !$('fixSpacing').hidden && $('fixSpacing').textContent==='Space Sam','Find first crowded frame and offer Sam’s spare place');
+    check(frameIndex===270 && !$('fixSpacing').hidden && $('fixSpacing').textContent==='Space Osaka','Find first crowded frame and offer Osaka’s spare place');
     $('fixSpacing').click();
     check(same(project.figures,JSON.parse(original).figures) && same(views(),all),'Restore bench position and recompute camera without changing other shots');
     $('undoBtn').click();check(snapshot()===crowded,'Undo restores crowded poses and camera in one step');
@@ -67,7 +67,7 @@
     const plain=JSON.parse(original);
     for(const stage of ['16:9','1:1']){
       const [w,h]=PRESETS[stage];
-      const actor={...plain.figures[0],frames:[{...standingPose(),hipX:w*.4,hipY:h*.55}],face:[]};
+      const actor={...plain.figures[0],frames:[{...standingPose(),hipX:w*.4,hipY:h*.55}],face:[],dialogue:[]};
       await openProject({name:stage,stage,figures:[actor],fps:24});
       $('smartFrame').click();
       const v=cameraAt(0),box=stageCast(project,0)[0].box;

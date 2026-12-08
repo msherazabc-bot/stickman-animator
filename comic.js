@@ -12,6 +12,7 @@ for(const k of comicFields)$('comic-'+k).onchange=e=>{
   pushUndo();
   const actor=curFig();
   actor.look={...actorLook(actor),[k]:e.target.value};
+  if(k==='hat' && e.target.value!=='None' && scarfFor(actor.look)!=='None')actor.look.scarf='None';
   renderAll();
 };
 
@@ -50,14 +51,18 @@ function comicHead(c,p,face,look,ink){
   if(look.head==='Oval')c.scale(.9,1.06);
   const outline=look.head==='Square'?'M-58 -9 Q-58 -60 0 -60 Q58 -60 58 -9 L57 24 Q56 59 24 59 L-24 59 Q-57 59 -58 24Z':
     'M0 -60 C80 -60 80 60 0 60 C-80 60 -80 -60 0 -60Z';
+  const scarf=scarfFor(look)!=='None';
+  if(scarf)drawScarf(c,look,dir,true);
   const shape=path(outline,skin,4);
   c.save();c.clip(shape);
   path('M-52 -47 Q-68 55 21 53 L70 34 V70 H-70 V-47Z','#812f482e');
   c.restore();
   c.save();c.scale(dir||1,1);
+  if(!scarf){
   oval(-54,7,10,12,skin,3);
   path('M-59 6 Q-54 1 -52 9',null,2,'#ab4f4e');
-  if(look.hair==='Curls'){
+  if(look.hair==='Long')drawHairFront(c,ink,1);
+  else if(look.hair==='Curls'){
     for(const [x,y,r] of [[-53,-19,11],[-48,-37,13],[-34,-48,15],[-17,-56,14],[3,-56,16],[22,-53,13],[39,-44,11]])oval(x,y,r,r,ink);
   }else if(look.hair!=='Bald'){
     path('M-57 0 Q-77 -38 -40 -56 L-49 -66 Q-32 -67 -23 -60 Q-7 -80 26 -71 L18 -63 Q42 -66 53 -40 Q27 -44 12 -49 Q-9 -34 -35 -32 L-29 -41 Q-46 -36 -49 -2Z',ink);
@@ -72,7 +77,9 @@ function comicHead(c,p,face,look,ink){
     path('M-61 -40 Q-19 -60 46 -50 L51 -37 Q-10 -45 -59 -24Z',look.trim||'#efbb55',3);
     for(let x=-49;x<44;x+=10){const y=-43+.0026*(x-16)**2;path('M'+x+' '+(y-5)+' l2 8',null,2,'#23193252');}
   }
+  }
   c.restore();
+  if(scarf)drawScarf(c,look,dir,false);
   const limit=v=>Math.max(-1,Math.min(1,v));
   const gx=limit((face?.look?.x||0)+(face?.dx||0)+(p.gaze||0)),gy=limit((face?.look?.y||0)+(face?.dy||0));
   c.translate(dir*8+gx*2,0);

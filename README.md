@@ -1,6 +1,6 @@
 # Stickman Animator by Agi Agents
 
-**Public beta** · [First animation](#make-your-first-wave) · [Record a line](#record-and-edit-a-line) · [Personal and educational licence](LICENSE)
+**Public beta** · [First animation](#make-your-first-wave) · [Type dialogue](#type-a-line-and-choose-a-voice) · [Record voice](#record-and-edit-a-line) · [Outfits](#dress-a-character) · [Personal and educational licence](LICENSE)
 
 [![Stickman Animator by Agi Agents. Watch the 18-second demo.](media/github-cover.png)](https://msherazabc-bot.github.io/stickman-animator/media/stickman-animator.mp4)
 
@@ -9,6 +9,10 @@
 Create animated scenes with editable characters, props, camera moves and dialogue. The hand-drawn character design is based on Agi’s sketch.
 
 ## See it in motion
+
+[Watch Samir and Mina in *Shall we go?*](https://msherazabc-bot.github.io/stickman-animator/media/shall-we-go.mp4) · [Download the editable scene](https://raw.githubusercontent.com/msherazabc-bot/stickman-animator/main/media/shall-we-go.json)
+
+This 12-second conversation switches from Urdu to Hindi. Save the JSON file, then choose **Project → Open project** in the animator. The five spoken lines are embedded so you can play it without downloading a voice model. To write your own lines, see [Type a line and choose a voice](#type-a-line-and-choose-a-voice).
 
 ![Mina and Jules exchange looks during The Funniest Interview.](media/github-demo.gif)
 
@@ -47,7 +51,7 @@ From **Welcome**, choose **Examples** to browse the six editable scenes, or **Op
 
 The editor saves a draft about half a second after the last edit. It also tries to save pending edits when switching scenes or leaving the tab. **Recovery** keeps the latest snapshot from each of the five most recently edited sessions, so repeated edits in one scene update one card. A sudden shutdown can lose the last change. If the editor warns that the draft is only in this tab, use **Download project** before closing. Browser data is local to this site and profile. Clearing it removes saved work. Use **Open project** to restore a downloaded backup.
 
-For offline use, choose **Code → Download ZIP** on GitHub, extract the folder and open `index.html`. Keep the scripts and stylesheet together.
+For offline use, choose **Code → Download ZIP** on GitHub, extract the folder and open `index.html`. Keep the scripts and stylesheet together. Generating new speech requires a first-use voice download unless the files are already cached locally. Existing dialogue plays offline.
 
 ### Manage saved projects
 
@@ -64,7 +68,7 @@ Open **Project gallery → My projects → Manage** beneath a thumbnail. Enter a
 | Button | What to try |
 | --- | --- |
 | **Play The Funniest Interview** | Try animated speech bubbles, a title banner and six spoken lines. Mina interviews Jules, who keeps answering a little too soon. |
-| **Play Two Strangers, One Bench** | Watch Alex and Sam share a bench, exchange greetings, shake hands and walk away. |
+| **Play Two Strangers, One Bench** | Watch Samir and Osaka share a bench, exchange Arabic greetings, shake right hands and walk away. |
 | **Play Coffee Break** | Watch the right-facing walk, seated pickup and sip. Pause on frame 58 for the close-up. |
 | **Play phone pickup** | Explore the camera cuts and one-handed wave in *The Call*. |
 | **Play bus-stop demo** | Edit gestures and dialogue in *Right on Time*. |
@@ -140,7 +144,7 @@ Choose **Apply** for a retime, move or copy. The highlighted range follows the e
 2. Click the ring block to audition its interval with the scene mix. Choose **Loop selection** to repeat that interval. To hear the transition into silence, start ordinary playback a few frames before the block ends.
 3. Drag the middle of the block to move the whole recording. Drag the left edge to skip the beginning of the recording, or the right edge to shorten the ending. Pull an edge back out to restore available audio. Clips on the effects row need separate time ranges.
 4. Select a clip, then adjust **Selected clip volume** in the **Sound effects** panel. The **Bench tap** starts on frame 74, when the phone touches the seat. Move it two frames later and play the release to hear the difference. **Undo** restores the timing.
-5. To place another sound, pick **Phone ring** or **Bench tap**, seek to a free range and click **Add at playhead**. You can also drag that button onto the effects row. **Import sound** adds a browser-readable audio file to the project's sound menu. Choose where to place it afterward. Select a block and choose **Remove selection** to remove that instance.
+5. Under **Sound & text → Sound effects → Sound**, choose **Phone ring**, **Bench tap**, **Laugh 1** (about 5 seconds) or **Laugh 2** (about 4 seconds). Click **Preview sound** to listen without changing the scene, or **Stop preview** to end playback. Seek to a free range and click **Add at playhead**. You can also drag that button onto the effects row. **Import sound** adds a browser-readable audio file to the project's sound menu. Choose where to place it afterward. Select a block and choose **Remove selection** to remove that instance. The two recorded laughs are optional. Adding one embeds the recording in your project. For a matching face cue, select a character and use **Face → Reaction** separately.
 
 ## The Funniest Interview
 
@@ -158,11 +162,11 @@ The opening banner sits below the chairs so the question has room above Mina. Wa
 
 ## Two Strangers, One Bench
 
-This development example runs locally. Open **index.html** in this folder. Save a copy of any work in progress, then choose **Project → Public library → Play Two Strangers, One Bench**. The 28-second scene has 672 editable frames at 24 fps. **Export → Motion → Smooth 30 fps** is already selected for playback and video export. The scene has captions and no soundtrack. It is a new version of the story built from editable poses.
+[Open the animator](https://msherazabc-bot.github.io/stickman-animator/), save a copy of any work in progress, then choose **Project → Public library → Play Two Strangers, One Bench**. The 28-second scene has 672 editable frames at 24 fps. **Export → Motion → Smooth 30 fps** is already selected for playback and video export. Turn on sound for four captioned lines with synthetic voices. Each line is a separate editable dialogue clip.
 
-1. Pause at frame **155**. Sam has settled into the right seat. Drag the playhead back to see his approach and the weight shift onto the bench.
-2. At frame **241**, open **Animation → Cast → Drawing style**. Try **Classic** for a line body, **Modern** for a rounded shirt or **Cartoon** for a larger face. **Original** restores the earlier rendering. The change affects the selected actor throughout the scene. **Proportions** controls limb lengths separately. Choose **Cartoon** again, then **Save to cast** to reuse Alex.
-3. At frame **241**, compare **Face → Face style → Original** with **Expressive**. Leave **Drawing style** on **Cartoon** so only Alex’s face changes. Switch back to **Expressive**. At frame **251**, Alex rounds his lips for the greeting. At **301**, Sam answers and Alex leans in. Compare **443** and **456** to see Alex start laughing before Sam joins him. Check **549** for the hand contact. Play through the end to see the staggered departure. The expressions, camera shots and captions can all be edited. Use **Project library → Save new copy** to keep a version.
+1. Pause at frame **155**. Samir, on the left, wears a white Saudi jubbah and a red-and-white shemagh. Osaka has settled into the right seat in a teal kurta and gold shalwar. Select either character and open **Animation → Cast → Outfit** to change the clothes or **Saudi headscarf**. Drag the playhead back to see his approach and the weight shift onto the bench.
+2. At frame **241**, open **Animation → Cast → Drawing style**. Try **Classic** for a line body, **Modern** for a rounded shirt or **Cartoon** for a larger face. **Original** restores the earlier rendering. The change affects the selected actor throughout the scene. **Proportions** controls limb lengths separately. Choose **Cartoon** again, then **Save to cast** to reuse Samir.
+3. At frame **241**, compare **Face → Face style → Original** with **Expressive**. Leave **Drawing style** on **Cartoon** so only Samir’s face changes. Switch back to **Expressive**. Play the **Salam** shot from frame **241**. Samir waves and says “Assalamu Alaikum” at frame **244**. Osaka answers “Wa Alaikum Salam” at frame **295** as Samir leans in. Compare **443** and **456** to see Samir start laughing before Osaka joins him. Scrub frames **543–561** to see their right hands meet and move together twice while both left hands stay free. Play through the end to see the staggered departure. The expressions, camera shots and captions can all be edited. Use **Project library → Save new copy** to keep a version.
 4. For your own scene, select **Autumn park** as the background, then choose **Props → Library → Furniture → Two-seat bench → Add prop**. Place it before generating motion. Select a standing actor, select the bench and click **Sit down**. The nearest available place is chosen automatically. Use **Cast → Add from cast** for the second person and repeat **Sit down** with the same bench. Each actor needs a separate place. Select either actor and the bench to **Stand up**.
 5. On a standing actor, choose **Walk to** and click the floor. Illustrated styles add a forward lean, arm swing and toe rotation to the planted steps. Existing saved frames keep their poses until you generate a new walk. When paused, a footer hint flags close heads, knees, feet or crossing legs. Check intentional contact before moving either actor. The hint stays out of exports.
 
@@ -179,12 +183,26 @@ Use **Main** and **Trim** to recolour the shirt. Classic keeps a simple line bod
 ## Save a character to cast and reuse it
 
 1. In **Project**, choose **Play phone pickup**, then pause. In **Cast**, the selected character is **Caller**. His classic proportions, tufted hair, green coat and watch are the look used in both demos.
-2. Choose **Save to cast**. This saves the selected character’s name, drawing style, proportions, hair, outfit, main and trim colours, imported costume artwork and fit, watch and figure color in this browser. Saving again under the same name updates that library entry. Give a variant a different **Character name** to keep both.
+2. Choose **Save to cast**. This saves the selected character’s name, drawing style, proportions, hair, outfit, Saudi headscarf, main and trim colours, imported costume artwork and fit, watch and figure color in this browser. Saving again under the same name updates that library entry. Give a variant a different **Character name** to keep both.
 3. Choose **Play bus-stop demo** to see the worked example. The caller stands on the right; the curly-haired commuter wears a rust coat. The caller walks in from the right, stops on frame 24, then begins his wave on frame 27. Pause and click **Wave** on the caller’s action track to inspect or retime the gesture.
 4. To add another instance yourself, choose **Caller** under **Saved characters** and click **Add from cast**. The editor selects the new actor. Drag the hip to place him. In **Action library**, pick **Wave**, set **Frames** to 28 and choose **Place at playhead**. The new actor starts with a fresh pose and track.
 5. Use **Proportions**, **Hair**, **Outfit**, **Main**, **Trim** and **Watch** to edit the selected instance. Hands and attached props follow the chosen limb lengths. Other actors keep their own appearance.
 
 ### Dress a character
+
+**Mina’s long hair and dress.** Open **Animation → Cast → Saved characters**, choose **Mina** and click **Add from cast**. The bundled Mina wears a berry dress with a gold sash and floral hem, has long hair, and uses **Mina · warm** for new typed lines. A saved character with the same name takes priority. In **The Funniest Interview**, Mina also wears the new look. Choose **Hair → Curls** and **Outfit → Coat** for her earlier style.
+
+To apply the look to any existing character, choose **Hair → Long** and **Outfit → Dress** independently. Set **Saudi headscarf** to **None** to reveal the hair. **Main** changes the dress and **Trim** changes its neckline, sash, cuffs and hem. Try **Examples → Coffee Break** to see the skirt follow a seated pose while the arms move in front of the hair.
+
+**Saudi jubbah and headscarf.** Open **Animation → Cast → Outfit** and choose **Jubbah** for an ankle-length Saudi thobe. A fresh character starts with a red-and-white shemagh. Under **Saudi headscarf**, select **Red & white shemagh**, **White ghutra** or **None**. Both scarves have a black agal. You can wear either with any outfit. The scarf covers the hair and any Comic hat. Choosing a cap or beanie turns the scarf off. An explicit scarf choice stays with that character when you change outfits.
+
+**Indian kurta with shalwar.** Choose **Kurta & shalwar** for a knee-length tunic and loose trousers. **Main** changes the tunic and sleeves. **Trim** changes the trousers, collar detail and cuffs.
+
+**Japanese kimono.** Select **Men’s kimono** for indigo with a narrow sash and wave border, or **Women’s kimono** for a floral design with a wider obi. **Main** changes the fabric and **Trim** changes the sash and cuffs.
+
+**Chinese hanfu.** Select **Men’s hanfu** for a deep jade robe with a tied belt or **Women’s hanfu** for a pale floral robe with a higher sash. Both have crossed collars, flared sleeves and a pleated skirt. These stylised outfits fit any character. Select **Saudi headscarf → None** if you previously chose a scarf and want to remove it.
+
+Try all six looks in **Examples → Coffee Break**. Pause to change the outfit, then play from the beginning to see the walk, sitting pose and coffee pickup. Give the character a new **Character name** and choose **Save to cast** to reuse the look.
 
 1. Choose **Play phone pickup**, pause on frame **50**, then open **Animation → Cast → Outfit**. Try **Hoodie**, **Suit**, **Jersey**, **Overalls** and **Raincoat**. The outfit applies to the whole scene. The caller keeps the phone at his right ear while his left arm waves.
 2. Change **Main** or **Trim**. Each outfit remembers its colours for that character. Choose **Coat** for the original look, or **Stick figure** to go without clothing.
@@ -260,7 +278,7 @@ A **Reaction** adds a short gesture at the playhead. All three face styles can u
 - Try a pair in a blank scene. Add **Mina** and **Jules** from **Cast → Saved characters** using **Add from cast** for each. Select Mina at frame **1**. Open **Animation → Face**, choose **Reaction → Big laugh**, **Partner → Jules**, then **Add reaction**. Jules follows about 0.86 seconds later. With **Point**, the partner responds with **Shock** after about 0.38 seconds. Choose **Solo** for one actor. **Partner** appears only when another actor is available and resets to **Solo** after use.
 - Each response is a separate cue on the partner’s **Face** row. Move or remove either cue independently. One **Undo** reverses the pair immediately after adding it. If the partner already has a reaction in that interval, choose a different time or **Solo**. Reactions alone are silent.
 
-1. In **Play Two Strangers, One Bench**, pause on frame **38** with Alex selected. Set **Reaction** to **Chuckle** and press **Add reaction**. Play or scrub forward to see him return to his previous expression. Use **Undo** to restore the opening.
+1. In **Play Two Strangers, One Bench**, pause on frame **38** with Samir selected. Set **Reaction** to **Chuckle** and press **Add reaction**. Play or scrub forward to see him return to his previous expression. Use **Undo** to restore the opening.
 2. For a conversation, put **Listen** on the other character just after the speaker starts. Leave a short beat before the reply. In the example, the mouth openings and the silence between syllables are hand-timed to the captions. No voice recording is included.
 3. Pause during a gesture to see its name under **Reaction**. Click the reaction on the character’s **Face** row to select its start. Drag it or use the arrow keys to retime it. Adding a reaction on that same frame replaces the reaction. Starting another one early interrupts the first. **Remove face cue** removes everything on the selected cue, including any expression, gaze or blink sharing that frame.
 
@@ -286,11 +304,44 @@ In **Play phone pickup**, pause and step through the first second. The ring begi
 4. Click a cue on the character’s **Face** row to inspect it. Drag the cue, or focus it and use the arrow keys, to move it between neighbouring cues. In the demo, try moving the frame 6 cue to frame 9, then play from the beginning to see how a later glance changes the reaction.
 5. To clear the changes on one frame, select its cue and choose **Remove face cue**. **Undo** restores it.
 
+## Type a line and choose a voice
+
+1. Open **Examples → Two Strangers, One Bench** and pause. The characters are **Samir** in the jubbah and **Osaka** in the kurta. Existing saved projects keep their original names.
+2. Go to an empty point on the speaker’s dialogue row. Try frame **1** for Samir. In **Sound & text → Dialogue & voice recording**, choose **Speaker**, **Language** and **Voice**. The female presets are **Mina · warm** and **Hana · bright**. The male presets are **Samir · warm** and **Osaka · bright**. All four work with any character. **Save to cast** keeps the language and voice.
+3. Enter up to 180 characters in **Dialogue text**. Try “Good morning, Osaka!” or “مرحبا يا صديقي”. **Auto** detects English, Arabic, common Urdu spellings, Hindi in Devanagari, Japanese kana and Chinese characters. For Japanese written solely in kanji, such as 東京駅, choose **Japanese · 日本語** explicitly. **Auto** reads shared Han characters as Mandarin. Use **Mandarin · 中文** for Mandarin and type one language per clip. The two spellings “Assalamu Alaikum” and “Wa Alaikum Salam” also use Arabic pronunciation. For other Arabic lines use Arabic script, with vowel marks where useful.
+4. Click **Preview voice** to listen, then **Add spoken line** to place that same sound with lip-sync at the playhead. Try Osaka at frame **83** with “Hello, Samir.” Changing **Voice** affects future lines. An occupied range stays untouched.
+5. Select the new clip to trim or adjust its volume. Enable **Show dialogue subtitles** for the typed text. Save and reopen the project, or export a video with sound. The generated recordings are embedded in the project, so playback and export work without the speech engine.
+
+**Try Urdu and Hindi.** Open a fresh copy of **Two Strangers, One Bench**. Pause, select an empty frame for each line and try these examples under **Sound & text → Dialogue & voice recording**. Choose **Preview voice** to check each line, then **Add spoken line**. Select **Show dialogue subtitles** to see both scripts during playback.
+
+| Frame | Speaker | Language | Voice | Dialogue text |
+|---|---|---|---|---|
+| 21 | Samir | Urdu · اردو | Samir · warm | آپ کیسے ہیں؟ |
+| 79 | Osaka | Urdu · اردو | Mina · warm | میں ٹھیک ہوں، شکریہ۔ |
+| 126 | Samir | Hindi · हिन्दी | Samir · warm | आज मौसम अच्छा है। |
+| 181 | Osaka | Hindi · हिन्दी | Mina · warm | हाँ, बहुत अच्छा है। |
+
+**Try the alternate ending.** Save [Samir and Mina – Shall we go](https://raw.githubusercontent.com/msherazabc-bot/stickman-animator/main/media/shall-we-go.json) as a JSON file. If your browser shows the text, use **Save page as**. Choose **Project → Open project** and select that file. Samir asks “तो चलें?” (Shall we go?) at frame **229**. Mina nods and smiles. Select Mina’s **Face** row at frame **250** to inspect the **Listen** reaction. The two recorded laughter effects stay available in the sound menu. The original bench example keeps its own ending.
+
+Select **Urdu · اردو** explicitly for short shared words such as “سلام” that **Auto** may read as Arabic. Type Urdu in Urdu script and Hindi in Devanagari. Romanised text is read as English in **Auto**. Preview proper names before export.
+
+**Try two female voices.** Start a fresh copy of the bench example. At frame **1**, choose Samir as **Speaker**, leave **Language** on **Auto**, select **Mina · warm**, and type “こんにちは、元気ですか？” (Hello, how are you?). Preview and add the line. At frame **81**, choose Osaka, select **Hana · bright**, and type “我很好，谢谢你！” (I’m well, thank you!). Preview and add it. Turn on **Show dialogue subtitles** and play from the start. Preview names and uncommon readings before exporting. If a Japanese name is misread, try typing it in kana.
+
+Generation runs in the browser. First use may download about 100–130 MB from jsDelivr and Hugging Face. Hindi, Japanese and Mandarin share a speech model. Switching languages or voice families can load another model or dictionary. Browser storage may cache these files. Your text stays on your device. If the download fails, check your connection and retry. You can also use **Record voice** or **Import line at playhead**.
+
+The male Arabic presets use the same [Kareem model](https://huggingface.co/rhasspy/piper-voices/tree/main/ar/ar_JO/kareem/medium) as the bench greetings at two pitches and speeds. The two female Arabic presets use the [Emirati female model](https://huggingface.co/vadimbelsky/arabic-emirati-female-piper) with different pitch and pace. English uses four speakers from [LibriTTS-R](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/libritts_r/medium), based on the [LibriTTS-R corpus](https://www.openslr.org/141/) by Koizumi and colleagues ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The example’s pre-recorded English lines keep their original Windows voices. Synthesis uses [eSpeak NG](https://github.com/echogarden-project/espeak-ng-emscripten) and [ONNX Runtime Web](https://github.com/microsoft/onnxruntime).
+
+Urdu uses [Fasih](https://huggingface.co/rhasspy/piper-voices/tree/main/ur/ur_PK/fasih/medium) for the two male presets and [Aegis](https://huggingface.co/rhasspy/piper-voices/tree/main/ur/ur_PK/aegis_female/medium) for the two female presets. Each pair varies the pace and pitch. Hindi uses four distinct voices from [Kokoro](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) with Hindi pronunciation from eSpeak NG.
+
+Japanese and Mandarin use [Kokoro](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) with [Kuromoji](https://github.com/takuyaa/kuromoji.js) for Japanese readings and [pinyin-pro](https://github.com/zh-lx/pinyin-pro) for Mandarin tones. The Japanese male presets share one base voice. Each language uses its own speakers, so the same preset can sound different across languages.
+
 ## Record and edit a line
 
-In **Advanced**, pause at an empty spot on a character’s dialogue row. Under **Dialogue**, choose **Speaker** and optionally type a **Line label**.
+In **Beginner** or **Advanced**, pause where you want speech to begin. Click the red microphone **Record voice** beside **Stop** in the top toolbar. Choose **Speaker** and check the frame number. Opening this window does not turn on the microphone. If the speaker already has a line there, choose a different character or move to an empty frame.
 
-1. Choose **Record line** and allow microphone access. Choose **Stop recording** when finished. Recording stops automatically after 60 seconds. Listen to the preview and select **Use take** to place the line with automatic lip-sync. **Cancel** discards the take. Recording stays in the browser and the project includes accepted takes.
+You can also open **Sound & text → Dialogue & voice recording** in either mode. Use **Dialogue text** for optional dialogue text, then click **Record voice**. This panel also contains the import, trim and volume controls.
+
+1. Choose **Start recording** and allow microphone access. Choose **Stop recording** when finished. Recording stops automatically after 60 seconds. Listen to the preview and select **Use take** to place the line with automatic lip-sync. **Cancel** discards the take. Recording stays in the browser and the project includes accepted takes.
 2. If the microphone is unavailable, use **Import line at playhead** and **Bake line lip-sync**. A browser with Web Audio is required for scenes with sound. Try Edge or Chrome if an audio example will not open.
 3. Select a **Dialogue** block. **First** and **Last** are inclusive frame numbers inside the source recording. **Volume** ranges from 0% to 150%. Use **Listen** to check the selection and **Apply trim & volume** to commit it. The line keeps its position on the timeline. Expand the range to restore trimmed speech or use **Undo**. A trim cannot overlap the next line for that speaker.
 4. To try it, open **The Funniest Interview** and select Mina’s first line. Set **First** to 3, **Last** to 19 and **Volume** to 68%. Apply, save and reopen the copy to check the result. Reopen **Examples** for the unedited performance.
@@ -303,7 +354,7 @@ Open **Play bus-stop demo** and choose **Loop range** to rehearse the exchange a
 
 To make your own exchange:
 
-1. Pause at the first frame of a line. In **Dialogue**, choose the **Speaker**, type an optional **Line label**, then choose **Import line at playhead** and select the recording.
+1. Pause at the first frame of a line. In **Dialogue**, choose the **Speaker**, type optional **Dialogue text**, then choose **Import line at playhead** and select the recording.
 2. Click **Bake line lip-sync** to generate mouth openings for that speaker from the volume of this recording. The line overrides the speaker’s posed mouth only during its own frames.
 3. Click a dialogue block to audition it. Drag its middle to move it or its edges to trim. Each speaker has a separate row. Different speakers can talk over each other.
 4. To correct the speaker, select the block, choose another **Speaker**, then click **Assign selected line to speaker**. To delete the line, choose **Remove selection**.
@@ -424,9 +475,9 @@ Open **Framing → Camera & layers → Camera framing**. The two shot tools work
 - **Smart frame** fits the visible cast, including hair, hands, shoes, nods and raised palms. It makes room for entrances, exits, titles and captions. During dialogue the view eases towards the speaker while keeping the listener visible. A character already outside the stage can still enter or leave normally.
 - **Reframe shot** runs the same calculation again. The move is saved in the shot, so it plays the same way in the editor, exported frames and Sequence. Run it again after moving actors, changing timing or adjusting a cut. It replaces the shot’s existing pan, zoom, push and tracking settings. Your scene camera keys and other shots stay in place. You can fine-tune **Pan X**, **Pan Y** or **Zoom** afterwards. **Undo** restores the prior framing.
 - **Check spacing** scans the shot for crowded heads, bodies, legs and shoes. It stops at the first problem and names the pair. Checking alone leaves their poses untouched. Select the character you want to move in **Pose & figures** before checking.
-- If a safe correction is available, a button such as **Space Sam** appears. It moves that character to a free bench place or shifts a standing actor by the same amount throughout the shot. A smart shot is reframed automatically. Use **Undo** to reverse both changes. Check again for any remaining pairs. Deliberate hand contact, held props, other seat types and full-body action clips can require manual adjustment.
+- If a safe correction is available, a button such as **Space Osaka** appears. It moves that character to a free bench place or shifts a standing actor by the same amount throughout the shot. A smart shot is reframed automatically. Use **Undo** to reverse both changes. Check again for any remaining pairs. Deliberate hand contact, held props, other seat types and full-body action clips can require manual adjustment.
 
-**Try the bench scene.** Open **Project → Public library → Play Two Strangers, One Bench** and pause. All seven shots use the smart camera. Watch the view widen before Sam arrives. In **Morning**, compare frames **253** and **302** as Alex and Sam take turns. Run **Check spacing** on that shot. Then visit **New friends** and check frame **549**. Their hands meet while their bodies stay separate. To try the camera yourself, choose **Wide** at the start of a shot and then **Smart frame**. Save a copy to keep your experiment.
+**Try the bench scene.** Open **Project → Public library → Play Two Strangers, One Bench** and pause. All seven shots use the smart camera. Watch the view widen before Osaka arrives. In **Salam**, compare frames **253** and **302** as Samir and Osaka take turns. Run **Check spacing** on that shot. Then visit **New friends** and check frame **549**. Their hands meet while their bodies stay separate. To try the camera yourself, choose **Wide** at the start of a shot and then **Smart frame**. Save a copy to keep your experiment.
 
 ## Frame shots and cut between them
 
@@ -528,8 +579,8 @@ Open **Export → Motion**. This choice is saved with the scene and carried into
 **Try it on Two Strangers, One Bench**
 
 1. Save a copy of your current work. Choose **Project → Public library → Play Two Strangers, One Bench**. Pause and open **Export**. Keep **FPS** at **24**.
-2. Compare **Timeline FPS** and **Smooth 30 fps** with **Play**. Watch Sam enter, Alex raise his palm, and both characters shake hands. Try **Smooth 24 fps** on a lower-rate project such as **Play phone pickup** to see new poses between the 12 fps frames.
-3. With the bench scene open, choose **Smooth 30 fps** and click **Export MP4**. The portrait video should last 28 seconds and contain 840 frames at 1080 × 1920. Check the cut to the morning greeting at 10 seconds and the handshake near 23 seconds. The preview is silent and captioned.
+2. Compare **Timeline FPS** and **Smooth 30 fps** with **Play**. Watch Osaka enter, Samir raise his palm, and both characters shake hands. Try **Smooth 24 fps** on a lower-rate project such as **Play phone pickup** to see new poses between the 12 fps frames.
+3. With the bench scene open, choose **Smooth 30 fps** and click **Export MP4**. The portrait video should last 28 seconds and contain 840 frames at 1080 × 1920. Check the cut at 10 seconds, listen for Samir’s “Assalamu Alaikum” and Osaka’s “Wa Alaikum Salam”, then watch the right-handed handshake near 23 seconds.
 4. When the browser supports frame-by-frame encoding, the export message shows the output rate. If it says **real-time recording**, playback performance can affect the frame count. For precisely numbered images, choose **Export frames + audio**.
 
 Illustrated characters now have softer ground shadows, separate contact shadows under the shoes and a gentle light gradient on their shirts. The shadows lighten as the foot lifts.
@@ -559,11 +610,17 @@ Run `python tests/benchmark.py --check-smart-camera` to verify shot framing, spe
 
 Run `python tests/benchmark.py --check-acting` to check face switching, reaction timing, wave clearance and reopening the performance.
 
-Run `python tests/benchmark.py --check-bench` to verify the example, seated spacing, planted feet, hand contact, drawing styles, project reopening and bench occupancy in a fresh Edge profile.
+Run `python tests/benchmark.py --check-bench` to verify the example, seated spacing, planted feet, right-hand contact, voiced greetings, drawing styles, project reopening and bench occupancy in a fresh Edge profile.
 
 On Windows with Microsoft Edge and Python 3.10 or later, run `python tests/benchmark.py` from the project folder. It opens a temporary browser profile and plays a 60-second bus-stop scene with two actors and a baked voice track at 12 fps. It reports how many of the 720 frames the editor rendered, how long scrub inputs and joint movements took, and how many thumbnails were repainted. The median is the middle timing. The 95th percentile shows how long the slower inputs took.
 
-Run `python -B tests/benchmark.py --check-costumes` for the outfit gallery, custom PNG and WebP imports, fit, Cast reuse, project and film reopening, and decoded WebM frames.
+Run `python -B tests/benchmark.py --check-laughs` to check both recording previews, placement, volume, reopening and export mixing.
+
+Run `python -B tests/benchmark.py --check-languages` for Urdu, Hindi, Japanese, Mandarin, Arabic and English voices, language detection, native-script subtitles and audio after reopening.
+
+Run `python -B tests/benchmark.py --check-speech` to check preview, voice preferences, generated dialogue, lip-sync, reopening and the audio mix.
+
+Run `python -B tests/benchmark.py --check-wardrobe` to check all six long outfits, the headscarves, the coffee scene and Cast reuse. Run `python -B tests/benchmark.py --check-costumes` for the outfit gallery, custom PNG and WebP imports, fit, Cast reuse, project and film reopening, and decoded WebM frames.
 
 Run `python -B tests/benchmark.py --check-faces` for all eight expressions, blending, retiming, automatic eye motion, speech corrections and project reopening.
 

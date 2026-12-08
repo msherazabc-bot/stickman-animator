@@ -38,14 +38,14 @@
     }
     check(movie.count===840 && movie.duration===28 && movie.time(840)===28 && movie.fps===30,'840 samples at 30 fps');
     check(JSON.stringify([project.figures,project.shots,project.captions])===raw,'No retimed poses, captions or camera keys');
-    const [alex,sam]=project.figures;
+    const [samir,osaka]=project.figures;
     let sampled=0,plantError=0,gripError=0;
     for(let n=0;n<840;n++){
       const pos=n*24/30,i=Math.floor(pos),sample=motionSample(project,pos);
       if(i%24===23 && shotAt(i)!==shotAt(i+1) && sample)throw Error('Blended cut '+n);
       if(!sample)continue;
       sampled++;
-      for(const f of [alex,sam]){
+      for(const f of [samir,osaka]){
         const pose=sample.actors.get(f).pose,j=computeJoints(pose,f.look);
         if(!Object.values(j).every(pt=>Number.isFinite(pt.x+pt.y)))throw Error('Invalid joints '+n);
         const before=computeJoints(poseAt(f,i),f.look),after=computeJoints(poseAt(f,i+1),f.look);
@@ -53,9 +53,9 @@
           plantError=Math.max(plantError,distance(j[k],before[k]));
       }
       if(i>=542&&i<560){
-        const a=computeJoints(sample.actors.get(alex).pose,alex.look);
-        const b=computeJoints(sample.actors.get(sam).pose,sam.look);
-        gripError=Math.max(gripError,distance(a.haR,b.haL));
+        const a=computeJoints(sample.actors.get(samir).pose,samir.look);
+        const b=computeJoints(sample.actors.get(osaka).pose,osaka.look);
+        gripError=Math.max(gripError,distance(a.haR,b.haR));
       }
     }
     check(sampled>650,'Calculated intermediate poses');
@@ -65,8 +65,8 @@
       if(!movie.cutAt(frame) || shotAt(Math.floor(movie.time(frame)*24))!==shot)throw Error('Cut shifted '+shot.start);
     }
     check(true,'All seven cuts start on time');
-    const t=110.4,s=motionSample(project,t),x=s.actors.get(sam).pose.hipX;
-    check(x!==sam.frames[110].hipX && x!==sam.frames[111].hipX,'Actual intermediate walking pose');
+    const t=110.4,s=motionSample(project,t),x=s.actors.get(osaka).pose.hipX;
+    check(x!==osaka.frames[110].hipX && x!==osaka.frames[111].hipX,'Actual intermediate walking pose');
     const still=exportCanvas(270,480,t).toDataURL();
     check(still!==exportCanvas(270,480,110).toDataURL() && still!==exportCanvas(270,480,111).toDataURL(),'Intermediate image differs from both source frames');
     const canvas=document.createElement('canvas');canvas.width=270;canvas.height=480;

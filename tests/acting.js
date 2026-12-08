@@ -8,12 +8,12 @@
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   try{
     await $('benchDemo').onclick();stop();seekFrame(240);$('facePanel').open=true;
-    const [alex,sam]=project.figures;
+    const [samir,osaka]=project.figures;
     check($('faceStyle').value==='Expressive' && sceneLength()===672,'Expressive demo');
     let minimum=999,closest='';
     for(let i=0;i<672;i++){
-      const js=[joints(alex,i),joints(sam,i)];
-      for(const [n,f] of [alex,sam].entries()){
+      const js=[joints(samir,i),joints(osaka,i)];
+      for(const [n,f] of [samir,osaka].entries()){
         const p=poseAt(f,i),base=computeJoints(p,f.look),j=js[n];
         if(!Object.values(j).every(pt=>Number.isFinite(pt.x+pt.y)))throw Error('Invalid joint '+i);
         for(const k of ['haL','haR','ftL','ftR'])if(dist(j[k],base[k])>.001)throw Error('Contact moved '+i);
@@ -35,24 +35,32 @@
     }
     check(minimum>1,'Wave clearance '+minimum.toFixed(1)+' at '+closest);
     check(true,'Contact anchors and actual head positions across 672 frames');
-    check(faceAt(alex,442).closure>.8 && faceAt(sam,442).closure<.4 && faceAt(sam,455).closure>.8,'Laughter is staggered');
-    check(alex.frames[250].mouth>.6 && !sam.frames[250].mouth && !alex.frames[257].mouth && sam.frames[300].mouth>.7,'Syllables alternate and close');
-    check(faceAt(sam,257).motion && faceAt(alex,301).motion,'Listeners respond during both greetings');
-    const live=editorJoints(alex,442);
-    check(dist(live.headC,joints(alex,442).headC)<.001 && nearestJoint(live.headC,live)==='head','Stage handles track the reaction');
+    check(faceAt(samir,442).closure>.8 && faceAt(osaka,442).closure<.4 && faceAt(osaka,455).closure>.8,'Laughter is staggered');
+    for(const [speaker,listener] of [[samir,osaka],[osaka,samir]]){
+      const {start,end}=speaker.dialogue[0];
+      let open=0;
+      for(let i=start;i<=end;i++){
+        if(speakingPose(listener,i).mouth)throw Error('Listener speaks at '+i);
+        if(speakingPose(speaker,i).mouth>.2)open++;
+      }
+      check(open>=10 && !speakingPose(speaker,end+1).mouth,'Greeting moves and closes '+speaker.name+'’s mouth');
+    }
+    check(faceAt(osaka,257).motion && faceAt(samir,301).motion,'Listeners respond during both greetings');
+    const live=editorJoints(samir,442);
+    check(dist(live.headC,joints(samir,442).headC)<.001 && nearestJoint(live.headC,live)==='head','Stage handles track the reaction');
     seekFrame(442);
     check($('reactionChoice').value==='Chuckle','Current reaction displayed mid-gesture');
     seekFrame(240);
     const icon=()=>$('expressionGrid').querySelector('canvas').toDataURL();
-    const expressiveIcon=icon(),cartoon=pixels(240),poses=JSON.stringify(alex.frames);
+    const expressiveIcon=icon(),cartoon=pixels(240),poses=JSON.stringify(samir.frames);
     change('faceStyle','Original');
-    check(pixels(240)!==cartoon && curFig().look.style==='Cartoon' && JSON.stringify(curFig().frames)===poses && sam.look.faceStyle==='Expressive','Per-actor old face with unchanged body');
+    check(pixels(240)!==cartoon && curFig().look.style==='Cartoon' && JSON.stringify(curFig().frames)===poses && osaka.look.faceStyle==='Expressive','Per-actor old face with unchanged body');
     check(expressiveIcon!==icon(),'Preset previews follow face style');
     const old=pixels(240);
     await openProject(JSON.parse(snapshot()));seekFrame(240);
     check(pixels(240)===old && $('faceStyle').value==='Original','Old face reopens');
     change('faceStyle','Expressive');check(pixels(240)===cartoon,'New face restores exactly');
-    $('castSave').click();check(castLibrary().get('Alex').look.faceStyle==='Expressive','Cast remembers face');
+    $('castSave').click();check(castLibrary().get('Samir').look.faceStyle==='Expressive','Cast remembers face');
     seekFrame(37);
     for(const name of Object.keys(reactions)){
       change('reactionChoice',name);$('addReaction').click();

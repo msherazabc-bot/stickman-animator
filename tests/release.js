@@ -40,6 +40,11 @@
     const line=curFig().dialogue[0],original=line.start;
     selectedBlock=line;gotoFrame(original);
     check(!$('lineMix').hidden,'Dialogue trim visible');
+    await click('recordLine');
+    check(micPanel.open && $('micStart').disabled && !take,'Occupied speaker is protected');
+    $('micSpeaker').value='1';$('micSpeaker').onchange();
+    check(!$('micStart').disabled && !take,'Another speaker is available before microphone access');
+    await click('micCancel');
     $('lineFirst').value=3;$('lineLast').value=19;$('lineGain').value=68;
     await click('lineApply');
     check(line.volume===.68 && line.offset===2/24 && line.end===original+16,'Non-destructive trim with gain');
@@ -50,7 +55,10 @@
     await click('newBtn');$('lineText').value='Practice line';
     // Supply the bundled spoken line instead of activating a physical microphone.
     Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:async()=>dest.stream});
-    await click('recordLine');check(take?.recorder.state==='recording','Microphone recorder started');
+    editorMode('beginner');
+    check($('recordVoice').checkVisibility() && $('recordLine').checkVisibility(),'Voice accessible in Beginner');
+    await click('recordVoice');check(micPanel.open && !take,'Toolbar opens setup without recording');
+    await click('micStart');check(take?.recorder.state==='recording','Microphone recorder started');
     await ctx.resume();
     // Wait for a full second of audio even during a slow browser startup.
     const until=ctx.currentTime+1.15;

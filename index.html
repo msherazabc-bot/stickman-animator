@@ -32,6 +32,9 @@
   <div class="transport" role="toolbar" aria-label="Playback">
     <button id="playBtn" class="primary big">▶ Play</button>
     <button id="stopBtn">■ Stop</button>
+    <button id="recordVoice" aria-haspopup="dialog" title="Record a voice for a character at the current frame">
+      <svg aria-hidden="true" width="16" height="18" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="1.5" width="6" height="11" rx="3" fill="currentColor"/><path d="M2.5 9a6.5 6.5 0 0 0 13 0M9 16v2.5M6 18.5h6"/></svg>Record voice
+    </button>
     <label class="ctl">FPS <input type="number" id="fps" value="12" min="1" max="30" title="Timeline frames per second. Use Export → Motion for smooth playback at the same speed."></label>
     <label class="ctl"><input type="checkbox" id="loopChk" checked> Loop</label>
     <label class="ctl">Onion <select id="onionSel"><option value="0">Off</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option></select></label>
@@ -54,10 +57,13 @@
   <label class="ctl"><input id="welcomeSkip" type="checkbox"> Skip welcome next time</label>
 </dialog>
 <dialog id="micPanel" aria-labelledby="micTitle">
-  <h2 id="micTitle">Record line</h2>
+  <h2 id="micTitle">Record voice</h2>
+  <div id="micSetup">
+    <label>Speaker <select id="micSpeaker"></select></label>
+  </div>
   <p id="micStatus" role="status"></p>
   <audio id="micPreview" controls hidden></audio>
-  <div class="row"><button id="micStop">Stop recording</button><button id="micUse" class="primary">Use take</button><button id="micCancel">Cancel</button></div>
+  <div class="row"><button id="micStart" class="primary">Start recording</button><button id="micStop" hidden>Stop recording</button><button id="micUse" class="primary" hidden>Use take</button><button id="micCancel">Cancel</button></div>
 </dialog>
 <dialog id="manageCopy" aria-labelledby="manageTitle">
   <div class="gallery-head"><h2 id="manageTitle">Manage project</h2><button id="manageCancel">Cancel</button></div>
@@ -135,7 +141,7 @@
         <button id="uploadBtn">Open project</button>
         <input type="file" id="projectInput" accept=".json,application/json" hidden>
       </div>
-      <p class="beginner-help">Pick an example in the gallery, pause it and drag a joint. Switch to Advanced for audio, camera and timing tools.</p>
+      <p class="beginner-help">Pause a scene to drag a joint. Choose Record voice next to Stop to add speech.</p>
       <details class="public-library"><summary>Public library</summary>
         <div class="row">
           <a href="https://github.com/msherazabc-bot/stickman-animator#readme" target="_blank" rel="noopener">GitHub &amp; guide ↗</a>
@@ -250,9 +256,12 @@
       <div class="row"><label>Character name <input id="castName" type="text" maxlength="80"></label>
       <label>Drawing style <select id="cast-style"><option>Original</option><option>Classic</option><option>Modern</option><option>Cartoon</option></select></label>
       <label>Proportions <select id="cast-body"><option>Classic</option><option>Compact</option><option>Long-limbed</option></select></label>
-      <label>Hair <select id="cast-hair"><option>Tufts</option><option>Curls</option><option>Bald</option></select></label></div>
+      <label>Hair <select id="cast-hair"><option>Tufts</option><option>Curls</option><option>Long</option><option>Bald</option></select></label></div>
       <h3 id="outfitLabel">Outfit</h3>
       <div id="cast-outfit" role="group" aria-labelledby="outfitLabel"></div>
+      <div class="row"><label>Saudi headscarf <select id="cast-scarf">
+        <option value="None">None</option><option value="Shemagh">Red &amp; white shemagh</option><option value="Ghutra">White ghutra</option>
+      </select></label></div>
       <input id="costumeFile" type="file" accept="image/png,image/webp" hidden>
       <div id="costumeFit" hidden>
         <div class="row"><span id="costumeName"></span><button id="replaceCostume">Replace image</button></div>
@@ -320,10 +329,14 @@
       <div id="voiceMouth"><div class="row" id="mouthRow"><label>Mouth at playhead <input id="mouth" type="range" min="0" max="1" step=".05" aria-describedby="mouthTarget"></label><span id="mouthTarget" class="hint"></span><button id="resetMouth" hidden>Reset this frame</button></div></div><p id="audioInfo" class="hint"></p>
     </details>
 
-    <details class="panel"><summary>Dialogue</summary>
-      <div class="row"><label>Speaker <select id="lineSpeaker"></select></label><label>Line label <input id="lineText" type="text" placeholder="Was that our bus?"></label></div>
+    <details class="panel"><summary>Dialogue &amp; voice recording</summary>
+      <div class="row"><label>Speaker <select id="lineSpeaker"></select></label><label>Language <select id="speechLang"><option value="auto">Auto</option><option value="en">English</option><option value="ar">Arabic</option><option value="ur">Urdu · اردو</option><option value="hi">Hindi · हिन्दी</option><option value="ja">Japanese · 日本語</option><option value="zh">Mandarin · 中文</option></select></label></div>
+      <div class="row"><label>Voice <select id="typedVoice"><optgroup label="Female"><option value="mina">Mina · warm</option><option value="hana">Hana · bright</option></optgroup><optgroup label="Male"><option value="samir" selected>Samir · warm</option><option value="osaka">Osaka · bright</option></optgroup></select></label></div>
+      <div class="row"><label class="grow">Dialogue text <input id="lineText" type="text" dir="auto" placeholder="Type dialogue or a clip label"></label></div>
+      <div class="row"><button id="hearSpeech">Preview voice</button><button id="addSpeech" class="primary">Add spoken line</button></div>
+      <p class="hint" role="status" id="speechHint">First use may download up to 130 MB. Your text stays on this device.</p>
       <div class="row"><label>Import line at playhead <input id="importLine" type="file" accept="audio/*"></label></div>
-      <div class="row"><button id="recordLine">Record line</button></div>
+      <div class="row"><button id="recordLine" aria-haspopup="dialog">Record voice</button></div>
       <div id="lineMix" hidden>
         <p class="hint">Recording frames to keep. The line stays at its current start.</p>
         <div class="row"><label>First <input type="number" id="lineFirst" min="1"></label><label>Last <input type="number" id="lineLast" min="1"></label></div>
@@ -333,7 +346,7 @@
       <div class="row"><button id="bakeLine" disabled>Bake line lip-sync</button><button id="assignLine" disabled>Assign selected line to speaker</button></div><div id="dialogueMouth"></div>
     </details>
     <details class="panel"><summary>Sound effects</summary>
-      <div class="row"><label>Sound <select id="effectChoice"></select></label><button id="addEffect" draggable="true">Add at playhead</button></div>
+      <div class="row"><label>Sound <select id="effectChoice"></select></label><button id="listenEffect">Preview sound</button><button id="addEffect" draggable="true">Add at playhead</button></div>
       <div class="row"><label>Import sound <input type="file" id="importEffect" accept="audio/*"></label></div>
       <div class="row"><label>Selected clip volume <input type="range" id="effectVolume" min="0" max="1" step=".01" disabled></label></div>
     </details>
@@ -476,6 +489,6 @@
   <button id="sequenceClose">Close</button>
 </dialog>
 <script src="gif.js"></script><script src="frame-package.js"></script>
-<script src="sample.js"></script><script src="app.js"></script><script src="backgrounds.js"></script><script src="props.js"></script><script src="furniture.js"></script><script src="seating.js"></script><script src="direction.js"></script><script src="tracks.js"></script><script src="shots.js"></script><script src="smart-camera.js"></script><script src="effects.js"></script><script src="acting.js"></script><script src="comic.js"></script><script src="face.js"></script><script src="cast.js"></script><script src="illustration.js"></script><script src="bench.js"></script><script src="interview-voices.js"></script><script src="interview.js"></script><script src="costumes.js"></script><script src="visibility.js"></script><script src="motion.js"></script><script src="mp4.js"></script><script src="excerpt.js"></script><script src="rehearsal.js"></script><script src="range-edit.js"></script><script src="storyboard.js"></script><script src="bus-voices.js"></script><script src="dialogue.js"></script><script src="voice-takes.js"></script><script src="subtitles.js"></script><script src="library.js"></script><script src="motion-path.js"></script><script src="timeline-zoom.js"></script><script src="thumbnails.js"></script><script src="storytelling.js"></script><script src="stage-tools.js"></script><script src="interactions.js"></script><script src="under-pressure.js"></script><script src="sequence-timeline.js"></script><script src="coffee-break.js"></script><script src="sequence.js"></script><script src="recovery.js"></script><script src="studio.js"></script><script src="shortcuts.js"></script><script src="gallery.js"></script><script src="welcome.js"></script>
+<script src="sample.js"></script><script src="app.js"></script><script src="backgrounds.js"></script><script src="props.js"></script><script src="furniture.js"></script><script src="seating.js"></script><script src="direction.js"></script><script src="tracks.js"></script><script src="shots.js"></script><script src="smart-camera.js"></script><script src="laughs.js"></script><script src="effects.js"></script><script src="acting.js"></script><script src="comic.js"></script><script src="face.js"></script><script src="cast.js"></script><script src="illustration.js"></script><script src="bench-voices.js"></script><script src="bench.js"></script><script src="interview-voices.js"></script><script src="interview.js"></script><script src="costumes.js"></script><script src="visibility.js"></script><script src="motion.js"></script><script src="mp4.js"></script><script src="excerpt.js"></script><script src="rehearsal.js"></script><script src="range-edit.js"></script><script src="storyboard.js"></script><script src="bus-voices.js"></script><script src="dialogue.js"></script><script src="voice-takes.js"></script><script src="speech-data.js"></script><script src="speech-languages.js"></script><script src="speech.js"></script><script src="subtitles.js"></script><script src="library.js"></script><script src="motion-path.js"></script><script src="timeline-zoom.js"></script><script src="thumbnails.js"></script><script src="storytelling.js"></script><script src="stage-tools.js"></script><script src="interactions.js"></script><script src="under-pressure.js"></script><script src="sequence-timeline.js"></script><script src="coffee-break.js"></script><script src="sequence.js"></script><script src="recovery.js"></script><script src="studio.js"></script><script src="shortcuts.js"></script><script src="gallery.js"></script><script src="welcome.js"></script>
 </body>
 </html>

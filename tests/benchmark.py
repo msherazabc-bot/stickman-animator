@@ -105,10 +105,18 @@ if __name__ == '__main__':
                 server.script = 'story.js'
             elif '--check-backgrounds' in sys.argv:
                 server.script = 'backgrounds.js'
+            elif '--check-wardrobe' in sys.argv:
+                server.script = 'wardrobe.js'
             elif '--check-costumes' in sys.argv:
                 server.script = 'costumes.js'
             elif '--check-acting' in sys.argv:
                 server.script = 'acting.js'
+            elif '--check-laughs' in sys.argv:
+                server.script = 'laughs.js'
+            elif '--check-languages' in sys.argv:
+                server.script = 'languages.js'
+            elif '--check-speech' in sys.argv:
+                server.script = 'speech.js'
             elif '--check-faces' in sys.argv:
                 server.script = 'faces.js'
             elif '--check-release' in sys.argv:
@@ -176,7 +184,7 @@ if __name__ == '__main__':
                 args = [str(firefox), '-no-remote', '-headless', '-profile', profile, args[-1]]
             with subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as browser:
                 try:
-                    if not server.done.wait(420 if server.review or server.script in ('story.js','release.js') else 150):
+                    if not server.done.wait(420 if server.review or server.script in ('story.js','release.js','languages.js') else 150):
                         sys.exit('Browser benchmark timed out')
                     inspection = server.result.pop('inspection', None)
                     if inspection and '--inspect-frames' in sys.argv:

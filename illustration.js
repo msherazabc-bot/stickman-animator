@@ -1,5 +1,26 @@
 'use strict';
 
+// Long hair sits behind the shoulders and arms. Only the fringe crosses the face.
+function drawHairBack(c,p,look,face,ink){
+  const head=actingJoints(p,look,face).headC,styled=illustrated(look);
+  const radius=styled?portraitRadius(look):GEO.headR;
+  const tilt=(face?.shape?.tilt||0)+(styled ? .48*(180-p.torsoA-p.headA+(face?.motion?.body||0)):0);
+  c.save();c.translate(head.x,head.y+4*(face?.dip||0));c.scale(radius/60,radius/60);
+  c.rotate(tilt*DEG*.55);c.scale(facingSign(p)||1,1);
+  const hair=new Path2D('M-68 2 C-69 -95 61 -91 67 -4 C73 38 54 81 73 112 Q61 131 40 126 L44 119 C19 137 -23 140 -52 128 L-48 135 Q-80 127 -85 108 C-65 81 -74 54 -68 2Z');
+  c.fillStyle=ink;c.fill(hair);c.clip(hair);c.lineCap='round';
+  for(const [d,w] of [['M-52 -39 C-84 0 -41 75 -75 114',6],['M-51 -11 C-53 47 -30 87 -57 121',3],['M55 0 Q48 93 61 115',4]]){
+    c.strokeStyle='#ffffff22';c.lineWidth=w;c.stroke(new Path2D(d));
+  }
+  c.restore();
+}
+function drawHairFront(c,ink,dir){
+  c.save();c.scale(dir||1,1);c.fillStyle=ink;c.lineCap='round';
+  c.fill(new Path2D('M-61 25 C-81 -36 -40 -80 8 -70 Q51 -70 63 -21 L60 9 Q54 -21 26 -40 C7 -28 -31 -33 -48 -13 Q-58 5 -55 34Z'));
+  c.strokeStyle='#ffffff32';c.lineWidth=4;c.stroke(new Path2D('M-55 -22 Q-44 -57 3 -59 M32 -55 Q47 -48 51 -35'));
+  c.restore();
+}
+
 // The stylised silhouettes share the editor's actual joints and grip anchors.
 function illustrated(look){return ['Classic','Modern','Cartoon'].includes(look?.style);}
 function portraitRadius(look){return ({Classic:44,Modern:51,Cartoon:62})[look?.style]||GEO.headR;}
@@ -55,7 +76,7 @@ function drawIllustration(c,p,look,color,face){
   const far=dir<0?'R':'L',near=far==='L'?'R':'L';
   const forward=s=>p.benchDepth>.35 || Math.abs(p['fa'+s])>68 || Math.abs(p['ua'+s])>50;
   if(!forward(far))arm(far);
-  if(look.outfit==='Custom'||(!classic && look.outfit!=='Coat' && look.outfit!=='Stick figure')){
+  if(longOutfit(look)||look.outfit==='Custom'||(!classic && look.outfit!=='Coat' && look.outfit!=='Stick figure')){
     costumeBody(c,j,look,dir);
   }else if(classic){
     line(j.chest,j.hip,weight+2);line(j.shL,j.shR,weight);
@@ -77,15 +98,18 @@ function drawIllustration(c,p,look,color,face){
   line(j.chest,j.headBase,weight);
   if(forward(far))arm(far);
   arm(near);
-  if(!classic && Object.hasOwn(outfits,look.outfit) && look.outfit!=='Coat')costumeSleeves(c,j,look);
+  if((!classic||longOutfit(look)) && Object.hasOwn(outfits,look.outfit) && look.outfit!=='Coat')costumeSleeves(c,j,look);
   const s=face?.shape,lookAt=face?.look||neutralFace,r=portraitRadius(look);
   c.save();c.translate(j.headC.x,j.headC.y+4*(face?.dip||0));c.scale(r/60,r/60);
   c.rotate(((s?.tilt||0)+.48*(180-p.torsoA-p.headA+(face?.motion?.body||0)))*DEG);
   if(look.faceStyle==='Comic'){comicHead(c,p,face,look,ink);c.restore();return;}
+  drawScarf(c,look,dir,true);
   const light=c.createRadialGradient(-16,-23,17,0,0,61);
   light.addColorStop(0,'white');light.addColorStop(.83,'#fffdf9');light.addColorStop(1,'#e2deda');
   oval(0,0,60,60,classic?'white':light,5);
-  if(look.hair==='Curls'){
+  if(scarfFor(look)!=='None')drawScarf(c,look,dir,false);
+  else if(look.hair==='Long')drawHairFront(c,ink,dir);
+  else if(look.hair==='Curls'){
     for(const [x,y,a] of [[-46,-37,13],[-30,-50,15],[-10,-56,14],[11,-57,12],[30,-49,11]])oval(x-dir*5,y,a,a,ink);
   }else if(look.hair==='Tufts')path('M-16 -59 Q-19 -72 -30 -74 M-5 -62 Q-4 -76 -9 -80 M6 -60 Q12 -70 20 -72',null,6);
   if(look.faceStyle==='Expressive'){

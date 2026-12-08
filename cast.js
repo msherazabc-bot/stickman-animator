@@ -18,7 +18,7 @@ function rigFor(look){
 }
 function makeCastActor(template,x,y){
   return {id:crypto.randomUUID(),name:template.name,color:template.color,
-    look:{...template.look},frames:[defaultPose(x,y)]};
+    speechVoice:template.speechVoice,speechLang:template.speechLang,look:{...template.look},frames:[defaultPose(x,y)]};
 }
 function castLibrary(){
   const entries=new Map([callerTemplate,...interviewCast].map(actor=>[actor.name,actor]));
@@ -57,7 +57,7 @@ function applyAppearance(){
 }
 for(const id of ['castName','cast-style','cast-body','cast-hair','cast-coat','cast-trim','cast-watch'])$(id).onchange=applyAppearance;
 $('castSave').onclick=()=>{
-  const actor=curFig(),entry={name:actor.name,color:actor.color,look:{...actorLook(actor)}};
+  const actor=curFig(),entry={name:actor.name,color:actor.color,speechVoice:actor.speechVoice,speechLang:actor.speechLang,look:{...actorLook(actor)}};
   try{
     localStorage.setItem(castPrefix+entry.name,JSON.stringify(entry));
     refreshLibrary(entry.name);setStatus('Saved '+entry.name+' to cast');

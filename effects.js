@@ -23,7 +23,20 @@ function builtinEffect(id){
   }
   effectBuffers.set(id,buffer);return buffer;
 }
+// These local samples have a standard 44-byte WAV header. Decode only on first use.
+function recordedEffect(id){
+  const asset=recordedLaughs[id],cached=effectBuffers.get(id);
+  if(cached?.asset===asset.data)return cached;
+  const binary=atob(asset.data.split(',')[1]);
+  const buffer=effectContext().createBuffer(1,(binary.length-44)/2,24000),samples=buffer.getChannelData(0);
+  for(let i=0,k=44;i<samples.length;i++,k+=2){
+    const value=binary.charCodeAt(k)|(binary.charCodeAt(k+1)<<8);
+    samples[i]=(value>=32768?value-65536:value)/32768;
+  }
+  buffer.asset=asset.data;effectBuffers.set(id,buffer);return buffer;
+}
 function getEffectBuffer(source){
+  if(Object.hasOwn(recordedLaughs,source)&&!effectBuffers.has(source))return recordedEffect(source);
   return source==='ring'||source==='tap'?builtinEffect(source):effectBuffers.get(source);
 }
 async function prepareEffects(scene,buffers=effectBuffers){
@@ -39,10 +52,33 @@ async function prepareEffects(scene,buffers=effectBuffers){
 function effectLibrary(){
   const select=$('effectChoice'),previous=select.value;
   select.replaceChildren(new Option('Phone ring','ring'),new Option('Bench tap','tap'));
-  for(const [id,asset] of Object.entries(project.effectAssets||{}))select.add(new Option(asset.name,id));
+  for(const [id,asset] of Object.entries({...recordedLaughs,...project.effectAssets}))select.add(new Option(asset.name,id));
   if([...select.options].some(o=>o.value===previous))select.value=previous;
 }
+let effectPreview=null;
+function stopEffectPreview(){
+  if(effectPreview){effectPreview.stop();effectPreview=null;}
+  $('listenEffect').textContent='Preview sound';
+}
+$('listenEffect').onclick=()=>{
+  if(effectPreview)return stopEffectPreview();
+  if(playing)stop();
+  stopSpeechPreview();
+  try{
+    const ctx=effectContext(),buffer=getEffectBuffer($('effectChoice').value);
+    if(!buffer)return setStatus('Sound is still loading');
+    if(ctx.state==='suspended')ctx.resume();
+    const node=effectPreview=ctx.createBufferSource();
+    node.buffer=buffer;node.connect(ctx.destination);
+    node.onended=()=>{node.disconnect();if(effectPreview===node)stopEffectPreview();};
+    node.start();$('listenEffect').textContent='Stop preview';
+  }catch(err){stopEffectPreview();setStatus('Could not preview sound: '+err.message);}
+};
+$('effectChoice').onchange=stopEffectPreview;
+for(const id of ['stopBtn','recordVoice','recordLine','hearSpeech','addSpeech'])
+  $(id).addEventListener('click',stopEffectPreview);
 function placeEffect(start){
+  stopEffectPreview();
   if(playing)stop();
   const source=$('effectChoice').value,buffer=getEffectBuffer(source);
   if(!buffer)return setStatus('Sound is still loading');
@@ -50,6 +86,8 @@ function placeEffect(start){
   const clips=project.effects??=[];
   if(conflicts(clips,null,start,end))return setStatus('Choose an empty range on Sound effects');
   pushUndo();
+  // Embed the recording once per project so saved scenes and films remain portable.
+  if(Object.hasOwn(recordedLaughs,source))(project.effectAssets??={})[source]??={...recordedLaughs[source]};
   selectedBlock={name:$('effectChoice').selectedOptions[0].text,source,start,end,offset:0,volume:0.8};
   clips.push(selectedBlock);gotoFrame(start);
 }

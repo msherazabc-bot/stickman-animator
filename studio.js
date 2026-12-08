@@ -156,6 +156,7 @@ function applySettings() {
   resetStageTools();effectLibrary(); propIndex=0; selectedBlock=null; refreshActions(); refreshPhrases();
 }
 async function openProject(data,prepared=null) {
+  stopEffectPreview();
   // Decode in isolation. Failed imports must leave the open scene and its media intact.
   const next=upgrade(data);
   const ready=prepared??await prepareProject(next);

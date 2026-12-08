@@ -23,9 +23,12 @@ function drawDialogueSubtitles(c,frame,width,height,above,scene=project){
   const rows=[];
   for(const line of lines){
     let row='';
-    for(const word of line.split(' ')){
-      const next=row?row+' '+word:word;
-      if(row && c.measureText(next).width>available){rows.push(row);row=word;}
+    // Keep CJK text at the same readable size as other dialogue, even without spaces.
+    const cjk=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(line);
+    const words=cjk?line.match(/[a-zA-Z0-9]+|.[、。，！？：；」』）]?/gu):line.split(' ');
+    for(const word of words){
+      const next=row&&!cjk?row+' '+word:row+word;
+      if(row && c.measureText(next).width>available){rows.push(row.trimEnd());row=word.trimStart();}
       else row=next;
     }
     if(row)rows.push(row);
@@ -34,7 +37,10 @@ function drawDialogueSubtitles(c,frame,width,height,above,scene=project){
   const boxHeight=step*rows.length+12;
   const boxWidth=Math.min(available,Math.max(...rows.map(s=>c.measureText(s).width)))+22;
   c.fillStyle='rgba(21,29,32,.90)';c.beginPath();c.roundRect((width-boxWidth)/2,bottom-boxHeight,boxWidth,boxHeight,7);c.fill();
-  c.fillStyle='#fff';rows.forEach((line,i)=>c.fillText(line,width/2,bottom-boxHeight+6+step*(i+.5),available));
+  c.fillStyle='#fff';rows.forEach((line,i)=>{
+    c.direction=/^[^\p{L}]*\p{Script=Arabic}/u.test(line)?'rtl':'ltr';
+    c.fillText(line,width/2,bottom-boxHeight+6+step*(i+.5),available);
+  });
   c.restore();
 }
 function srtTime(frame){

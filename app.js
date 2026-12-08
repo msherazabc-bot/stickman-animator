@@ -113,6 +113,7 @@ function clearUnsaved() { $('status').classList.remove('unsaved'); }
 function drawFigure(c, pose, color, scale, alpha, face, look) {
   c.save(); c.globalAlpha = alpha == null ? 1 : alpha;
   c.strokeStyle = color; c.fillStyle = color; c.lineWidth = 7 * scale; c.lineCap = 'round'; c.lineJoin = 'round';
+  if(look?.hair==='Long' && scarfFor(look)==='None')drawHairBack(c,pose,look,face,color);
   if(illustrated(look)){drawIllustration(c,pose,look,color,face);c.restore();return;}
   const J = actingJoints(pose,look,face),direction=facingSign(pose);
   const line = (a, b) => { c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); };
@@ -169,9 +170,20 @@ function drawFigure(c, pose, color, scale, alpha, face, look) {
     c.translate(J.headC.x,J.headC.y);c.scale(GEO.headR/60,GEO.headR/60);
     comicHead(c,pose,face,look,color);c.restore();return;
   }
+  const scarf=scarfFor(look)!=='None';
+  function scarfLayer(back){
+    c.save();c.translate(J.headC.x,J.headC.y);c.scale(GEO.headR/60,GEO.headR/60);
+    drawScarf(c,look,direction,back);c.restore();
+  }
+  if(scarf)scarfLayer(true);
   // head: bigger round head, face shifted up 3px (the neck fix)
   c.lineWidth = 6 * scale;
-  c.beginPath(); c.arc(J.headC.x, J.headC.y, GEO.headR * scale, 0, Math.PI * 2); if(coat||styled||look?.faceStyle==='Expressive'){c.save();c.fillStyle=coat||styled?"#ffdbb2":"white";c.fill();c.restore();} c.stroke();
+  c.beginPath(); c.arc(J.headC.x, J.headC.y, GEO.headR * scale, 0, Math.PI * 2); if(coat||styled||scarf||look?.hair==='Long'||look?.faceStyle==='Expressive'){c.save();c.fillStyle=coat||styled?"#ffdbb2":"white";c.fill();c.restore();} c.stroke();
+  if(scarf)scarfLayer(false);
+  else if(look?.hair==='Long'){
+    c.save();c.translate(J.headC.x,J.headC.y);c.scale(GEO.headR/60,GEO.headR/60);
+    drawHairFront(c,color,direction);c.restore();
+  }else{
   // hair tufts
   c.save();c.translate(-direction*7,0);
   c.lineWidth = 4 * scale;
@@ -184,6 +196,7 @@ function drawFigure(c, pose, color, scale, alpha, face, look) {
     c.lineTo(J.headC.x + (dx + (i - 1) * 6) * scale, J.headC.y - (GEO.headR + 14) * scale); c.stroke();
   });
   c.restore();
+  }
   if(look?.faceStyle==='Expressive'){
     c.translate(J.headC.x,J.headC.y);c.scale(GEO.headR/60,GEO.headR/60);
     expressiveFace(c,pose,face,color);c.restore();return;
@@ -451,6 +464,7 @@ function playAudioAt(offsetSec, endSec) {
   audioSources=scheduleMix(audioCtx,audioCtx.destination,offsetSec,endSec);
 }
 function play(range=null, repeat=false) {
+  stopEffectPreview();
   if(typeof endMonitor==='function')endMonitor();
   if (playing) return; playing = true; $('playBtn').textContent = '⏸ Pause';
   $('placeProp').hidden=true;$('sitDown').hidden=true;$('standUp').hidden=true;$('drinkCup').hidden=true;

@@ -29,6 +29,9 @@
       frame.width=width;frame.height=height;
       for(const mode of ['beginner','advanced']){
         id('editorMode').value=mode;id('editorMode').dispatchEvent(new Event('change'));
+        await settle();
+        const mic=id('recordVoice').getBoundingClientRect();
+        check(mic.width>0 && mic.right<=width && mic.bottom<height && Math.abs(mic.top-id('stopBtn').getBoundingClientRect().top)<6,mode+' recording beside Stop at '+width);
         await id('openGallery').onclick();await settle();
         check([doc.documentElement,id('projectGallery'),id('galleryGrid')].every(el=>el.scrollWidth<=el.clientWidth+2),mode+' gallery fits '+width);
         id('closeGallery').click();await settle();

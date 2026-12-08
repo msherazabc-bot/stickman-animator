@@ -15,13 +15,31 @@ function finishTake(){
 }
 micPanel.oncancel=finishTake;
 $('micCancel').onclick=()=>{finishTake();micPanel.close();};
-$('recordLine').onclick=async()=>{
+function checkMicFrame(){
+  const actor=project.figures[+$('micSpeaker').value];
+  const occupied=dialogueAt(actor,frameIndex);
+  $('micStart').disabled=!!occupied;
+  $('micStatus').textContent=occupied?
+    actor.name+' already has a line at frame '+(frameIndex+1)+'. Choose another speaker or move to frame '+(occupied.end+2)+'.':
+    'Frame '+(frameIndex+1)+' · Up to 60 seconds. Your character’s mouth will follow your voice.';
+}
+$('micSpeaker').onchange=checkMicFrame;
+$('recordVoice').onclick=$('recordLine').onclick=()=>{
   if(playing)stop();
   endMonitor();
-  const t=take={actor:curFig(),scene:project,start:frameIndex,fps:project.fps,text:$('lineText').value.trim()};
+  $('micSpeaker').replaceChildren(...project.figures.map((actor,i)=>new Option(actor.name,i)));
+  $('micSpeaker').value=figIndex;
+  $('micSetup').hidden=$('micStart').hidden=false;
+  $('micPreview').hidden=$('micStop').hidden=$('micUse').hidden=true;
+  checkMicFrame();micPanel.showModal();
+};
+$('micStart').onclick=async()=>{
+  if(take||$('micStart').disabled)return;
+  const actor=project.figures[+$('micSpeaker').value];
+  $('micSetup').hidden=$('micStart').hidden=true;
+  const t=take={actor,scene:project,start:frameIndex,fps:project.fps,text:$('lineText').value.trim()};
   $('micStatus').textContent='Allow microphone access to record a line for '+t.actor.name+'.';
   $('micUse').disabled=$('micStop').disabled=true;$('micPreview').hidden=true;
-  micPanel.showModal();
   try{
     if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error();
     const stream=await navigator.mediaDevices.getUserMedia({audio:true});
@@ -33,19 +51,19 @@ $('recordLine').onclick=async()=>{
     rec.onstop=async()=>{
       stream.getTracks().forEach(track=>track.stop());clearTimeout(t.limit);
       if(take!==t)return;
-      $('micStop').disabled=true;$('micStatus').textContent='Preparing preview…';
+      $('micStop').hidden=$('micStop').disabled=true;$('micStatus').textContent='Preparing preview…';
       try{
         const file=new File(parts,'Voice take',{type:rec.mimeType});
         const decoded=await effectContext().decodeAudioData(await file.arrayBuffer());
         if(take!==t)return;
         t.buffer=decoded;t.file=file;t.url=URL.createObjectURL(file);
-        $('micPreview').src=t.url;$('micPreview').hidden=false;$('micUse').disabled=false;
+        $('micPreview').src=t.url;$('micPreview').hidden=false;$('micUse').hidden=$('micUse').disabled=false;
         $('micStatus').textContent=decoded.duration.toFixed(1)+' seconds · '+t.actor.name+' · Frame '+(t.start+1);
       }catch{$('micStatus').textContent='No usable recording. Close and try a longer take.';}
     };
-    rec.start();$('micStop').disabled=false;t.limit=setTimeout(()=>{if(rec.state==='recording')rec.stop();},60000);
+    rec.start();$('micStop').hidden=$('micStop').disabled=false;t.limit=setTimeout(()=>{if(rec.state==='recording')rec.stop();},60000);
     $('micStatus').textContent='Recording '+t.actor.name+' · Stops after 60 seconds';
-  }catch{if(take===t){finishTake();$('micStatus').textContent='Microphone unavailable. Check permission or use Import line at playhead.';}}
+  }catch{if(take===t){finishTake();$('micStatus').textContent='Microphone unavailable. Allow microphone access in your browser or use Dialogue & voice recording → Import line at playhead.';}}
 };
 $('micStop').onclick=()=>{if(take?.recorder?.state==='recording')take.recorder.stop();};
 $('micUse').onclick=async()=>{

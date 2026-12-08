@@ -12,6 +12,18 @@
     check(playing && project.name==='Two Strangers, One Bench' && project.fps===24 && sceneLength()===672,'28 seconds at 24 fps');
     $('stopBtn').click();
     const [a,b]=project.figures;
+    check(a.name==='Samir' && b.name==='Osaka','Samir sits on the left and Osaka on the right');
+    check(a.look.outfit==='Jubbah' && scarfFor(a.look)==='Shemagh' &&
+      b.look.outfit==='Kurta' && scarfFor(b.look)==='None','Jubbah with red shemagh and kurta with shalwar');
+    for(const [actor,i,text] of [[a,250,'Assalamu Alaikum'],[b,300,'Wa Alaikum Salam']]){
+      const greeting=dialogueAt(actor,i);
+      check(greeting?.name===text && frameCaption(i)?.text===text && !dialogueAt(actor===a?b:a,i),
+        actor.name+' greets the other speaker alone');
+    }
+    check([a,b].every(actor=>actor.dialogue.length===2 && actor.dialogue.every(line=>
+      getEffectBuffer(line.source)?.duration>0 && line.mouth.some(v=>v>.2) &&
+      frameCaption(line.start)?.text===line.name && frameCaption(line.end)?.text===line.name)),
+      'Four audible lines with matching captions and lip sync');
     for(let i=0;i<672;i++){
       const l=joints(a,i),r=joints(b,i);
       if(![l,r].every(j=>Object.values(j).every(q=>Number.isFinite(q.x+q.y))))throw Error('Invalid pose '+i);
@@ -23,9 +35,9 @@
         }
         if(Math.max(l.knR.x,l.ftR.x)+50>=Math.min(r.knL.x,r.ftL.x))throw Error('Overlap '+i);
       }
-      if(i>=542&&i<=560&&dist(l.haR,r.haL)>.001)throw Error('Hands separate '+i);
+      if(i>=542&&i<=560&&(dist(l.haR,r.haR)>.001 || dist(l.haL,r.haR)<60 || dist(r.haL,l.haR)<60))throw Error('Hands separate '+i);
     }
-    check(true,'Every pose is finite, seated faces and knees clear, handshake locked');
+    check(true,'Every pose is finite, seated faces and knees clear, right hands locked and left hands clear');
     for(const [actor,start,end] of [[b,128,154],[a,482,508],[b,494,520]]){
       const origin=joints(actor,start);
       for(let i=start;i<=end;i++)for(const k of ['ftL','ftR'])
@@ -57,7 +69,7 @@
     const frame=still(240);
     await openProject(JSON.parse(JSON.stringify(project)));seekFrame(240);
     check(still(240)===frame && $('cast-style').value==='Cartoon','Project round trip');
-    $('castSave').click();check(castLibrary().get('Alex').look.style==='Cartoon','Cast remembers style');
+    $('castSave').click();check(castLibrary().get('Samir').look.style==='Cartoon','Cast remembers style');
     const copy=await prepareSequenceScene({demo:'bench'});
     check(copy.count===672,'Sequence builds a fresh scene');
     await $('newBtn').onclick();
@@ -72,7 +84,7 @@
     change('propKind','bench');$('propAdd').click();
     $('sitDown').click();const first=curPose().hipX;
     check(!!curPose().seatedOn,'First seat');
-    $('castLibrary').value='Alex';await $('castAdd').onclick();$('sitDown').click();
+    $('castLibrary').value='Samir';await $('castAdd').onclick();$('sitDown').click();
     check(curPose().seatedOn && Math.abs(curPose().hipX-first)>190,'Second seat');
     const feet=joints(curFig(),frameIndex);
     check(feet.ftR.x-feet.ftL.x>45 && Math.abs(feet.ftR.y-feet.ftL.y)<.01,'New cast member lands with separated level feet');

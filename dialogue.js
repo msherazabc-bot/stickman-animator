@@ -75,6 +75,8 @@ function refreshDialoguePanel(){
   if(typeof showLineMix==='function')showLineMix(owner?selectedBlock:null);
   const picker=$('lineSpeaker');
   picker.replaceChildren(...project.figures.map((f,i)=>new Option(f.name,i)));picker.value=figIndex;
+  $('typedVoice').value=curFig().speechVoice||'samir';
+  $('speechLang').value=curFig().speechLang||'auto';
   $('bakeLine').disabled=!owner;$('assignLine').disabled=!owner;
 }
 $('lineSpeaker').onchange=e=>{figIndex=+e.target.value;rebuildFigureSel();renderAll();};

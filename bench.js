@@ -42,21 +42,28 @@ function benchDemo(){
   const scene={version:2,name:'Two Strangers, One Bench',stage:'9:16',fps,motionRate:30,scenery:'golden-park',
     bgColor:'#fef4df',camera:[{camZoom:1,camX:0,camY:0}],figures:[],media:{},actions:[],
     props:[{id:seat,name:'Two-seat bench',kind:'bench',keys:[stageKey(0,270,630)]}],
-    shots:[[0,'Waiting'],[2.5,'Arrival'],[7,'Hello'],[10,'Morning'],[14,'Nice day'],[18,'A laugh'],[20,'New friends']]
+    shots:[[0,'Waiting'],[2.5,'Arrival'],[7,'Hello'],[10,'Salam'],[14,'Nice day'],[18,'A laugh'],[20,'New friends']]
       .map(([s,name])=>({start:s*fps,name,zoom:1,panX:0,panY:0})),
-    captions:[],titles:[{id:'open',text:'Two Strangers, One Bench',start:0,end:56,x:.091,y:.109,size:33},
-      {id:'end',text:'Sometimes, all it takes is a hello.',start:600,end:671,x:.065,y:.145,size:28}]};
+    dialogueAssets:{},captions:[],titles:[{id:'open',text:'Two Strangers, One Bench',start:0,end:56,x:.091,y:.109,size:33},
+      {id:'end',text:'It started with a Salam.',start:600,end:671,x:.065,y:.145,size:28}]};
   const at=t=>Math.round(t*fps);
   function ramp(t,a,b){return easeInOut(Math.max(0,Math.min(1,(t-a)/(b-a))));}
   function windowAt(t,a,b,c,d){return ramp(t,a,b)*(1-ramp(t,c,d));}
-  const lines=[[0,10.1,11.4,'Morning.'],[1,12.2,13.5,'Morning!'],[0,14.5,15.9,'Nice day.'],
-    [1,16.5,18.1,'Yeah. It is.']];
+  const lines=[[0,10.1,11.88,'Assalamu Alaikum'],[1,12.2,13.96,'Wa Alaikum Salam'],[0,14.5,15.9,'Nice day.'],
+    [1,16.5,18.1,'Yeah, it is.']];
   for(const [,a,b,text] of lines)scene.captions.push({start:at(a),end:at(b),text,bubble:true,size:33});
   for(const who of [0,1]){
     const dir=who?-1:1,x=270-dir*102;
-    const look={style:'Cartoon',faceStyle:'Expressive',body:'Classic',hair:'Bald',outfit:'Coat',
-      coat:who?'#168782':'#e35936',trim:who?'#b4efe1':'#ffcb71',watch:!who};
-    const f={name:who?'Sam':'Alex',id:who?'sam':'alex',color:'#151420',look,autoBlink:true,eyeDrift:true,frames:[],face:[]};
+    const outfit=who?'Kurta':'Jubbah',[coat,trim]=outfits[outfit];
+    const look={style:'Cartoon',faceStyle:'Expressive',body:'Classic',hair:'Bald',outfit,
+      coat,trim,scarf:who?'None':'Shemagh',watch:!who};
+    const f={name:who?'Osaka':'Samir',id:who?'osaka':'samir',speechVoice:who?'osaka':'samir',color:'#151420',look,autoBlink:true,eyeDrift:true,frames:[],face:[],dialogue:[]};
+    for(const [i,[speaker,time,,name]] of lines.entries()){
+      if(speaker!==who)continue;
+      const source='bench-'+i,asset=benchVoices[i],start=at(time)+1;
+      scene.dialogueAssets[source]={...asset};
+      f.dialogue.push({source,name,start,end:start+Math.ceil(asset.duration*fps)-1,offset:0,volume:.9});
+    }
     // Gaze changes precede the larger gesture. Pauses are deliberately unequal.
     const moods=who?[
       [0,'Neutral',1,-.65,.12],[4.7,'Nervous',.55,-.9,.1],[5.32,'Thinking',.58,-.12,.94],
@@ -81,12 +88,6 @@ function benchDemo(){
     for(const [t,name] of acting)putFaceCue(f,at(t),{reaction:reactionCue(name,fps)});
     for(const t of who?[5.68,9.04,11.89,16.09,21.62,23.82]:[2.87,5.65,8.34,11.68,13.63,16.28,21.2,23.8])
       putFaceCue(f,at(t),{blink:5});
-    // The silent example uses hand-timed mouth shapes. Recorded dialogue
-    // can replace the opening at the same frames in the normal mouth editor.
-    const syllables=who?[[12.29,12.48,12.73,.81,.88],[12.79,12.93,13.25,.5,.06],
-      [16.52,16.74,17.03,.77,.07],[17.28,17.39,17.52,.46,0],[17.56,17.74,18.03,.48,.1]]:
-      [[10.23,10.42,10.68,.72,.91],[10.73,10.91,11.2,.49,.07],
-      [14.53,14.78,15.08,.76,.08],[15.17,15.38,15.74,.63,.04]];
     const start={...standingPose(),hipX:who?667:x,hipY:floor-220,facing:who?'left':'right'};
     start.hipY+=floor-computeJoints(start,look).ftL.y;
     function poses(base,plan){return plan.poses.map(p=>({...base,...p}));}
@@ -104,14 +105,6 @@ function benchDemo(){
       p.key=i===0||i===count-1||i===first||i===rise||i===leave||!!(p.key&&
         ((i>=first&&i<first+sit.length)||(i>=rise&&i<rise+up.length)||(i>=leave&&i<leave+exit.length)));
       const idle=Math.sin(t*2.85+who*2);
-      const talk=lines.find(([a,b,c])=>a===who&&t>=b&&t<c);
-      if(talk){
-        p.talking=true;
-        for(const [a,peak,end,gap,round] of syllables)if(t>=a && t<=end){
-          const amount=windowAt(t,a,peak,peak+.025,end);
-          p.mouth=gap*amount;p.roundLip=round*amount;
-        }
-      }
       if(seatedNow){
         const glance=who?0:1-ramp(t,3.35,4.2);
         const listen=who?windowAt(t,9,9.7,11.2,11.88):windowAt(t,11.94,12.63,13.3,13.8);
@@ -154,9 +147,11 @@ function benchDemo(){
       const reach=windowAt(t,21.9,22.55,23.35,23.94);
       if(reach){
         p.torsoA-=dir*4*reach;
-        const side=who?'L':'R',a=computeJoints(p,look)['sh'+side];
-        const grip=solveIK(a.x,a.y,95,85,270,486+6*Math.sin(11*t),-dir);
-        for(const [k,v] of [['ua'+side,grip.a1],['fa'+side,grip.a2]])
+        // Both right wrists follow one contact point. The second dip is smaller.
+        const a=computeJoints(p,look).shR,rig=rigFor(look);
+        const dip=windowAt(t,22.55,22.74,22.75,22.95)+.6*windowAt(t,22.95,23.12,23.13,23.35);
+        const grip=solveIK(a.x,a.y,rig.upperArm,rig.forearm,270,480+13*dip,-dir);
+        for(const [k,v] of [['uaR',grip.a1],['faR',grip.a2]])
           p[k]+=((v-p[k]+540)%360-180)*reach;
       }
       f.frames.push(p);
