@@ -43,6 +43,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             html = html.replace('<body>', '<body data-mp4="true">')
         if '--story-stills' in sys.argv:
             html = html.replace('<body>', '<body data-stills="true">')
+        if '--check-print-styles' in sys.argv:
+            html = html.replace('<body>', '<body data-print-styles="true">')
+        if '--check-bus-idea' in sys.argv:
+            html = html.replace('<body>', '<body data-bus-idea="true">')
+        if '--check-add-shot' in sys.argv:
+            html = html.replace('<body>', '<body data-car-cutaway="true" data-timeline-shot="true">')
+        elif '--check-car-cutaway' in sys.argv:
+            html = html.replace('<body>', '<body data-car-cutaway="true">')
         if self.server.script == 'release.js':
             guard = """<script>window.releaseErrors=[];window.addEventListener('error',e=>window.releaseErrors.push(e.message))</script>"""
             html = html.replace('<head>', '<head>'+guard)
@@ -105,6 +113,30 @@ if __name__ == '__main__':
                 server.script = 'story.js'
             elif '--check-backgrounds' in sys.argv:
                 server.script = 'backgrounds.js'
+            elif '--check-scene-styles' in sys.argv or '--check-print-styles' in sys.argv:
+                server.script = 'scene-styles.js'
+            elif '--check-idea' in sys.argv:
+                server.script = 'script-idea.js'
+            elif '--check-reaction-beat' in sys.argv:
+                server.script = 'reaction-beat.js'
+            elif '--check-bikes' in sys.argv:
+                server.script = 'bikes.js'
+            elif '--check-classroom' in sys.argv:
+                server.script = 'classroom.js'
+            elif '--check-evening' in sys.argv:
+                server.script = 'evening.js'
+            elif '--check-forest' in sys.argv:
+                server.script = 'forest.js'
+            elif any(arg in sys.argv for arg in ('--check-bus-cutaway','--check-bus-idea','--check-car-cutaway','--check-add-shot')):
+                server.script = 'bus-cutaway.js'
+            elif '--check-dictation' in sys.argv:
+                server.script = 'dictation.js'
+            elif '--check-recorded-script' in sys.argv:
+                server.script = 'recorded-script.js'
+            elif '--check-script-voices' in sys.argv:
+                server.script = 'script-voices.js'
+            elif '--check-script' in sys.argv:
+                server.script = 'script-plan.js'
             elif '--check-wardrobe' in sys.argv:
                 server.script = 'wardrobe.js'
             elif '--check-costumes' in sys.argv:
@@ -186,6 +218,12 @@ if __name__ == '__main__':
                 try:
                     if not server.done.wait(420 if server.review or server.script in ('story.js','release.js','languages.js') else 150):
                         sys.exit('Browser benchmark timed out')
+                    movie = server.result.pop('movie', None)
+                    scene = server.result.pop('editableScene', None)
+                    if scene and '--inspect-scene' in sys.argv:
+                        Path(sys.argv[sys.argv.index('--inspect-scene') + 1]).write_text(scene, encoding='utf8')
+                    if movie and '--inspect-movie' in sys.argv:
+                        Path(sys.argv[sys.argv.index('--inspect-movie') + 1]).write_bytes(base64.b64decode(movie))
                     inspection = server.result.pop('inspection', None)
                     if inspection and '--inspect-frames' in sys.argv:
                         Path(sys.argv[sys.argv.index('--inspect-frames') + 1]).write_bytes(base64.b64decode(inspection))

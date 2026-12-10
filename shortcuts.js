@@ -28,7 +28,8 @@ const editorKeys=[
   {keys:['Home','End'],label:'Home / End',action:'Go to the first or last frame',run:key=>stepTo(key==='Home'?0:sceneLength()-1)},
   {keys:['i','o'],label:'I / O',action:'Mark the rehearsal In or Out frame',run:key=>markFrame(key==='i')},
   {keys:['l'],label:'L',action:'Loop the marked rehearsal range',run:()=>{if(savedRange())$('loopRange').click();else setStatus('Mark a range with I and O first');}},
-  {keys:['?'],label:'?',action:'Show keyboard shortcuts',run:openKeyHelp}
+  {keys:['?'],label:'?',action:'Show keyboard shortcuts',run:openKeyHelp},
+  {keys:['/'],label:'/',action:'Find tools',run:()=>$('openTools').click()}
 ];
 for(const shortcut of editorKeys){
   const term=document.createElement('dt'),key=document.createElement('kbd'),detail=document.createElement('dd');

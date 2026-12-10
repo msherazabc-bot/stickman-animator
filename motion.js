@@ -18,7 +18,11 @@ const blendNumber=(a,b,t)=>a+(b-a)*t;
 const jointAngles=new Set(['torsoA','headA','uaL','uaR','faL','faR','thL','thR','shL','shR','wristL','wristR']);
 function tweenPose(a,b,t,look){
   const p={...a},rig=rigFor(look);
-  for(const key of [...jointAngles,'hipX','hipY','mouth','roundLip','gaze','dip','sipping','benchDepth','rollL','rollR','palmL','palmR','flickL','flickR']){
+  if(a.onBicycle && b.onBicycle){
+    p.bikeWheel=blendNumber(a.bikeWheel,b.bikeWheel,t);
+    p.bikeCrank=blendNumber(a.bikeCrank,b.bikeCrank,t);
+  }
+  for(const key of [...jointAngles,'hipX','hipY','mouth','roundLip','gaze','dip','sipping','benchDepth','rollL','rollR','lionStride','lionLook','lionPace','palmL','palmR','flickL','flickR']){
     if(!Number.isFinite(a[key])&&!Number.isFinite(b[key]))continue;
     const start=a[key]??0,delta=(b[key]??0)-start;
     p[key]=start+t*(jointAngles.has(key)?((delta%360+540)%360)-180:delta);
@@ -77,7 +81,14 @@ function motionSample(scene,position){
     const face=tweenFace(visibleFace(f,i,scene.fps),visibleFace(f,i+1,scene.fps),t);
     actors.set(f,{pose,face});
   }
-  return {actors,cam:blendFields(cameraAt(i,scene),cameraAt(i+1,scene),t)};
+  for(const prop of scene.props||[]){
+    if(prop.kind!=='bike')continue;
+    const key=attachmentAt(prop,i);
+    if(!key?.cyclist)continue;
+    const rider=scene.figures.find(f=>f.id===key.cyclist),pose=actors.get(rider)?.pose;
+    if(pose?.onBicycle)fitBikeContacts(pose,rider.look,key);
+  }
+  return {actors,position,cam:blendFields(cameraAt(i,scene),cameraAt(i+1,scene),t)};
 }
 
 function groundShadow(c,j,p){

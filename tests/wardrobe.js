@@ -1,7 +1,7 @@
 'use strict';
 (async()=>{
   const checks=[],sheet=document.createElement('canvas');
-  sheet.width=1040;sheet.height=1488;
+  sheet.width=1040;sheet.height=1860;
   const c=sheet.getContext('2d');
   const check=(ok,label)=>{if(!ok)throw Error(label);checks.push(label);};
   const change=(id,value)=>{$(id).value=value;$(id).dispatchEvent(new Event('change'));};
@@ -60,6 +60,22 @@
     }
     change('cast-scarf','Shemagh');const covered=pixels(0);change('cast-hair','Bald');
     check(pixels(0)===covered,'Scarf covers long hair');
+    change('cast-hair','Long');outfit('Kurta');
+    change('cast-scarf','Dupatta');
+    check($('cast-scarf').selectedOptions[0].textContent==='Pakistani dupatta','Pakistani dupatta available for Mina');
+    for(const style of ['Original','Classic','Modern','Cartoon']){
+      change('cast-style',style);
+      const draped=pixels(0);change('cast-scarf','Ghutra');
+      check(pixels(0)!==draped,style+' exports a distinct dupatta');
+      change('cast-scarf','None');check(pixels(0)!==draped,style+' restores uncovered hair');
+      change('cast-scarf','Dupatta');
+    }
+    change('castName','Mina in dupatta');$('castSave').click();
+    const draped=pixels(0);await openProject(JSON.parse(snapshot()));
+    check(pixels(0)===draped && project.figures.find(actor=>actor.name==='Mina in dupatta')?.look.scarf==='Dupatta','Dupatta survives project reopen');
+    await $('newBtn').onclick();$('castLibrary').value='Mina in dupatta';await $('castAdd').onclick();
+    check(curFig().look.scarf==='Dupatta' && curFig().look.hair==='Long','Saved Cast keeps dupatta and underlying hair');
+    sample(16);
     await $('coffeeDemo').onclick();stop();change('cast-hair','Long');outfit('Dress');
     const coffee=pixels(57);await openProject(JSON.parse(snapshot()));seekFrame(57);
     check(pixels(57)===coffee && curFig().look.outfit==='Dress' && curFig().look.hair==='Long','Long hair and dress reopen seated');

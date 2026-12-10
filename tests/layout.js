@@ -25,11 +25,43 @@
       rows().includes('Sound effects') && rows().some(name=>name.endsWith(' · Face')),
       'Unused lanes are hidden while face cues and effect drop targets stay available');
     check(side.children[1]===id('exportWebmBtn').closest('.panel'),'Export follows Project');
+    const findTool = term => {
+      id('openTools').click();
+      id('toolQuery').value=term;
+      id('toolQuery').dispatchEvent(new Event('input'));
+      return [...id('toolGroups').querySelectorAll('button')];
+    };
+    findTool('outfit')[0].click();
+    check(doc.activeElement===id('castName') && id('castName').checkVisibility(), 'Outfit search opens Cast and places focus');
+    findTool('microphone').find(b=>b.textContent==='Record voice').click();
+    check(id('micPanel').open && id('micStart').checkVisibility(),'Record voice opens microphone setup');
+    id('micCancel').click();
+    const filmLink=findTool('film').find(b=>b.textContent.startsWith('Sequence'));
+    check(filmLink.textContent.includes('Advanced'),'Sequence announces mode change');
+    filmLink.click();
+    check(id('editorMode').value==='advanced' && id('sequencePanel').open && id('sequenceAdd').checkVisibility() &&
+      doc.activeElement===id('sequencePanel').querySelector('summary'),'Sequence opens both nested panels');
+    findTool('zzzz');
+    check(id('toolEmpty').checkVisibility(),'No-match feedback appears');
+    id('closeTools').click();
+    id('stage').focus();
+    id('stage').dispatchEvent(new KeyboardEvent('keydown',{key:'/',bubbles:true}));
+    check(id('toolFinder').open && doc.activeElement===id('toolQuery'),'Stage shortcut focuses search');
+    id('toolQuery').value='newsprint'; id('toolQuery').dispatchEvent(new Event('input'));
+    id('toolQuery').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+    check(doc.activeElement===id('sceneStyle'),'Enter reaches the scene style selector');
+    check(findTool('script')[0].textContent==='Start from script','Script search leads to the script editor');
+    id('closeTools').click();
     for(const [width,height] of [[1440,900],[1366,768],[1024,720],[768,1024],[390,844],[320,640]]){
       frame.width=width;frame.height=height;
       for(const mode of ['beginner','advanced']){
         id('editorMode').value=mode;id('editorMode').dispatchEvent(new Event('change'));
         await settle();
+        findTool('');
+        const finder=id('toolFinder');
+        check(finder.scrollWidth<=finder.clientWidth+2 && id('toolQuery').checkVisibility() &&
+          finder.getBoundingClientRect().width<=width, mode+' tool finder fits '+width);
+        id('closeTools').click();
         const mic=id('recordVoice').getBoundingClientRect();
         check(mic.width>0 && mic.right<=width && mic.bottom<height && Math.abs(mic.top-id('stopBtn').getBoundingClientRect().top)<6,mode+' recording beside Stop at '+width);
         await id('openGallery').onclick();await settle();

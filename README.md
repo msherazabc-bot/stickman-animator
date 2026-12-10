@@ -6,6 +6,8 @@
 
 **[Open Stickman Animator online](https://msherazabc-bot.github.io/stickman-animator/)** · [Public library](#public-library)
 
+Open **Welcome → Examples → First Lesson** to see Mina write “Good morning” while Jules takes his seat. Pause to change the chalkboard message. [Classroom walkthrough](#stage-a-lesson-in-school-classroom) · [Watch First Lesson](https://msherazabc-bot.github.io/stickman-animator/media/first-lesson.mp4)
+
 Create animated scenes with editable characters, props, camera moves and dialogue. The hand-drawn character design is based on Agi’s sketch.
 
 ## See it in motion
@@ -26,6 +28,17 @@ This release is **free for personal use and non-commercial teaching and learning
 
 The source is available for inspection and private modification under the [full licence](LICENSE). The free licence does not allow resale, republishing the editor or distributing its assets separately.
 
+## Find a tool
+
+Choose **Find tools** beside the app name, or press **/** while working on the stage. On a phone, the button stays in the lower-right corner as you scroll. Browse the four groups or search by what you want to do.
+
+- Type `outfit` and choose **Cast** to reach character clothing. Type `microphone` and choose **Record voice** to open the recorder. Recording begins when you choose **Start recording**.
+- Type `film` and choose **Sequence** to open the film controls inside **Project library**. An **Advanced** label means choosing that tool also switches the editor to Advanced mode.
+- Press **Enter** in the search field to choose the first result, **Tab** to choose another, or **Esc** to return to the editor. Playback and **Record voice** are also available together on the toolbar.
+- Search **First Lesson** to open **Project gallery**, or **chalkboard** to open **Props** and select the board.
+
+[See the Find tools menu in the editor](media/tool-finder.png)
+
 ## Make your first wave
 
 [Open the animator](https://msherazabc-bot.github.io/stickman-animator/) in Edge, Chrome or Firefox. No account is required. The **Welcome** button brings back the start screen even if you tick **Skip welcome next time**. **Open editor** returns to the current stage. Use **New project** for a blank animation, **Examples** for a demo or **My projects** for a saved copy. **Resume** appears when a previous draft is available.
@@ -40,9 +53,179 @@ Choose **Make a first wave** to start a new scene. Save a named copy of any work
 
 On a touchscreen, tap the controls and drag a joint with one finger while paused. Use **Stage view** to enlarge the figure if joints are close together. On narrow screens, scroll below the stage for the project controls and timeline. **Walk to** now eases into and out of each walk, with the forearms following the shoulders. New **Wave** actions vary the elbow and hand positions. Automatic eye movement briefly eases between glances.
 
+## Try the local AI bus cutaway
+
+[Watch Mina and Jules miss the last bus](media/missed-bus-cutaway.mp4). To edit the example, choose **Project → Open project** and select [the saved scene](media/missed-bus-cutaway.json) in the `media` folder.
+
+![Four frames from the export show the bus at the stop, pulling away, out of view, and the cut to Jules replying.](media/missed-bus-cutaway.png)
+
+1. Start with an empty **Project → Start from script**. Choose **Start from an idea**, enter `Mina and Jules miss the last bus home.`, and choose **Add draft to script**.
+2. Change Jules’s first reply to `Jules: Shall we walk home together?`. Leave **Automatic voices** and **Automatic acting** selected.
+3. Set **Local AI cutaway** to **Last bus pulls away · 2s** and choose **Preview shot plan**. The bus appears as its own shot between the opening line and the reply. **Play preview** lets you watch and scrub across both cuts. Choose **Create new scene** to keep it. Before creating the scene, you can choose **Off** and preview again to go straight to Jules.
+
+The bus now has a single-deck transit body, a glazed passenger door, a row of windows and a lit **24 CENTRAL** destination display. The editor fits its axles using the local SketchRNN drawing. Previously saved bus scenes also use this rendering when reopened. The portrait insert is rendered at 180 × 320. The roughly 3 MB bus model loads only when generating a bus. Saved projects carry the vehicle shape and dialogue for offline playback and export. [Magenta SketchRNN](https://magenta.withgoogle.com/sketch_rnn) · [Original bus checkpoint](https://storage.googleapis.com/quickdraw-models/sketchRNN/models/bus.gen.json)
+
+### Type your own shot idea
+
+1. Open **Find tools → Local AI cutaway**. In the script box, enter one speaker per line:
+
+   ```text
+   Mina: Here comes our bus!
+   Jules: Just in time. Let’s get on.
+   ```
+
+2. Choose **Type a shot idea**. In **Shot idea**, enter `A blue bus arrives at the stop in the morning.` Leave **Automatic voices** selected and choose **Preview shot plan**. Look for **Blue bus arrives at the stop · morning** between the two speakers.
+3. Choose **Play preview**. The bus enters from the left, slows and waits at the stop before Jules speaks. You can change the wording and choose **Preview shot plan** again. Choose **Create new scene** to keep the version you like.
+
+Choose one bus or car and one movement per shot. Either vehicle can arrive, pull away or pass by. Try `A red bus pulls away at dusk` or `A green sedan drives past at night`. Supported colours are blue, red, green, yellow, orange, purple, white and black. Lighting supports morning, day, dusk and night. The shot plan shows the vehicle, movement and lighting before you create the scene.
+
+[Watch the arrival example](media/bus-arrival.mp4) · [Open this editable scene with **Project → Open project**](media/bus-arrival.json)
+
+![Frames from the export show the empty stop, the blue bus arriving, the bus at rest and the cut to Jules.](media/bus-arrival.png)
+
+### Have a car pass the waiting cast
+
+1. For a new example, open **Start from script**, leave **Local AI cutaway** off and enter these two lines. If you already have a scene with dialogue, go straight to step 3.
+
+   ```text
+   Mina: Is that our ride?
+   Jules: Just a car. We’ll wait here.
+   ```
+
+2. Leave **Automatic voices** selected. Choose **Preview shot plan → Create new scene**.
+3. Beside **Scene timeline**, choose **Add shot → Car drives past**. The two-second preview shows a red sedan in daylight. To change the palette, edit **Shot idea** and replace `at noon` with `at night`. The preview updates as you type. You can also choose **Bus arrives**.
+4. Choose **Insert before Jules’s reply**. Play across the cut. The sedan passes the waiting cast, then Jules’s voice, caption and close-up start together. **Undo** removes the insert in one step and returns you to your previous frame. **Redo** brings it back.
+
+Under **Edit details**, use **Placement** to pick a different spoken line, the playhead or the end of the scene. Set **Duration** to one to four seconds. **Replay** shows the shot again and **Cancel** leaves the scene as you opened it. The same vehicles are available under **Local AI cutaway** when planning a new script.
+
+[Watch the red car pass](media/red-car-at-the-stop.mp4) · [Editable example for **Project → Open project**](media/red-car-at-the-stop.json)
+
+![The waiting characters, the passing red sedan, the cleared road and Jules’s reply.](media/red-car-at-the-stop.png)
+
+### Give Mina and Jules a reaction beat
+
+1. Open the [red-car scene](media/red-car-at-the-stop.json) with **Project → Open project**. Click the **Red car passes by** shot on the timeline to move to its first frame.
+2. Choose **Find tools → Reaction beat**. This opens **Action library → Reaction beat** in Advanced mode. Set **Who notices** to **Mina**, **Who reacts** to **Jules**, **Look toward** to **Left**, and **Pause after notice** to **Half a second**.
+3. Click **Place reaction beat**. Mina looks and leans toward the arriving car. Jules follows it with his eyes, lowers his shoulders, then says “Just a car.” The pause sets the time between the two gestures. Your dialogue and camera cuts keep their timing.
+4. Scrub the **Face** tracks to see the gestures without sound. Switch off **Camera & layers → Foreground / captions** to judge the silhouettes alone, then switch it back on. Click a Face cue to adjust its gaze or expression. **Undo** removes the whole placement in one step.
+
+[Watch the reaction](media/missed-ride-reaction.mp4) · [Open the finished scene](media/missed-ride-reaction.json)
+
+### Ride a bicycle up a hill
+
+Open **Project gallery → Examples → The Hill Ride**. Mina rides upright while Jules leans forward and pedals harder. Pause halfway through to compare their knees, hands and posture in the same wide shot. [Watch the five-second example](media/the-hill-ride.mp4)
+
+1. In your own scene, select the rider under **Pose & figures**. Under **Props → Library**, select **Bicycle** and click **Add prop**. Drag the bicycle to the start of the ride. **Backgrounds → Hill road** gives you a sloping road to follow.
+2. Select **Relaxed** or **Hard pedalling** under **Riding style**. Click **Ride to**, then click the road where the wheels should stop. The rider starts on the saddle at the playhead. Click to the left for a leftward ride. Press **Esc** while choosing to cancel.
+3. Scrub back to review the ride. The wheels follow the straight slope between the two points, the pedals turn, and the hands stay on the bars. **Undo** removes the ride in one step. To continue from the landing, choose **Ride to** again.
+
+### Climb onto the branch in Forest clearing
+
+Open **Project gallery → Examples → Up the Tree** to see the finished eight-second scene. Jules climbs the ladder and steps sideways onto the branch. The larger lion walks to the foot of the tree, plants its paws and looks up at him. [Watch Up the Tree](media/up-the-tree.mp4)
+
+1. To make your own version, open **Find tools → Scene templates**, select **Forest clearing** and choose **New from template**. It opens paused on frame 1 with Jules, the lion and the ladder ready to place.
+2. Leave **Jules** selected. Grab a wooden rung and drag the ladder sideways along the path. Keep its feet on the ground and its top against the broad branch. You can also select **Ladder** in **Props** and use **Stage X → Set position**.
+3. Under **Props**, leave **Lion** selected and choose **Climb to branch**. The playhead jumps to Jules’s landing. Play from frame 1 to watch the climb, his step onto the branch and the lion’s approach. Choose **Climb alone** to animate just Jules.
+4. To try a different landing, **Undo** the action, move the ladder and choose **Climb to branch** again. The original template stays available for another scene.
+
+For another project, add **Backgrounds → Forest clearing**, **Props → Library → Ladder → Add prop**, and **Cast → Saved characters → Lion → Add from cast**. Select the human character again before placing the climb. With the lion selected, **Walk to** also lets you click a destination on the ground.
+
+### Open the door in Evening living room
+
+Choose **Project gallery → Examples → Welcome Home** to watch the eight-second scene. From the blue evening porch, Jules opens the front door with his right hand. Warm light spills across the threshold. He pauses to look at the lamp, then the camera cuts inside as he walks to the sofa and sits. [Watch Welcome Home](media/welcome-home.mp4)
+
+1. Open **Find tools → Scene templates**, choose **Evening living room**, then **New from template**. The scene opens on frame 1 with Jules outside and the door closed.
+2. In **Props**, select **Front door** and choose **Open door and sit**. The playhead lands on the seated pose. Return to frame 1 and press **Play** to see the entrance.
+3. To change the staging, **Undo** once. Choose **Front door**, **Sofa** or **Floor lamp** in **Props**, adjust **Stage X** and click **Set position**. Keep Jules to the left of the door and the sofa and lamp to its right. Select **Front door** and run the action again to fit the new positions.
+4. To change the lighting, move to a frame, select **Floor lamp**, then choose **Switch lamp off** or **Switch lamp on**. The setting holds until the next lamp key. Leave it on at the start when creating an entrance with the light reveal.
+
+### Stage a lesson in School classroom
+
+Open **Project gallery → Examples → First Lesson** to see the eight-second example. Jules walks in from the corridor and sits at the front desk while Mina writes **Good morning**. The camera moves closer to the board after he sits so you can read her greeting. [Watch First Lesson](media/first-lesson.mp4)
+
+1. Open **Find tools → Scene templates**, choose **School classroom**, then **New from template**. The wide shot starts with Jules in the doorway, Mina beside a blank chalkboard, and two desks with matching chairs.
+2. With **Jules** selected, choose **Front chair** in **Props** and click **Sit down**. Jules walks to the chair and settles behind the front desk. To change his destination, move the chair before authoring the sit. The desk and chair have separate **Stage X**, **Stage Y** and **Set position** controls.
+3. Return to **frame 1**, select **Mina** in the character selector, then choose **Chalkboard** in **Props**. Type **Good morning** into **Board text** and click **Write on board**. Starting both actions on frame 1 makes them play together. Keep the board within reach of Mina’s right hand.
+4. Play from frame 1. To try different words, pause, select **Mina → Props → Chalkboard**, change **Board text** to **Quiz 2!** and click **Update writing**. This also works in the gallery example. Mina uses the original writing interval, so Jules’s entrance and the camera cut keep their timing. **Undo** restores the previous message.
+
+Board text supports uppercase and lowercase English letters, numbers, spaces and common punctuation. Short messages wrap to fit the board. If a message would make the letters too small, the editor asks you to shorten it.
+
+For another set, open **Props → Library**, choose **School desk** or **Chalkboard**, and click **Add prop**. The writing action is available when the chalkboard is selected.
+
+The car’s roofline comes from a small statistical model fitted locally to 1,450 side profiles from Google’s Quick, Draw! car sketches. The editor samples that profile and adds the windows, lights and wheels. The source drawings are credited to Google and Quick, Draw! contributors under CC BY 4.0. [Dataset and attribution](https://github.com/googlecreativelab/quickdraw-dataset) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+## Start from a script
+
+**Start from an idea.** Open **Project → Start from script → Start from an idea**. Try the prefilled idea, “Mina and Jules miss the last bus home,” or enter your own one-sentence premise and two speaker names.
+
+1. Choose **Add draft to script**. Four lines appear in the normal script box. If it already contains dialogue, the new lines go underneath it.
+2. Change Jules’s “How far is the walk?” to “Shall we walk home together?” You can rewrite or remove any line. The local starter uses dialogue templates for situations such as a missed ride, a lost item or an interview. Other premises get a general four-line exchange.
+3. Choose **Preview shot plan**, then **Play preview** to hear your edit. Choose **Create new scene** when you want to animate that version.
+
+Open **Project → Start from script**. Enter one line per shot. A speaker’s name followed by a colon assigns the line to that character. A line without a name goes to **Narrator**. For example:
+
+```text
+Mina: Ready?
+Jules: I was born ready.
+```
+
+1. Leave **Automatic voices** selected and choose **Preview shot plan**. The animator generates one recording per line on your device and lists the cut times.
+2. Choose **Play preview**. Mina asks “Ready?” in the wide shot. After a short pause, the camera cuts to Jules on the first frame of “I was born ready.” Choose **Pause** and drag the **Preview frame** slider to inspect the cut one frame at a time. Choose **Play** to continue or **Replay** when the scene finishes.
+3. Choose **Close** or press **Escape** to return to the script. You can change **Automatic acting** and play the preview again using the same recordings. If you edit the wording, choose **Preview shot plan** again. When you are happy with the result, choose **Create new scene** to open it in the editor.
+4. Names matching the current scene or saved Cast reuse that character’s appearance and voice preferences. Mina uses **Mina · warm** and Jules defaults to **Samir · warm** unless you’ve chosen a different voice for them. For three or more speakers, each shot shows its speaker.
+5. The generated clips appear on their characters’ dialogue rows and are embedded in the project for reopening and export. To revise the performance, see [Type a line and choose a voice](#type-a-line-and-choose-a-voice). The speech bubble, dialogue clip and camera cut can each be edited on their own tracks after creation. **Undo** immediately after creation returns to the previous scene.
+
+For a silent storyboard, clear **Automatic voices** before previewing. Cut times then use estimated reading lengths. Switch to **Advanced** for camera framing or **Export storyboard PNG**.
+
+### Give script characters a reaction
+
+**Write a recorded laugh into a line.** Try `Jules: [laugh] I was born ready.` with **Automatic voices** selected. Jules plays a short excerpt of the first recorded laugh, then speaks his words in the same shot. Place the cue before, between or after words. Use `[laugh 2]` for the second recording. A whole line such as `Mina: Haha!` also plays the first laugh. **Automatic acting** adds a matching **Soft laugh** face cue. Clear **Automatic voices** for silent acting.
+
+Leave **Automatic acting** selected beside **Automatic voices** in **Project → Start from script**. You can change the acting choice after **Preview shot plan**, right up to **Create new scene**. It also works with silent speech bubbles.
+
+Play the Mina and Jules script above. Mina looks toward Jules and raises one brow for “Ready?” Watch Jules’s eyes move toward her in the pause. The cut lands on “I was born ready.” He gives one small nod as he speaks. The animator uses question punctuation and changes of speaker to place these cues. In a scene with one visible speaker at a time, their gaze stays centred.
+
+To change the performance, select a cue on the character’s **Face** row. Use **Animation → Face → Fine-tune** in **Advanced** mode to edit the gaze or **Brows**. To remove just the nod in this example, select Jules’s **Nod** cue at the start of his reply and choose **Remove face cue**. His voice, speech bubble and camera cut keep their timing. Use **Undo** to restore the nod.
+
+### Record a script in your own voice
+
+**Dictate editable words.** In **Project → Start from script**, place the cursor in the script box and choose **Speech to text**, beside **Record script**. Allow the microphone and speak. Confirmed words appear at the cursor. Choose **Stop dictation**, correct any words, then choose **Preview shot plan**. For a conversation, enter a speaker’s name and colon at the start of each line, such as `Mina: Ready?`. You can type the name first and dictate the dialogue after it.
+
+For an English browser language, **Speech to text** loads a bundled English recognizer the first time you click it. Wait for **Listening in English**, speak a line and pause. Words being recognised appear below the button; a pause or **Stop dictation** commits the words to the script box. Audio is processed on your device. Keep the `voice-packs/dictation` folder with the editor. Other browser languages use the browser’s speech service when available and may process audio online. If that service fails, click the button again for local English. The local recognizer uses [Vosk](https://github.com/ccoreilly/vosk-browser) and the [small US English model](https://alphacephei.com/vosk/models).
+
+Dictated text follows the same **Automatic voices** workflow as typed text. To keep the sound of your own recorded performance, use **Record script**.
+
+1. Open **Project → Start from script → Record script**. **Speakers in order** starts with Mina and Jules. For a solo scene, enter one name.
+2. Choose **Start recording**, allow microphone access and read the whole exchange. Pause for about a second between speakers. Laugh out loud wherever it belongs. Choose **Stop recording** when finished. A take can last up to 60 seconds.
+3. Listen back and check the speaker beside each detected turn. The editor uses quiet pauses and assigns names in order. If a long pause splits one speaker’s line, assign both turns to the same person. Choose **Record again** to redo the take.
+4. Choose **Use recording → Play preview**. The scene uses your actual voice, laughter and pauses. The character’s mouth follows the recording, and the camera cuts as each new turn begins. Choose **Create new scene** to edit it. The audio is embedded when you save. To add written captions, enter the wording in the editor. Microphone recordings have no automatic transcript.
+
+### Compare whole-scene styles
+
+For the exact frames pictured below, create the Mina and Jules script with **Automatic voices** and **Automatic acting** cleared and pause on frame **10**. Use **Scene style** beside **Backgrounds** below the stage. The choice covers every shot, including the set, props, characters, titles and speech bubbles.
+
+- **Whiteboard** uses dark marker outlines and light hatching on an off-white board.
+- **Pixel art** uses a reduced colour palette and a low-resolution grid with sharp pixel edges.
+- **Retro TV** adds horizontal scanlines, a warm tint, slight colour bleed and darker screen corners.
+- **Blueprint** draws pale outlines on a dark blue drafting grid.
+- **Newsprint** uses dark ink and halftone dots on warm paper. Look at the shading on Jules’s cap in close-up.
+- **Original** restores the scene’s own artwork and colours.
+
+Switch between presets on the same frame. In the default 12 fps script, pause on frame **25** to compare Jules’s reply. Press **Play** to see the cut in context. The selection carries through to storyboards, video exports and Sequence. Save and reopen the project to continue with that look. **Undo** reverses a style change.
+
+![Mina and Jules in the same two shots, shown in Whiteboard, Pixel art and Retro TV.](media/scene-style-comparison.png)
+
+**Try Blueprint and Newsprint on the missed-bus scene**
+
+1. In an empty **Project → Start from script**, choose **Start from an idea**. Enter `Mina and Jules miss the last bus home.`, keep Mina and Jules as the speakers, then choose **Add draft to script**.
+2. Change Jules’s first reply to `Jules: Shall we walk home together?`. To match the frames below, clear **Automatic voices** and **Automatic acting**. Choose **Preview shot plan**, then **Create new scene**.
+3. At the default 12 fps, compare **Blueprint** and **Newsprint** under **Scene style** on frame **10** for Mina’s line and frame **49** for Jules’s close-up. Choose **Original** to return to the scene’s colours.
+
+![Blueprint and Newsprint side by side. The opening wide shot shows Mina speaking. The second shot cuts to Jules asking if they should walk home together.](media/scene-style-print-comparison.png)
+
 ## Start with a scene
 
-From **Welcome**, choose **Examples** to browse the six editable scenes, or **Open editor** to start with the controls below.
+From **Welcome**, choose **Examples** to browse the editable scenes, or **Open editor** to start with the controls below.
 
 1. Start in **Beginner**. Choose **Project gallery → Examples**, click a picture and pause playback. Drag a joint or change an expression. The examples open as fresh copies.
 2. Switch the mode at the top to **Advanced** for the full walkthroughs below, including **Fine-tune**, dialogue, cameras, detailed timing, templates and **Sequence**. Switching keeps your animation and playhead. The browser remembers your choice when local storage is available.
@@ -61,12 +244,14 @@ Open **Project gallery → My projects → Manage** beneath a thumbnail. Enter a
 
 [Open Stickman Animator](https://msherazabc-bot.github.io/stickman-animator/) and choose **Welcome → Examples** to see the gallery. You can also open **Project → Public library** in the editor. Choose an example and press **Pause** to edit it.
 
-[![Six editable scenes in the public project gallery](media/gallery.png)](https://msherazabc-bot.github.io/stickman-animator/)
-
 **GitHub & guide ↗** opens the public repository and instructions.
 
 | Button | What to try |
 | --- | --- |
+| **Play First Lesson** | Change what Mina writes on the board while Jules takes his seat. [Watch the example](https://msherazabc-bot.github.io/stickman-animator/media/first-lesson.mp4) |
+| **Play Welcome Home** | Open the front door, reveal the warm lamp light and sit on the sofa. [Watch the example](https://msherazabc-bot.github.io/stickman-animator/media/welcome-home.mp4) |
+| **Play Up the Tree** | Move the ladder and watch the lion look up as Jules reaches the branch. [Watch the example](https://msherazabc-bot.github.io/stickman-animator/media/up-the-tree.mp4) |
+| **Play The Hill Ride** | Compare Mina’s upright ride with Jules leaning into the hill. [Watch the example](https://msherazabc-bot.github.io/stickman-animator/media/the-hill-ride.mp4) |
 | **Play The Funniest Interview** | Try animated speech bubbles, a title banner and six spoken lines. Mina interviews Jules, who keeps answering a little too soon. |
 | **Play Two Strangers, One Bench** | Watch Samir and Osaka share a bench, exchange Arabic greetings, shake right hands and walk away. |
 | **Play Coffee Break** | Watch the right-facing walk, seated pickup and sip. Pause on frame 58 for the close-up. |
@@ -164,7 +349,7 @@ The opening banner sits below the chairs so the question has room above Mina. Wa
 
 [Open the animator](https://msherazabc-bot.github.io/stickman-animator/), save a copy of any work in progress, then choose **Project → Public library → Play Two Strangers, One Bench**. The 28-second scene has 672 editable frames at 24 fps. **Export → Motion → Smooth 30 fps** is already selected for playback and video export. Turn on sound for four captioned lines with synthetic voices. Each line is a separate editable dialogue clip.
 
-1. Pause at frame **155**. Samir, on the left, wears a white Saudi jubbah and a red-and-white shemagh. Osaka has settled into the right seat in a teal kurta and gold shalwar. Select either character and open **Animation → Cast → Outfit** to change the clothes or **Saudi headscarf**. Drag the playhead back to see his approach and the weight shift onto the bench.
+1. Pause at frame **155**. Samir, on the left, wears a white Saudi jubbah and a red-and-white shemagh. Osaka has settled into the right seat in a teal kurta and gold shalwar. Select either character and open **Animation → Cast → Outfit** to change the clothes or **Headscarf**. Drag the playhead back to see his approach and the weight shift onto the bench.
 2. At frame **241**, open **Animation → Cast → Drawing style**. Try **Classic** for a line body, **Modern** for a rounded shirt or **Cartoon** for a larger face. **Original** restores the earlier rendering. The change affects the selected actor throughout the scene. **Proportions** controls limb lengths separately. Choose **Cartoon** again, then **Save to cast** to reuse Samir.
 3. At frame **241**, compare **Face → Face style → Original** with **Expressive**. Leave **Drawing style** on **Cartoon** so only Samir’s face changes. Switch back to **Expressive**. Play the **Salam** shot from frame **241**. Samir waves and says “Assalamu Alaikum” at frame **244**. Osaka answers “Wa Alaikum Salam” at frame **295** as Samir leans in. Compare **443** and **456** to see Samir start laughing before Osaka joins him. Scrub frames **543–561** to see their right hands meet and move together twice while both left hands stay free. Play through the end to see the staggered departure. The expressions, camera shots and captions can all be edited. Use **Project library → Save new copy** to keep a version.
 4. For your own scene, select **Autumn park** as the background, then choose **Props → Library → Furniture → Two-seat bench → Add prop**. Place it before generating motion. Select a standing actor, select the bench and click **Sit down**. The nearest available place is chosen automatically. Use **Cast → Add from cast** for the second person and repeat **Sit down** with the same bench. Each actor needs a separate place. Select either actor and the bench to **Stand up**.
@@ -183,7 +368,7 @@ Use **Main** and **Trim** to recolour the shirt. Classic keeps a simple line bod
 ## Save a character to cast and reuse it
 
 1. In **Project**, choose **Play phone pickup**, then pause. In **Cast**, the selected character is **Caller**. His classic proportions, tufted hair, green coat and watch are the look used in both demos.
-2. Choose **Save to cast**. This saves the selected character’s name, drawing style, proportions, hair, outfit, Saudi headscarf, main and trim colours, imported costume artwork and fit, watch and figure color in this browser. Saving again under the same name updates that library entry. Give a variant a different **Character name** to keep both.
+2. Choose **Save to cast**. This saves the selected character’s name, drawing style, proportions, hair, outfit, headscarf, main and trim colours, imported costume artwork and fit, watch and figure color in this browser. Saving again under the same name updates that library entry. Give a variant a different **Character name** to keep both.
 3. Choose **Play bus-stop demo** to see the worked example. The caller stands on the right; the curly-haired commuter wears a rust coat. The caller walks in from the right, stops on frame 24, then begins his wave on frame 27. Pause and click **Wave** on the caller’s action track to inspect or retime the gesture.
 4. To add another instance yourself, choose **Caller** under **Saved characters** and click **Add from cast**. The editor selects the new actor. Drag the hip to place him. In **Action library**, pick **Wave**, set **Frames** to 28 and choose **Place at playhead**. The new actor starts with a fresh pose and track.
 5. Use **Proportions**, **Hair**, **Outfit**, **Main**, **Trim** and **Watch** to edit the selected instance. Hands and attached props follow the chosen limb lengths. Other actors keep their own appearance.
@@ -192,15 +377,17 @@ Use **Main** and **Trim** to recolour the shirt. Classic keeps a simple line bod
 
 **Mina’s long hair and dress.** Open **Animation → Cast → Saved characters**, choose **Mina** and click **Add from cast**. The bundled Mina wears a berry dress with a gold sash and floral hem, has long hair, and uses **Mina · warm** for new typed lines. A saved character with the same name takes priority. In **The Funniest Interview**, Mina also wears the new look. Choose **Hair → Curls** and **Outfit → Coat** for her earlier style.
 
-To apply the look to any existing character, choose **Hair → Long** and **Outfit → Dress** independently. Set **Saudi headscarf** to **None** to reveal the hair. **Main** changes the dress and **Trim** changes its neckline, sash, cuffs and hem. Try **Examples → Coffee Break** to see the skirt follow a seated pose while the arms move in front of the hair.
+To apply the look to any existing character, choose **Hair → Long** and **Outfit → Dress** independently. Set **Headscarf** to **None** to reveal the hair. **Main** changes the dress and **Trim** changes its neckline, sash, cuffs and hem. Try **Examples → Coffee Break** to see the skirt follow a seated pose while the arms move in front of the hair.
 
-**Saudi jubbah and headscarf.** Open **Animation → Cast → Outfit** and choose **Jubbah** for an ankle-length Saudi thobe. A fresh character starts with a red-and-white shemagh. Under **Saudi headscarf**, select **Red & white shemagh**, **White ghutra** or **None**. Both scarves have a black agal. You can wear either with any outfit. The scarf covers the hair and any Comic hat. Choosing a cap or beanie turns the scarf off. An explicit scarf choice stays with that character when you change outfits.
+**Saudi jubbah and headscarf.** Open **Animation → Cast → Outfit** and choose **Jubbah** for an ankle-length Saudi thobe. A fresh character starts with a red-and-white shemagh. Under **Headscarf**, select **Red & white shemagh**, **White ghutra** or **None**. Both scarves have a black agal. You can wear either with any outfit. The scarf covers the hair and any Comic hat. Choosing a cap or beanie turns the scarf off. An explicit scarf choice stays with that character when you change outfits.
 
 **Indian kurta with shalwar.** Choose **Kurta & shalwar** for a knee-length tunic and loose trousers. **Main** changes the tunic and sleeves. **Trim** changes the trousers, collar detail and cuffs.
 
+**Pakistani dupatta.** Under **Animation → Cast**, choose **Kurta & shalwar**, then **Headscarf → Pakistani dupatta**. The cloth drapes over the head and shoulders. **Trim** colours the fabric and **Main** colours its border. Select **None** to show the character’s hair again. Use **Save to cast** to reuse the complete outfit. You can also pair the dupatta with **Dress**.
+
 **Japanese kimono.** Select **Men’s kimono** for indigo with a narrow sash and wave border, or **Women’s kimono** for a floral design with a wider obi. **Main** changes the fabric and **Trim** changes the sash and cuffs.
 
-**Chinese hanfu.** Select **Men’s hanfu** for a deep jade robe with a tied belt or **Women’s hanfu** for a pale floral robe with a higher sash. Both have crossed collars, flared sleeves and a pleated skirt. These stylised outfits fit any character. Select **Saudi headscarf → None** if you previously chose a scarf and want to remove it.
+**Chinese hanfu.** Select **Men’s hanfu** for a deep jade robe with a tied belt or **Women’s hanfu** for a pale floral robe with a higher sash. Both have crossed collars, flared sleeves and a pleated skirt. These stylised outfits fit any character. Select **Headscarf → None** if you previously chose a scarf and want to remove it.
 
 Try all six looks in **Examples → Coffee Break**. Pause to change the outfit, then play from the beginning to see the walk, sitting pose and coffee pickup. Give the character a new **Character name** and choose **Save to cast** to reuse the look.
 
@@ -598,6 +785,8 @@ Illustrated characters now have softer ground shadows, separate contact shadows 
 
 Run `python tests/benchmark.py --check-storytelling` to check speaker placement, title and phrase edits, background blur, Sequence and saved projects.
 
+Run `python -B tests/clean-package.py` from the project folder on Windows with Edge, Python 3 and Node.js 22 installed. It serves a temporary copy of the release files at the GitHub Pages path. Fresh browser profiles test First Lesson, an English voice download, English dictation with a recorded microphone input, browser save, opening a downloaded project and decoding its MP4. Mobile touch checks cover the gallery and Find tools at 320 and 390 CSS pixels. The first voice download needs internet access.
+
 Run `python tests/benchmark.py --check-release` on Windows for the welcome tutorial, saved copies, video export and voice recording with a simulated microphone. Append `--chrome` or `--firefox` to select an installed browser. Edge is the default. Before publishing, verify real microphone permission, playback and downloaded video on target devices, including Safari on Apple hardware. Confirm the licence link and all local scripts, screenshots and examples are included in the release.
 
 Run `python tests/benchmark.py --check-workspace` for mode switching, gallery previews, reload, draft rotation and storage failure. Use `--check-layout` to check both modes at six viewport sizes.
@@ -615,6 +804,8 @@ Run `python tests/benchmark.py --check-bench` to verify the example, seated spac
 On Windows with Microsoft Edge and Python 3.10 or later, run `python tests/benchmark.py` from the project folder. It opens a temporary browser profile and plays a 60-second bus-stop scene with two actors and a baked voice track at 12 fps. It reports how many of the 720 frames the editor rendered, how long scrub inputs and joint movements took, and how many thumbnails were repainted. The median is the middle timing. The 95th percentile shows how long the slower inputs took.
 
 Run `python -B tests/benchmark.py --check-laughs` to check both recording previews, placement, volume, reopening and export mixing.
+
+Run `python -B tests/benchmark.py --check-idea` to draft Mina and Jules’s missed-bus scene, edit the reply before preview and transcribe a spoken sentence through the bundled English recognizer using a simulated microphone.
 
 Run `python -B tests/benchmark.py --check-languages` for Urdu, Hindi, Japanese, Mandarin, Arabic and English voices, language detection, native-script subtitles and audio after reopening.
 

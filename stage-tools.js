@@ -148,12 +148,14 @@ function applyWalk(actor,start,poses,pickupFrame=null){
 }
 
 function cancelWalk(){
+  $('rideHint').hidden=true;$('rideTo').setAttribute('aria-pressed','false');
   $('walkTo').setAttribute('aria-pressed','false');
   $('walkTo').classList.remove('active');
   $('walkHint').hidden=true;
   canvas.style.removeProperty('cursor');
 }
 $('walkTo').onclick=()=>{
+  if(!$('rideHint').hidden)cancelWalk();
   if(curPose().seatedOn)return setStatus('Select the seat in Props and choose Stand up before walking.');
   if(!$('walkHint').hidden){cancelWalk();return;}
   if(playing)stop();
@@ -164,15 +166,27 @@ $('walkTo').onclick=()=>{
   canvas.style.cursor='crosshair';
 };
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape' && !$('walkHint').hidden){e.preventDefault();cancelWalk();}
+  if(e.key==='Escape' && (!$('walkHint').hidden||!$('rideHint').hidden)){e.preventDefault();cancelWalk();}
 });
+$('rideTo').onclick=()=>{
+  const active=!$('rideHint').hidden;
+  cancelWalk();
+  if(active)return;
+  if(!layers.fig || !actorOnStage(curFig(),frameIndex) || shotAt(frameIndex)?.cutaway)return setStatus('Choose a visible rider on the stage.');
+  $('rideHint').hidden=false;$('rideTo').setAttribute('aria-pressed','true');canvas.style.cursor='crosshair';
+};
 canvas.addEventListener('pointerdown',e=>{
-  if($('walkHint').hidden || e.button!==0 || !e.isPrimary)return;
+  if(!$('rideHint').hidden && e.button===0 && e.isPrimary){
+    e.stopImmediatePropagation();cancelWalk();placeBicycleRide(canvasPos(e));return;
+  }
+  if($('walkHint').hidden || shotAt(frameIndex)?.cutaway || e.button!==0 || !e.isPrimary)return;
   e.stopImmediatePropagation();cancelWalk();
   const actor=curFig(),start=curPose(),point=canvasPos(e);
   const hit=stagePropAt(point),joints=computeJoints(start,actor.look);
   let pickupFrame=null;
   let x=point.x,y=point.y-Math.max(joints.ftL.y,joints.ftR.y)+start.hipY;
+  const lion=actor.look?.species==='lion';
+  if(lion)y=point.y-66;
   if(hit){
     const pickup=hit.prop.keys.find(k=>k.frame>frameIndex && k.hand!=='stage' && k.actor===actor.id);
     if(!pickup)return setStatus('Choose a floor point or a prop with a pickup for this actor.');
@@ -181,7 +195,7 @@ canvas.addEventListener('pointerdown',e=>{
     x=contact.hipX;y=contact.hipY;
   }
   if(Math.hypot(x-start.hipX,y-start.hipY)<1)return setStatus('Choose a destination farther away.');
-  const poses=walkingPoses(start,actor.look,x,y,project.fps);
+  const poses=lion?lionWalk(start,x,y,project.fps):walkingPoses(start,actor.look,x,y,project.fps);
   const end=frameIndex+poses.length-1;
   const blocked=actor.clips?.some(c=>!armFieldsFor(c) && c.start<=end && c.end>=frameIndex);
   if(blocked)return setStatus('Walk overlaps a whole-body action. Choose a free interval.');
@@ -200,7 +214,7 @@ function screenPoint(e){
   return {x:(e.clientX-rect.left)*stageW/rect.width,y:(e.clientY-rect.top)*stageH/rect.height};
 }
 canvas.addEventListener('pointerdown',e=>{
-  if(playing||e.button!==0||!layers.fg||!$('titleEditor').open||!$('titleEditor').closest('.panel').open)return;
+  if(playing||shotAt(frameIndex)?.cutaway||e.button!==0||!layers.fg||!$('titleEditor').open||!$('titleEditor').closest('.panel').open)return;
   const point=screenPoint(e);
   for(const title of titlesAt(frameIndex).reverse()){
     ctx.save();const b=titleBox(ctx,title,stageW,stageH);ctx.restore();

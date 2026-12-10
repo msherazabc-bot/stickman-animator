@@ -4,7 +4,7 @@
 const backgroundLocations = new Map([
   ['interview','Interview studio'],['golden-park','Autumn park'],['meadow','Sunny park'],['front-door','Outside a house'],['lounge','Living room'],
   ['kitchen','Kitchen'],['study','Home office'],['beach','Beach'],
-  ['lake','Mountain lake'],['skyline','City at dusk'],['park-bench','Park bench'],['route18','Bus stop']
+  ['lake','Mountain lake'],['skyline','City at dusk'],['park-bench','Park bench'],['route18','Bus stop'],['hill-road','Hill road'],['forest','Forest clearing'],['evening','Evening living room'],['classroom','School classroom']
 ]);
 
 // Usable spans exclude furniture details such as the plant and monitor stand.
@@ -23,6 +23,9 @@ function stageSurfaceFor(scene,w,h){
 
 function drawLocation(c,scene,frame,w,h){
   const id=scene.scenery;
+  if(id==='classroom')return drawClassroom(c,w,h);
+  if(id==='evening')return drawEveningRoom(c,scene,frame,w,h);
+  if(id==='forest')return drawForest(c,w,h);
   if(id==='interview')return interviewStudio(c,w,h);
   if(id==='golden-park')return goldenPark(c,w,h);
   if(!backgroundLocations.has(id))return;
@@ -79,7 +82,19 @@ function drawLocation(c,scene,frame,w,h){
       }
     }
   }
-  if(id==='park-bench'||id==='route18'){
+  if(id==='hill-road'){
+    sky('#80c8e7','#f8e2b9');
+    oval(488,217,42,42,'#ffe6a0');cloud(50,190);cloud(752,135);
+    for(let i=-4;i<=8;i++){
+      oval(i*358,630,340,140+35*Math.cos(i),'#92c3ad');
+      oval(i*250+90,760,230,205+38*Math.sin(i),'#6aa58a');
+    }
+    c.save();c.transform(1,-.34,0,1,0,830);
+    box(-3000,-25,6000,2800,'#a2be72');box(-3000,-18,6000,57,'#5f6770');
+    box(-3000,-16,6000,3,'#e7d5aa');box(-3000,33,6000,3,'#e7d5aa');
+    for(let x=-2200;x<3000;x+=100)box(x,8,43,3,'#f6e6bd');
+    c.restore();
+  }else if(id==='park-bench'||id==='route18'){
     // Extend the original portrait sets into the wings of wider stages.
     band(-2500,scene.bgColor);
     if(id==='park-bench'){

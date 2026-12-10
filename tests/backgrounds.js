@@ -14,7 +14,7 @@
     const original=tracks(),park=frame();
     $('bgChoose').click();
     const ids=[...$('bgChoices').children].map(b=>b.dataset.location);
-    check(ids.length===12 && ids.includes('interview') && ids.includes('golden-park') && $('bgChoices').querySelector('[aria-pressed=true]').dataset.location==='park-bench','Twelve choices with current picture highlighted');
+    check(ids.length===backgroundLocations.size && ids.includes('hill-road') && ids.includes('interview') && ids.includes('golden-park') && $('bgChoices').querySelector('[aria-pressed=true]').dataset.location==='park-bench','All locations with current picture highlighted');
     $('bgClose').click();
     check(frame()===park,'Close leaves the picture alone');
     choose('study');
@@ -39,7 +39,7 @@
         if(!pixels.every((v,k)=>k%4!==3||v===255))throw Error('Transparent edge in '+id+' '+preset);
         images.add(out.toDataURL());
       }
-      check(images.size===12,'All twelve locations export distinct, opaque frames at '+preset);
+      check(images.size===ids.length,'All locations export distinct, opaque frames at '+preset);
     }
     $('bgChoose').click();$('bgColor').value='#f79640';$('bgSolid').click();
     check(!project.scenery && project.bgColor==='#f79640','Solid colour replaces illustration');

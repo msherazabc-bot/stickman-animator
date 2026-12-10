@@ -10,9 +10,11 @@ function sceneLength(scene=project,voiceSeconds=voice.duration,musicSeconds=musi
   const faceLength=scene.figures.reduce((end,f)=>(f.face||[]).reduce((n,c)=>Math.max(n,c.frame+Math.max(c.blink||1,c.nod||1,c.reaction?.frames||1)),end),0);
   const visibilityLength=scene.figures.reduce((n,f)=>Math.max(n,(f.visibility?.at(-1)?.frame??0)+1),1);
   const dialogueLength=scene.figures.reduce((end,f)=>(f.dialogue||[]).reduce((n,c)=>Math.max(n,c.end+1),end),0);
+  const lastShot=scene.shots?.at(-1), cutaway=lastShot?.cutaway;
+  const shotEnd=(lastShot?.start??0)+Math.max(1,(cutaway?.frames??1)-(cutaway?.offset??0));
   return Math.max(1, (scene.titles||[]).reduce((n,t)=>Math.max(n,t.end+1),0), dialogueLength, visibilityLength, faceLength, (scene.effects||[]).reduce((n,c)=>Math.max(n,c.end+1),0), ...(scene.props||[]).map(p=>p.keys.at(-1).frame+1), ...scene.figures.map(f => (f.clips||[]).reduce((n,c)=>Math.max(n,c.end+1),f.frames.length)),
     Math.ceil(voiceSeconds * scene.fps), Math.ceil(musicSeconds * scene.fps),
-    (scene.shots?.at(-1)?.start??0)+1, scene.camera.length, scene.captions.reduce((n,c) => Math.max(n,c.end+1),0));
+    shotEnd, scene.camera.length, scene.captions.reduce((n,c) => Math.max(n,c.end+1),0));
 }
 const neutralCamera = {camX:0,camY:0,camZoom:1};
 function sceneCameraAt(i,scene=project) {
@@ -40,6 +42,21 @@ function upgrade(raw) {
       !Number.isFinite(s.panX) || !Number.isFinite(s.panY) || !Number.isFinite(s.zoom) || s.zoom<=0)))
     throw Error('Invalid shot track');
   for(const shot of raw.shots||[]){
+    const insert = shot.cutaway;
+    if (insert !== undefined && (!['bus-sketch-v1','car-profile-v1'].includes(insert?.type) ||
+      (insert.motion !== undefined && !Object.hasOwn(busActions,insert.motion)) ||
+      (insert.light !== undefined && !Object.hasOwn(busLight,insert.light)) ||
+      (insert.colour !== undefined && !Object.hasOwn(busPaint,insert.colour)) ||
+      (insert.idea !== undefined && (typeof insert.idea !== 'string' || insert.idea.length > 180)) ||
+      !Number.isInteger(insert.frames) || insert.frames < 1 ||
+      !Number.isInteger(insert.offset ?? 0) || (insert.offset ?? 0) < 0 ||
+      (insert.waiting !== undefined && (!Array.isArray(insert.waiting) || insert.waiting.length>2 || insert.waiting.some(id=>typeof id!=='string'))) ||
+      (insert.type === 'car-profile-v1' ? !Array.isArray(insert.roof) || insert.roof.length!==17 ||
+        insert.roof.some(n=>!Number.isInteger(n)||n<0||n>1000) :
+      !Array.isArray(insert.strokes) || !insert.strokes.length || insert.strokes.length > 151 ||
+      insert.strokes.some(path => !Array.isArray(path) || path.length < 2 || path.length > 152 ||
+        path.some(point => !Array.isArray(point) || point.length !== 2 ||
+          point.some(n => !Number.isInteger(n) || n < 0 || n > 255)))))) throw Error('Invalid vehicle cutaway');
     if(shot.smart!==undefined && (!Array.isArray(shot.smart) || !shot.smart.length ||
       shot.smart.some(v=>!Number.isFinite(v?.x)||!Number.isFinite(v.y)||!Number.isFinite(v.zoom)||v.zoom<=0)))
       throw Error('Invalid smart camera track');
@@ -147,6 +164,7 @@ async function restoreSounds(){
   if(generation===mediaGeneration)installSounds(ready);
 }
 function applySettings() {
+  $('sceneStyle').value = Object.hasOwn(sceneStyleFilters, project.sceneStyle) ? project.sceneStyle : 'original';
   if (playing) stopAudio(); playing=false; cancelAnimationFrame(raf); $('playBtn').textContent='▶ Play';
   stagePreset = project.stage; [stageW,stageH] = PRESETS[stagePreset];
   $('presetSel').value = stagePreset; $('musicVol').value=project.volume;
@@ -191,7 +209,7 @@ $('newBtn').onclick = async () => {
   rememberUndo(); await openProject({name:'Untitled',fps:12,bgColor:'#ffffff',figures:[{name:'Stickman',color:COLORS[0],frames:[standingPose()]}]});
 };
 // Each example is a new editable scene. Browser copies and film entries stay separate.
-for(const [button,demo] of Object.entries({interviewDemo:'interview',benchDemo:'bench',sampleBtn:'bus',phoneDemo:'phone',coffeeDemo:'coffee',handoverDemo:'handover'})){
+for(const [button,demo] of Object.entries({interviewDemo:'interview',benchDemo:'bench',sampleBtn:'bus',phoneDemo:'phone',coffeeDemo:'coffee',handoverDemo:'handover',hillDemo:'hill',forestDemo:'forest',eveningDemo:'evening',classroomDemo:'classroom'})){
   $(button).onclick=async()=>{
     try{
       const {scene,prepared}=await prepareSequenceScene({demo});

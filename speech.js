@@ -99,7 +99,14 @@ const loadedSpeech=new Set();
 function closeSpeech(){
   clearTimeout(speechTimer);speechWorker?.terminate();speechWorker=speechModel=null;loadedSpeech.clear();
 }
-async function synthesizeLine(text,profile,lang){
+// Both the script planner and Dialogue use the same model worker. It handles one request at a time.
+let speechQueue = Promise.resolve();
+function synthesizeLine(text,profile,lang){
+  const result = speechQueue.then(() => generateSpeechLine(text,profile,lang));
+  speechQueue = result.then(() => {}, () => { closeSpeech(); });
+  return result;
+}
+async function generateSpeechLine(text,profile,lang){
   const key=JSON.stringify([text,profile,lang]);
   if(lastSpeech?.key===key)return lastSpeech;
   const plan=speechPlan(lang,profile),files={};
@@ -146,21 +153,24 @@ $('speechLang').onchange=$('typedVoice').onchange=()=>{
   renderAll();
 };
 function stopSpeechPreview(){spokenPreview?.stop();spokenPreview=null;}
+function speechTextError(text,lang){
+  if(!/[\p{L}\p{N}]/u.test(text)||Array.from(text).length>180)return 'Type 1–180 characters in Dialogue text.';
+  if((lang!=='hi'&&/\p{Script=Devanagari}/u.test(text))||
+     (!['ur','ar'].includes(lang)&&/\p{Script=Arabic}/u.test(text))||
+     (lang==='zh'&&/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text))||
+     (lang!=='zh'&&lang!=='ja'&&/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text))){
+    return 'Choose the matching Language or Auto for this text.';
+  }
+  return '';
+}
 async function typedLine(preview){
   if($('addSpeech').disabled)return;
   if(playing)stop();stopSpeechPreview();
   const text=$('lineText').value.trim(),actor=curFig(),profile=$('typedVoice').value;
   const scene=project,fps=scene.fps,start=frameIndex;
   const choice=$('speechLang').value,lang=speechLocale(text,choice);
-  if(!/[\p{L}\p{N}]/u.test(text)||Array.from(text).length>180){
-    speechHint.textContent='Type 1–180 characters in Dialogue text.';return;
-  }
-  if((lang!=='hi'&&/\p{Script=Devanagari}/u.test(text))||
-    (!['ur','ar'].includes(lang)&&/\p{Script=Arabic}/u.test(text))||
-    (lang==='zh'&&/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text))||
-    (lang!=='zh'&&lang!=='ja'&&/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text))){
-    speechHint.textContent='Choose the matching Language or Auto for this text.';return;
-  }
+  const error=speechTextError(text,lang);
+  if(error){speechHint.textContent=error;return;}
   $('hearSpeech').disabled=$('addSpeech').disabled=true;
   try{
     const ctx=effectContext();await ctx.resume();
@@ -184,7 +194,7 @@ async function typedLine(preview){
     selectedBlock=line;gotoFrame(start);
     speechHint.textContent='Added to '+actor.name+' · frames '+(start+1)+'–'+(end+1)+' · lip-sync ready';
   }catch(error){
-    closeSpeech();speechHint.textContent='Could not make speech. '+error.message;
+    speechHint.textContent='Could not make speech. '+error.message;
   }finally{$('hearSpeech').disabled=$('addSpeech').disabled=false;}
 }
 $('hearSpeech').onclick=()=>typedLine(true);

@@ -3,6 +3,8 @@
 // A reaction is a temporary layer on a Face cue. Its timing is stored in
 // frames so scrubbing, playback, saved films and thumbnails agree.
 const reactions={
+  Notice:{duration:.8,mood:'Happy'},
+  'Shoulder drop':{duration:1.35,mood:'Sad'},
   Listen:{duration:1.24,mood:'Happy'},
   Hesitate:{duration:1.5,mood:'Nervous'},
   Emphasise:{duration:.85,mood:'Surprised'},
@@ -27,9 +29,18 @@ function reactionAt(actor,frame,face){
   const ramp=(a,b)=>easeInOut(Math.max(0,Math.min(1,(u-a)/(b-a))));
   const beat=(a,b,c,d)=>ramp(a,b)*(1-ramp(c,d));
   const strength=beat(0,.23,.68,1);
-  const dir=facingSign(poseAt(actor,frame))||Math.sign(face.look.x)||1;
+  const isBeat=name==='Notice'||name==='Shoulder drop';
+  const facing=facingSign(poseAt(actor,frame));
+  const dir=isBeat?(Math.sign(face.look.x)||facing||1):(facing||Math.sign(face.look.x)||1);
   let lean=0,tilt=0,lift=0,mix=0;
-  if(name==='Listen'){
+  if(name==='Notice'){
+    lean=18*strength;tilt=-5*strength;lift=-4*strength;
+    mix=face.shape?0:.6*strength;
+  }else if(name==='Shoulder drop'){
+    const sag=beat(.04,.28,.74,1);
+    lean=10*sag;tilt=13*sag;lift=17*sag;
+    mix=face.shape?0:.9*sag;
+  }else if(name==='Listen'){
     const nod=beat(.14,.34,.36,.62)+.42*beat(.48,.63,.66,.86);
     lean=3*strength;tilt=7*nod-2*strength;lift=5*nod;mix=.34*strength;
     face.dy+=nod*.38;
@@ -112,11 +123,71 @@ function partnerResponse(name,fps){
     reaction.frames=Math.max(4,Math.round(fps*1.08));reaction.reply=true;
     return {delay:Math.max(1,Math.round(.7*fps)),reaction};
   }
-  const reply=({Listen:'Emphasise',Hesitate:'Listen',Emphasise:'Listen',Chuckle:'Chuckle',
+  const reply=({Notice:'Shoulder drop','Shoulder drop':'Listen',Listen:'Emphasise',Hesitate:'Listen',Emphasise:'Listen',Chuckle:'Chuckle',
     'Big laugh':'Big laugh','Lean back':'Disbelief',Shock:'Embarrassed',
     Embarrassed:'Listen',Disbelief:'Sarcasm',Sarcasm:'Disbelief',Point:'Shock'})[name];
   return {delay:Math.max(1,Math.round(fps*(name==='Big laugh' ? .86:.38))),reaction:reactionCue(reply,fps)};
 }
+
+function refreshBeatCast(){
+  const lead=$('beatLead'), partner=$('beatPartner'), cast=project.figures;
+  const signature=JSON.stringify(cast.map(actor=>[actor.id,actor.name]));
+  if(lead.dataset.cast!==signature){
+    lead.replaceChildren(...cast.map((actor,i)=>new Option(actor.name,i)));
+    lead.value=String(figIndex);
+    lead.dataset.cast=signature;
+    $('beatFeedback').textContent='';
+  }
+  const previous=partner.value;
+  partner.replaceChildren(...cast.flatMap((actor,i)=>i===+lead.value?[]:[new Option(actor.name,i)]));
+  if([...partner.options].some(option=>option.value===previous))partner.value=previous;
+  $('placeBeat').disabled=!partner.options.length;
+  if(!partner.options.length)$('beatFeedback').textContent='Add a second character to place a reaction beat.';
+}
+$('reactionBeat').ontoggle=()=>{if($('reactionBeat').open)refreshBeatCast();};
+$('beatLead').onchange=refreshBeatCast;
+
+// Write ordinary Face cues so the pose, gaze and expression can be edited in
+// the timeline. Restore each channel only if another authored cue hasn't taken over.
+function putBeatChannel(actor,start,end,field,value,fallback){
+  const cues=actor.face||[];
+  const original=cues.findLast(c=>c.frame<=start && c[field])?.[field]??fallback;
+  const hasLaterCue=cues.some(c=>c.frame>start && c.frame<=end && c[field]);
+  putFaceCue(actor,start,{[field]:value});
+  if(!hasLaterCue)putFaceCue(actor,end,{[field]:{...original}});
+}
+$('placeBeat').onclick=()=>{
+  const lead=project.figures[$('beatLead').value], partner=project.figures[$('beatPartner').value];
+  if(!lead || !partner || lead===partner)return;
+  if(playing)stop();
+  const start=frameIndex, fps=project.fps, direction=+$('beatDirection').value;
+  const notice=reactionCue('Notice',fps),drop=reactionCue('Shoulder drop',fps);
+  const respond=start+notice.frames+Math.round(fps*+$('beatPause').value);
+  const finish=respond+drop.frames;
+  for(const [actor,from,end] of [[lead,start,start+notice.frames],[partner,start,finish]]){
+    if(actor.face?.some(c=>c.reaction && c.frame<end && c.frame+c.reaction.frames>from)){
+      $('beatFeedback').textContent=actor.name+' already has a reaction here. Choose a different frame.';
+      return;
+    }
+  }
+  const passing=shotAt(start)?.cutaway?.motion==='pass';
+  const toward={x:direction*.9,y:0,brow:'Automatic'};
+  pushUndo();
+  putBeatChannel(lead,start,start+notice.frames,'look',toward,neutralFace);
+  putBeatChannel(lead,start,start+notice.frames,'expression',expressionPreset('Happy'),expressionPreset('Neutral'));
+  putFaceCue(lead,start,{reaction:notice});
+  putBeatChannel(partner,respond,finish,'look',{...toward,x:passing?-toward.x:toward.x,y:.7},neutralFace);
+  putBeatChannel(partner,start,respond,'look',{...toward},neutralFace);
+  if(passing && respond>start+1){
+    const follow=start+Math.floor((respond-start)*.65);
+    if(!partner.face.some(c=>c.frame===follow && c.look))
+      putFaceCue(partner,follow,{look:{...toward,x:-toward.x}});
+  }
+  putBeatChannel(partner,respond,finish,'expression',expressionPreset('Sad'),expressionPreset('Neutral'));
+  putFaceCue(partner,respond,{reaction:drop});
+  renderAll();
+  $('beatFeedback').textContent=lead.name+' notices at frame '+(start+1)+'. '+partner.name+' reacts at frame '+(respond+1)+'.';
+};
 
 function pointOverlay(actor,pose,frame){
   const cue=actor.face?.findLast(c=>c.reaction && c.frame<=frame);

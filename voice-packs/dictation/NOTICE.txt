@@ -1,0 +1,10 @@
+English dictation uses vosk-browser 0.0.8 by the vosk-browser contributors
+(https://github.com/ccoreilly/vosk-browser), and the Alpha Cephei
+vosk-model-small-en-us-0.15 model (https://alphacephei.com/vosk/models).
+Both are licensed under Apache License 2.0. See LICENSE.txt.
+
+Local modifications to the browser distribution: the worker accepts bundled
+archive bytes, extracts them in memory, logs message types instead of payloads,
+guards cleanup after a failed model load, and marks the final flush result.
+This lets the same recognizer run from file URLs without a model server or
+an IndexedDB copy. The model archive is repackaged for local script loading.

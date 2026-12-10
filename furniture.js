@@ -2,6 +2,7 @@
 
 // Furniture positions are measured at the centre of the seat or worktop.
 const furnitureTypes=new Map([
+  ['board',{x:270,y:340}],['schooldesk',{x:350,y:630,span:[-106,106],spot:18}],
   ['bench',{x:270,y:630}],['chair',{x:151,y:655}],['desk',{x:390,y:635,span:[-132,-3],spot:-53}],
   ['table',{x:298,y:635,span:[-157,157],spot:39}],
   ['sofa',{x:246,y:656}],['bed',{x:270,y:650}]
@@ -43,6 +44,11 @@ function paintFurniture(c,kind){
     for(const y of [-120,-78])rect(-43,y,10,10,'#236360',5);
     rect(-83,90,166,25,oak,7);rect(-85,69,170,33,dark,12);
     rect(-81,65,162,29,mint,11);rect(-76,85,152,9,teal,5);
+  }else if(kind==='schooldesk'){
+    legs(87,14,164,'#436677');rect(-98,22,196,29,'#487783',4);
+    rect(-111,0,222,18,edge,5);rect(-111,-3,222,12,'#e6aa65',5);rect(-106,-3,212,3,'#f8ce88');
+    rect(-80,24,160,14,'#315966',3);rect(-67,30,42,5,'#e0ad74',1);rect(-20,30,32,5,'#87aba4',1);
+    rect(53,52,34,4,'#345366',2);
   }else if(kind==='desk'||kind==='table'){
     const desk=kind==='desk',half=desk?138:161;
     legs(half-21,19,208,desk?dark:edge);
@@ -76,7 +82,7 @@ function furnitureSurfaces(scene,frame){
     const type=furnitureTypes.get(prop.kind),key=attachmentAt(prop,frame);
     if(!type?.span || !key)continue;
     const [l,r]=type.span;
-    surfaces.push({id:prop.id,name:prop.kind,label:prop.name,origin:key,
+    surfaces.push({id:prop.id,name:prop.kind==='schooldesk'?'school desk':prop.kind,label:prop.name,origin:key,
       left:key.x+l*key.size,right:key.x+r*key.size,x:key.x+type.spot*key.size,y:key.y});
   }
   const backdrop=stageSurfaceFor(scene,stageW,stageH);
@@ -89,7 +95,7 @@ function selectedSurface(){
 }
 function refreshSurfaces(prop){
   const choices=$('surfaceChoice'),was=choices.value;
-  const surfaces=isFurniture(prop)|| !prop || attachmentAt(prop,frameIndex)?.hand!=='stage'
+  const surfaces=stageOnlyProp(prop)|| !prop || attachmentAt(prop,frameIndex)?.hand!=='stage'
     ?[]:furnitureSurfaces(project,frameIndex);
   choices.replaceChildren(...surfaces.map(s=>new Option(s.label,s.id)));
   const preferred=(prop && attachmentAt(prop,frameIndex)?.support?.id) || was;

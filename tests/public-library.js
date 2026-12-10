@@ -4,7 +4,7 @@
   function check(ok,label){if(!ok)throw Error(label+' '+$('status').textContent);checks.push(label);}
   try{
     $('newBtn').closest('details').open=true;
-    for(const [id,name,n] of [['interviewDemo','The Funniest Interview',288],['benchDemo','Two Strangers, One Bench',672],['phoneDemo','The Call',96],['sampleBtn','Right on Time',96],['handoverDemo','Cup handover',96],['coffeeDemo','Coffee Break',81]]){
+    for(const [id,name,n] of [['classroomDemo','First Lesson',192],['eveningDemo','Welcome Home',192],['forestDemo','Up the Tree',192],['hillDemo','The Hill Ride',120],['interviewDemo','The Funniest Interview',288],['benchDemo','Two Strangers, One Bench',672],['phoneDemo','The Call',96],['sampleBtn','Right on Time',96],['handoverDemo','Cup handover',96],['coffeeDemo','Coffee Break',81]]){
       await $(id).onclick();
       check(project.name===name && playing && sceneLength()===n,name+' plays from the public library');
       $('stopBtn').click();

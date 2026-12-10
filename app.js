@@ -95,13 +95,15 @@ let bgImgEl = null;
 function curFig() { return project.figures[figIndex]; }
 function curPose() { return poseAt(curFig(), frameIndex); }
 function snapshot() { return JSON.stringify(project); }
-function historyEntry(){return {data:snapshot(),draftId};}
+function historyEntry(withPosition=false){
+  return {data:snapshot(),draftId,...(withPosition?{frame:frameIndex,figure:figIndex}:{})};
+}
 function rememberUndo(){undoStack.push(historyEntry());if(undoStack.length>60)undoStack.shift();redoStack=[];}
 function pushUndo(){rememberUndo();markUnsaved();}
 function restore(entry){
   const next=upgrade(JSON.parse(entry.data));
   if(entry.draftId!==draftId){flushDraft();beginDraft(entry.draftId);}
-  project=next;figIndex=0;frameIndex=0;
+  project=next;figIndex=entry.figure??0;frameIndex=entry.frame??0;
   applySettings();restoreSounds().then(renderAll).catch(e=>setStatus(e.message));
   scheduleSave();syncBgImage();rebuildFigureSel();renderAll();
 }
@@ -113,6 +115,7 @@ function clearUnsaved() { $('status').classList.remove('unsaved'); }
 function drawFigure(c, pose, color, scale, alpha, face, look) {
   c.save(); c.globalAlpha = alpha == null ? 1 : alpha;
   c.strokeStyle = color; c.fillStyle = color; c.lineWidth = 7 * scale; c.lineCap = 'round'; c.lineJoin = 'round';
+  if(look?.species==='lion'){drawForestLion(c,pose);c.restore();return;}
   if(look?.hair==='Long' && scarfFor(look)==='None')drawHairBack(c,pose,look,face,color);
   if(illustrated(look)){drawIllustration(c,pose,look,color,face);c.restore();return;}
   const J = actingJoints(pose,look,face),direction=facingSign(pose);
@@ -237,9 +240,22 @@ function frameCaption(frame,scene=project){
     scene.captions.find(c=>frame>=c.start && frame<=c.end);
 }
 function drawScene(c, W, H, frameIdx, opts) {
+  const style = (opts?.source?.scene ?? project).sceneStyle;
+  if (style && Object.hasOwn(sceneStyleFilters, style)) {
+    drawStyledScene(c, W, H, frameIdx, opts || {}, style);
+    return;
+  }
+  drawSceneArtwork(c, W, H, frameIdx, opts);
+}
+function drawSceneArtwork(c, W, H, frameIdx, opts) {
   opts = opts || {};
   const source=opts.source,scene=source?.scene??project;
   const width=source?.width??stageW,height=source?.height??stageH;
+  const shot = shotAt(Math.floor(frameIdx+1e-8),scene);
+  if (shot?.cutaway) {
+    drawVehicleCutaway(c,W,H,shot,frameIdx,scene);
+    return;
+  }
   const background=source?source.background:bgImgEl,visible=source?source.layers:layers;
   c.save(); c.scale(W / width, H / height); W = width; H = height; const scale = 1;
   c.clearRect(0, 0, W, H);
@@ -260,7 +276,7 @@ function drawScene(c, W, H, frameIdx, opts) {
     drawStageTitles(c,frameIdx,W,H,scene,position,true);
     c.save();applyCamera();
   }
-  if (visible.fig) drawProps(c,frameIdx,opts.handles,scene,true);
+  if (visible.fig) drawProps(c,frameIdx,opts.handles,scene,true,sample);
   if (visible.fig && !opts.hideOnion) {
     // onion skin: red = before, blue = after
     if (onionN > 0 && !opts.noOnion && actorOnStage(curFig(),frameIdx)) {
@@ -274,7 +290,7 @@ function drawScene(c, W, H, frameIdx, opts) {
       const tween=sample?.actors.get(f);
       const fp=tween?.pose??speakingPose(f,frameIdx,scene.fps);
       const face=tween?tween.face:visibleFace(f,frameIdx,scene.fps);
-      if(illustrated(f.look)){
+      if(illustrated(f.look) && !fp.onBicycle && !fp.climbing){
         const j=computeJoints(fp,f.look);
         groundShadow(c,j,fp);
       }
@@ -283,7 +299,8 @@ function drawScene(c, W, H, frameIdx, opts) {
     });
   }
   if (visible.fig) drawProps(c,frameIdx,opts.handles,scene,false,sample);
-  if (opts.handles && visible.fig && actorOnStage(curFig(),frameIdx)){
+  if(visible.bg && scene.scenery==='forest' && !scene.bgImage)drawForestForeground(c,W,H);
+  if (opts.handles && !opts.separateHandles && visible.fig && actorOnStage(curFig(),frameIdx)){
     drawMotionPath(c,curFig(),frameIdx);
     drawHandles(c,editorJoints(curFig(),frameIdx),scale);
   }
@@ -311,6 +328,7 @@ function drawScene(c, W, H, frameIdx, opts) {
   c.restore();
 }
 function editorJoints(actor,frame){
+  if(actor.look?.species==='lion'){const p=poseAt(actor,frame);return {hip:{x:p.hipX,y:p.hipY+66*(1-lionScale)}};}
   return actingJoints(poseAt(actor,frame),actor.look,visibleFace(actor,frame));
 }
 function drawHandles(c, J, scale) {
@@ -323,7 +341,7 @@ function drawHandles(c, J, scale) {
   c.restore();
 }
 function renderAll(mode,position=frameIndex) {
-  if($('walkTo').getAttribute('aria-pressed')==='true')cancelWalk();
+  if($('walkTo').getAttribute('aria-pressed')==='true' || !$('rideHint').hidden)cancelWalk();
   // stage canvas is in preview size; drawScene expects W/H in its own coords — use canvas size
   canvas.style.setProperty('--stage-ratio',stageW/stageH);
   if (canvas.width !== stageW || canvas.height !== stageH) { canvas.width = stageW; canvas.height = stageH; }
@@ -372,13 +390,14 @@ function nearestJoint(p, J, touch=false) {
   let best=null,bd=touch?Math.max(26,21*stageW/canvas.getBoundingClientRect().width/cameraAt(frameIndex).camZoom):26;
   const names = { hip: 'hip', chest: 'chest', headC: 'head', shL: 'shL', shR: 'shR', elL: 'elL', elR: 'elR', haL: 'haL', haR: 'haR', knL: 'knL', knR: 'knR', ftL: 'ftL', ftR: 'ftR' };
   Object.keys(names).forEach(k => {
+    if(!J[k])return;
     const d = Math.hypot(p.x - J[k].x, p.y - J[k].y);
     if (d < bd) { bd = d; best = names[k]; }
   });
   return best;
 }
 canvas.addEventListener('pointerdown', e => {
-  if(playing || !layers.fig || e.button!==0 || drag || propDrag || (e.pointerType==='touch' && !e.isPrimary))return;
+  if(playing || shotAt(frameIndex)?.cutaway || !layers.fig || e.button!==0 || drag || propDrag || (e.pointerType==='touch' && !e.isPrimary))return;
   const p=canvasPos(e);
   if(beginPropDrag(e,p) || !actorOnStage(curFig(),frameIndex))return;
   const pose = curPose(), J = editorJoints(curFig(),frameIndex);
@@ -388,8 +407,8 @@ canvas.addEventListener('pointerdown', e => {
   pushUndo(); editablePose();
   drag = { pointer:e.pointerId, joint, start: p, pose: JSON.parse(JSON.stringify(pose)), pinL: pinnedFoot.L, pinR: pinnedFoot.R };
   if (joint === 'hip') {
-    if (pinL) pinnedFoot.L = { x: J.ftL.x, y: J.ftL.y };
-    if (pinR) pinnedFoot.R = { x: J.ftR.x, y: J.ftR.y };
+    if (pinL && J.ftL) pinnedFoot.L = { x: J.ftL.x, y: J.ftL.y };
+    if (pinR && J.ftR) pinnedFoot.R = { x: J.ftR.x, y: J.ftR.y };
   }
 });
 canvas.addEventListener('pointermove', e => {
@@ -527,8 +546,8 @@ $('delFrameBtn').onclick = () => { if (curFig().frames.length <= 1) return setSt
 $('prevFrameBtn').onclick = () => seekFrame(frameIndex - 1);
 $('nextFrameBtn').onclick = () => seekFrame(frameIndex + 1);
 $('keyChk').onchange = e => { pushUndo(); editablePose().key = e.target.checked; renderAll(); };
-$('undoBtn').onclick = () => { if (!undoStack.length) return; redoStack.push(historyEntry()); restore(undoStack.pop()); };
-$('redoBtn').onclick = () => { if (!redoStack.length) return; undoStack.push(historyEntry()); restore(redoStack.pop()); };
+$('undoBtn').onclick = () => { if (!undoStack.length) return; redoStack.push(historyEntry(undoStack.at(-1).frame!==undefined)); restore(undoStack.pop()); };
+$('redoBtn').onclick = () => { if (!redoStack.length) return; undoStack.push(historyEntry(redoStack.at(-1).frame!==undefined)); restore(redoStack.pop()); };
 function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
 function poseSpanAt(frames,index){
   let start=Math.min(index,frames.length-1);
@@ -611,6 +630,7 @@ $('addFigureBtn').onclick = () => { pushUndo(); project.figures.push({ name: 'St
 $('delFigureBtn').onclick = () => { if (project.figures.length <= 1) return; pushUndo(); detachActorProps(curFig()); project.figures.splice(figIndex, 1); figIndex = 0; rebuildFigureSel(); renderAll(); };
 $('figureSel').onchange = e => { figIndex = +e.target.value; rebuildFigureSel(); renderAll(); };
 function rebuildFigureSel() {
+  if($('reactionBeat').open)refreshBeatCast();
   refreshFollowActors();
   phraseSpeakers(project.captions[$('phrase').selectedIndex]?.speaker);
   const s = $('figureSel'); s.innerHTML = '';

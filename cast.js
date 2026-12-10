@@ -21,7 +21,7 @@ function makeCastActor(template,x,y){
     speechVoice:template.speechVoice,speechLang:template.speechLang,look:{...template.look},frames:[defaultPose(x,y)]};
 }
 function castLibrary(){
-  const entries=new Map([callerTemplate,...interviewCast].map(actor=>[actor.name,actor]));
+  const entries=new Map([callerTemplate,...interviewCast,forestLion].map(actor=>[actor.name,actor]));
   try{
     for(let i=0;i<localStorage.length;i++){
       const key=localStorage.key(i);
@@ -72,7 +72,7 @@ $('castAdd').onclick=async()=>{
   }
   if(playing)stop();pushUndo();
   const x=stageW*(project.figures.length%2?.73:.27),rig=rigFor(template.look);
-  const actor=makeCastActor(template,x,stageH*.87-rig.thigh-rig.shin);
+  const actor=makeCastActor(template,x,stageH*.87-(template.look.species==='lion'?66:rig.thigh+rig.shin));
   beginAtPlayhead(actor);
   project.figures.push(actor);figIndex=project.figures.length-1;rebuildFigureSel();renderAll();
 };

@@ -25,7 +25,8 @@
   }
   try{
     await office();
-    check($('propKind').querySelectorAll('optgroup[label="Furniture"] option').length===6 && $('propKind').querySelector('option[value="bench"]'),'Six furniture items are grouped together');
+    const furnishings=[...$('propKind').querySelectorAll('optgroup[label="Furniture"] option')].map(o=>o.value);
+    check([...furnitureTypes.keys(),'door','lamp'].every(kind=>furnishings.includes(kind)),'Furniture library groups seats, desks, boards and room furnishings together');
     add('chair');const chairOnly=still(0);
     check(!$('gripX').checkVisibility() && !$('propTarget').checkVisibility() && $('pickUp').hidden &&
       $('propApply').textContent==='Set position','Furniture shows position and scale without hand controls');

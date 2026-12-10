@@ -126,6 +126,7 @@ function splitShot(){
   project.shots??=[firstShot()];
   const current=shotAt(frameIndex);
   const next={...current,start:frameIndex,name:'Shot '+(project.shots.length+1)};
+  if (current.cutaway) next.cutaway = {...current.cutaway,offset:(current.cutaway.offset||0)+frameIndex-current.start};
   if(current.smart)next.smart=current.smart.slice(Math.min(frameIndex-current.start,current.smart.length-1));
   if(current.push){
     const elapsed=frameIndex-current.start+(current.push.elapsed||0);

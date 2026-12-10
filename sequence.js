@@ -2,6 +2,10 @@
 
 const sequenceKey='sequence/current';
 const sequenceDemos={
+  classroom:{name:'First Lesson',build:classroomDemoScene,seconds:8},
+  evening:{name:'Welcome Home',build:eveningDemoScene,seconds:8},
+  forest:{name:'Up the Tree',build:forestDemoScene,seconds:8},
+  hill:{name:'The Hill Ride',build:hillRideDemo,seconds:5},
   phone:{name:'The Call',build:phonePickupDemo},
   bus:{name:'Right on Time',build:busStopDemo},
   handover:{name:'Cup handover',build:cupHandoverDemo},

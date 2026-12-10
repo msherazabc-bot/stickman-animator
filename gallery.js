@@ -2,6 +2,7 @@
 
 const gallery=$('projectGallery'),galleryGrid=$('galleryGrid');
 const galleryDemos=[
+  ['classroom','classroomDemo',180],['evening','eveningDemo',177],['forest','forestDemo',110],['hill','hillDemo',62],
   ['interview','interviewDemo',26],['bench','benchDemo',327],['coffee','coffeeDemo',57],
   ['phone','phoneDemo',35],['bus','sampleBtn',64],['handover','handoverDemo',42]
 ];

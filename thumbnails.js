@@ -26,7 +26,7 @@ function thumbnailSignature(frame){
     if(owner&&!actorOnStage(owner,frame))return null;
     return [prop.kind,key,propTransform(key,frame),prop.kind==='png'?imageStamp(loadPropImage(prop)):null];
   }):null;
-  return JSON.stringify([stageW,stageH,cameraAt(frame),layers.bg,layers.fig,layers.fg,
+  return JSON.stringify([stageW,stageH,project.sceneStyle,cameraAt(frame),layers.bg,layers.fig,layers.fg,
     layers.bg&&[project.scenery,project.bgColor,project.bgBlur,imageStamp(bgImgEl)],actors,props,
     layers.fg&&titlesAt(frame),layers.fg&&frameCaption(frame),layers.fg&&project.showDialogueSubs&&subtitleLines(frame)]);
 }

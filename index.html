@@ -7,6 +7,7 @@
 <meta name="author" content="Agi Agents">
 <meta name="description" content="Create animated characters, record dialogue and export short films in your browser. Free for personal use and non-commercial teaching and learning. Commercial use requires a separate paid written licence from Agi Agents.">
 <link rel="license" href="LICENSE">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -22,6 +23,7 @@
       <h1>Stickman Animator</h1>
     </div>
   </div>
+  <button id="openTools" type="button" aria-haspopup="dialog" aria-controls="toolFinder">Find tools</button>
   <button id="openWelcome" aria-haspopup="dialog">Welcome</button>
   <select id="editorMode" aria-label="Editor mode" title="Switch tools without changing your animation"><option value="beginner">Beginner</option><option value="advanced">Advanced</option></select>
   <div class="history" role="group" aria-label="Edit history">
@@ -41,6 +43,13 @@
     <button id="openKeyHelp" aria-haspopup="dialog">Shortcuts</button>
   </div>
 </header>
+
+<dialog id="toolFinder" aria-labelledby="toolFinderTitle">
+  <div class="gallery-head"><h2 id="toolFinderTitle">Find tools</h2><button id="closeTools" type="button">Close</button></div>
+  <input type="search" id="toolQuery" aria-label="Search tools" placeholder="Search tools, e.g. outfit or microphone" autofocus>
+  <div id="toolGroups"></div>
+  <p id="toolEmpty" role="status" hidden>No matching tools. Try another word.</p>
+</dialog>
 
 <dialog id="welcome" aria-labelledby="welcomeHeading">
   <div class="gallery-head"><strong>AGI AGENTS</strong><button id="closeWelcome">Open editor</button></div>
@@ -120,6 +129,11 @@
         <option value="1:1">1:1 — 1080×1080</option>
       </select></label>
       <button id="bgChoose" aria-haspopup="dialog">Backgrounds</button>
+      <label class="ctl">Scene style <select id="sceneStyle">
+        <option value="original">Original</option><option value="whiteboard">Whiteboard</option>
+        <option value="pixel">Pixel art</option><option value="retro">Retro TV</option>
+        <option value="blueprint">Blueprint</option><option value="newsprint">Newsprint</option>
+      </select></label>
     </div>
   </section>
 
@@ -142,11 +156,35 @@
         <input type="file" id="projectInput" accept=".json,application/json" hidden>
       </div>
       <p class="beginner-help">Pause a scene to drag a joint. Choose Record voice next to Stop to add speech.</p>
+      <details class="project-library" id="scriptStarter"><summary>Start from script</summary>
+        <div class="row">
+          <button id="openScriptIdea" type="button" aria-haspopup="dialog">Start from an idea</button>
+          <button id="recordScript" aria-haspopup="dialog">Record script</button>
+          <button id="dictateScript" type="button" aria-pressed="false" aria-describedby="dictationHint">Speech to text</button>
+        </div>
+        <p id="dictationHint" class="hint">English dictation runs locally. Other browser languages may use an online speech service.</p>
+        <p id="dictationStatus" class="hint" role="status"></p>
+        <label for="draftScript">Or type one line per shot. Use [laugh] for a recorded laugh.</label>
+        <textarea id="draftScript" rows="3" maxlength="12000" placeholder="Mina: Ready for the interview?&#10;Jules: Can I start tomorrow?"></textarea>
+        <div class="row"><label><input type="checkbox" id="scriptVoices" checked> Automatic voices</label>
+          <label><input type="checkbox" id="scriptActing" checked> Automatic acting</label></div>
+        <label class="ctl">Local AI cutaway <select id="scriptCutaway"><option value="">Off</option><option value="idea">Type a shot idea</option><option value="bus">Last bus pulls away · 2s</option></select></label>
+        <div id="cutawayIdeaFields" hidden>
+          <label for="cutawayIdea">Shot idea</label>
+          <input type="text" id="cutawayIdea" maxlength="180" placeholder="A red car drives past while Mina and Jules wait at the stop." aria-describedby="cutawayIdeaHint">
+          <p class="hint" id="cutawayIdeaHint">Describe a bus or car arriving, pulling away or passing by. Name up to two speakers waiting at the stop.</p>
+        </div>
+        <div class="row"><button id="previewScript">Preview shot plan</button><button id="playScriptPreview" aria-haspopup="dialog" disabled>Play preview</button><button id="createScriptScene" disabled>Create new scene</button></div>
+        <p class="hint" id="scriptPlanStatus" role="status"></p>
+        <ol id="scriptPlanShots" aria-label="Planned shots"></ol>
+      </details>
       <details class="public-library"><summary>Public library</summary>
         <div class="row">
           <a href="https://github.com/msherazabc-bot/stickman-animator#readme" target="_blank" rel="noopener">GitHub &amp; guide ↗</a>
         </div>
         <div class="row project-grid demos">
+          <button id="classroomDemo">Play First Lesson</button><button id="eveningDemo">Play Welcome Home</button>
+          <button id="forestDemo">Play Up the Tree</button><button id="hillDemo">Play The Hill Ride</button>
           <button id="interviewDemo" style="grid-column:1/-1">Play The Funniest Interview</button>
           <button id="benchDemo" style="grid-column:1/-1">Play Two Strangers, One Bench</button>
           <button id="coffeeDemo">Play Coffee Break</button><button id="phoneDemo">Play phone pickup</button>
@@ -161,7 +199,7 @@
         <div class="row"><label>New copy name <input id="libraryNewName" type="text" maxlength="100"></label><button id="libraryRename" disabled>Rename copy</button></div>
         <p class="hint" id="libraryState"></p>
         <details id="templatePanel"><summary>Scene templates</summary>
-          <div class="row"><label>Template <select id="templateList"><option value="bus">Bus stop</option></select></label>
+          <div class="row"><label>Template <select id="templateList"><option value="bus">Bus stop</option><option value="forest">Forest clearing</option><option value="evening">Evening living room</option><option value="classroom">School classroom</option></select></label>
             <button id="templateStart">New from template</button><button id="templateRemove" hidden>Remove template</button></div>
           <div class="row"><label>Template name <input id="templateName" maxlength="100" placeholder="Uses scene name if blank"></label>
             <button id="templateSave">Save as template</button></div>
@@ -245,7 +283,11 @@
     </details>
 
     <details class="panel"><summary>Props</summary>
-      <div class="row"><label>Library <select id="propKind"><option value="phone">Phone</option><option value="cup">Coffee cup</option><option value="envelope">Envelope</option><option value="notebook">Notebook</option><optgroup label="Furniture"><option value="bench">Two-seat bench</option><option value="chair">Chair</option><option value="desk">Desk</option><option value="table">Table</option><option value="sofa">Sofa</option><option value="bed">Bed</option></optgroup></select></label><button id="propAdd">Add prop</button><label>Import PNG <input id="propImport" type="file" accept="image/png"></label></div>
+      <div class="row"><label>Library <select id="propKind"><option value="phone">Phone</option><option value="cup">Coffee cup</option><option value="envelope">Envelope</option><option value="notebook">Notebook</option><option value="bike">Bicycle</option><option value="ladder">Ladder</option><optgroup label="Furniture"><option value="bench">Two-seat bench</option><option value="chair">Chair</option><option value="desk">Desk</option><option value="schooldesk">School desk</option><option value="board">Chalkboard</option><option value="table">Table</option><option value="sofa">Sofa</option><option value="door">Door</option><option value="lamp">Floor lamp</option><option value="bed">Bed</option></optgroup></select></label><button id="propAdd">Add prop</button><label>Import PNG <input id="propImport" type="file" accept="image/png"></label></div>
+      <div id="rideControls" hidden><label>Riding style <select id="rideStyle"><option value="relaxed">Relaxed</option><option value="hard">Hard pedalling</option></select></label> <button id="rideTo" aria-pressed="false">Ride to</button><span id="rideHint" class="hint" hidden>Click the road where the wheels should stop. Esc cancels.</span></div>
+      <div class="row" hidden id="boardControls"><label>Board text <input id="boardText" type="text" size="18" placeholder="Good morning"></label><button id="writeBoard">Write on board</button></div>
+      <div class="row"><button id="enterRoom" hidden>Open door and sit</button><button id="switchLamp" hidden>Switch lamp off</button></div>
+      <div id="climbControls" hidden><label>Lion <select id="climbLion"></select></label> <button id="climbBranch">Climb to branch</button></div>
       <fieldset id="propSettings"><legend>At the playhead</legend>
       <div class="row"><label>Prop <select id="propSelect"></select></label><label>Attach to <select id="propTarget"><option value="stage">Stage</option><option value="left">Selected actor · left hand</option><option value="right">Selected actor · right hand</option></select></label></div>
       <div class="row"><label>Stage X <input id="propX" type="number"></label><label>Stage Y <input id="propY" type="number"></label><label>Angle ° <input id="propAngle" type="number" step="any"></label><label>Scale <input id="propSize" type="number" step="0.05" min="0.05" max="10"></label></div>
@@ -259,8 +301,9 @@
       <label>Hair <select id="cast-hair"><option>Tufts</option><option>Curls</option><option>Long</option><option>Bald</option></select></label></div>
       <h3 id="outfitLabel">Outfit</h3>
       <div id="cast-outfit" role="group" aria-labelledby="outfitLabel"></div>
-      <div class="row"><label>Saudi headscarf <select id="cast-scarf">
+      <div class="row"><label>Headscarf <select id="cast-scarf">
         <option value="None">None</option><option value="Shemagh">Red &amp; white shemagh</option><option value="Ghutra">White ghutra</option>
+        <option value="Dupatta">Pakistani dupatta</option>
       </select></label></div>
       <input id="costumeFile" type="file" accept="image/png,image/webp" hidden>
       <div id="costumeFit" hidden>
@@ -309,7 +352,14 @@
       <label><input type="checkbox" id="mirror"> Mirror</label><label><input type="checkbox" id="repeatMotion"> Repeat motion</label><button id="applyAction" draggable="true" title="Place at playhead or drag onto a character track">Place at playhead</button></div>
       <label id="actionScopeLabel" hidden>Apply to <select id="actionScope"><option value="whole">Whole body</option><option value="left">Left arm</option><option value="right">Right arm</option></select></label>
       <label id="blendEdgesLabel" hidden><input type="checkbox" id="blendEdges"> Blend edges</label>
-      <div class="row"><input id="actionName" placeholder="Name this action" aria-label="Action name"><button id="storeAction">Save range from playhead</button><button id="shareAction" hidden>Keep for other projects</button></div></details>
+      <div class="row"><input id="actionName" placeholder="Name this action" aria-label="Action name"><button id="storeAction">Save range from playhead</button><button id="shareAction" hidden>Keep for other projects</button></div>
+      <details id="reactionBeat"><summary>Reaction beat</summary>
+        <div class="row"><label>Who notices <select id="beatLead"></select></label><label>Who reacts <select id="beatPartner"></select></label></div>
+        <div class="row"><label>Look toward <select id="beatDirection"><option value="-1">Left</option><option value="1">Right</option></select></label>
+        <label>Pause after notice <select id="beatPause"><option value="0">None</option><option value="0.5" selected>Half a second</option><option value="1">One second</option></select></label></div>
+        <button id="placeBeat">Place reaction beat</button>
+        <p id="beatFeedback" class="hint" role="status"></p>
+      </details></details>
     <h2 class="tool-group">Sound &amp; text</h2>
     <details class="panel">
       <summary>Voice &amp; lip-sync</summary>
@@ -418,7 +468,7 @@
 <section class="timeline-dock" aria-label="Timeline">
   <div class="track-editor">
   <div class="timeline-head">
-    <h2>Scene timeline</h2>
+    <div class="row"><h2>Scene timeline</h2><button id="addTimelineShot" type="button" aria-haspopup="dialog">Add shot</button></div>
     <div class="row timeline-view-controls"><label>Timeline zoom <select id="timelineZoom"><option value="1">Fit scene</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label><button id="centerTimeline">Center playhead</button></div>
   </div>
   <div id="timelineViewport" role="region" aria-label="Scrollable timeline tracks">
@@ -488,7 +538,54 @@
   <video id="sequenceVideo" controls playsinline hidden></video>
   <button id="sequenceClose">Close</button>
 </dialog>
-<script src="gif.js"></script><script src="frame-package.js"></script>
-<script src="sample.js"></script><script src="app.js"></script><script src="backgrounds.js"></script><script src="props.js"></script><script src="furniture.js"></script><script src="seating.js"></script><script src="direction.js"></script><script src="tracks.js"></script><script src="shots.js"></script><script src="smart-camera.js"></script><script src="laughs.js"></script><script src="effects.js"></script><script src="acting.js"></script><script src="comic.js"></script><script src="face.js"></script><script src="cast.js"></script><script src="illustration.js"></script><script src="bench-voices.js"></script><script src="bench.js"></script><script src="interview-voices.js"></script><script src="interview.js"></script><script src="costumes.js"></script><script src="visibility.js"></script><script src="motion.js"></script><script src="mp4.js"></script><script src="excerpt.js"></script><script src="rehearsal.js"></script><script src="range-edit.js"></script><script src="storyboard.js"></script><script src="bus-voices.js"></script><script src="dialogue.js"></script><script src="voice-takes.js"></script><script src="speech-data.js"></script><script src="speech-languages.js"></script><script src="speech.js"></script><script src="subtitles.js"></script><script src="library.js"></script><script src="motion-path.js"></script><script src="timeline-zoom.js"></script><script src="thumbnails.js"></script><script src="storytelling.js"></script><script src="stage-tools.js"></script><script src="interactions.js"></script><script src="under-pressure.js"></script><script src="sequence-timeline.js"></script><script src="coffee-break.js"></script><script src="sequence.js"></script><script src="recovery.js"></script><script src="studio.js"></script><script src="shortcuts.js"></script><script src="gallery.js"></script><script src="welcome.js"></script>
+<dialog id="scriptIdea" aria-labelledby="scriptIdeaTitle">
+  <div class="gallery-head"><h2 id="scriptIdeaTitle">Start from an idea</h2><button id="closeScriptIdea">Close</button></div>
+  <label for="scriptPremise">What happens?</label>
+  <textarea id="scriptPremise" rows="3" maxlength="130" placeholder="Describe a situation in a sentence">Mina and Jules miss the last bus home.</textarea>
+  <div class="row"><label>First speaker <input id="ideaFirst" value="Mina" maxlength="50"></label>
+    <label>Second speaker <input id="ideaSecond" value="Jules" maxlength="50"></label></div>
+  <p class="hint">Add a local dialogue starter to the script box, then edit the lines.</p>
+  <p id="scriptIdeaError" role="status"></p>
+  <button id="writeIdeaDraft" class="primary">Add draft to script</button>
+</dialog>
+<dialog id="scriptMic" aria-labelledby="scriptMicTitle">
+  <div class="gallery-head"><h2 id="scriptMicTitle">Record script</h2><button id="scriptMicClose">Close</button></div>
+  <p>Read up to 60 seconds. Pause for about a second when the speaker changes. Your own voice and laughter stay in the recording.</p>
+  <label>Speakers in order <input id="scriptMicNames" value="Mina, Jules" placeholder="Separate names with commas"></label>
+  <div class="row"><button id="scriptMicStart">Start recording</button><button id="scriptMicStop" hidden>Stop recording</button></div>
+  <p id="scriptMicStatus" role="status"></p>
+  <audio id="scriptMicAudio" controls hidden></audio>
+  <ol id="scriptMicTurns"></ol>
+  <button id="scriptMicUse" hidden>Use recording</button>
+</dialog>
+<dialog id="shotInsertDialog" aria-labelledby="shotInsertTitle">
+  <div class="gallery-head"><h2 id="shotInsertTitle">Add shot</h2><button id="shotCancel">Cancel</button></div>
+  <label for="shotIdea">Shot idea</label>
+  <input type="text" maxlength="180" id="shotIdea" placeholder="A red car drives past while they wait at the stop." autofocus>
+  <div class="row"><button id="shotBus">Bus arrives</button><button id="shotCar">Car drives past</button></div>
+  <canvas id="shotPreview" aria-label="Cutaway preview" hidden></canvas>
+  <details><summary>Edit details</summary>
+    <div class="row"><label>Placement <select id="shotPlacement"></select></label>
+    <label>Duration <select id="shotDuration"><option value="1">1 second</option><option value="2" selected>2 seconds</option><option value="3">3 seconds</option><option value="4">4 seconds</option></select></label></div>
+  </details>
+  <p class="hint" id="shotMessage" role="status"></p>
+  <div class="row"><button id="shotInsert" class="primary" disabled>Insert shot</button><button id="shotReplay" disabled>Replay</button></div>
+</dialog>
+<dialog id="scriptReview" aria-labelledby="scriptReviewTitle">
+  <div class="gallery-head"><h2 id="scriptReviewTitle">Script preview</h2><button id="closeScriptReview" autofocus>Close</button></div>
+  <canvas id="scriptReviewStage" aria-label="Script preview stage" hidden></canvas>
+  <p id="scriptReviewStatus" role="status"></p>
+  <div class="row"><button id="scriptReviewPlay" disabled>Play</button>
+    <input id="scriptReviewSeek" class="grow" type="range" min="0" max="0" value="0" aria-label="Preview frame" disabled>
+  </div>
+</dialog>
+<script src="gif.js"></script><script src="frame-package.js"></script><script src="models/car-roof.js"></script><script src="bus-cutaway.js"></script><script src="bikes.js"></script><script src="forest.js"></script><script src="evening.js"></script><script src="lettering.js"></script><script src="classroom.js"></script>
+<script src="sample.js"></script><script src="app.js"></script><script src="backgrounds.js"></script><script src="props.js"></script><script src="furniture.js"></script><script src="seating.js"></script><script src="direction.js"></script><script src="tracks.js"></script><script src="shots.js"></script><script src="smart-camera.js"></script><script src="laughs.js"></script><script src="effects.js"></script><script src="acting.js"></script><script src="comic.js"></script><script src="face.js"></script><script src="cast.js"></script><script src="illustration.js"></script><script src="bench-voices.js"></script><script src="bench.js"></script><script src="interview-voices.js"></script><script src="interview.js"></script><script src="costumes.js"></script><script src="visibility.js"></script><script src="motion.js"></script><script src="mp4.js"></script><script src="excerpt.js"></script><script src="rehearsal.js"></script><script src="range-edit.js"></script><script src="storyboard.js"></script><script src="bus-voices.js"></script><script src="dialogue.js"></script><script src="voice-takes.js"></script><script src="speech-data.js"></script><script src="speech-languages.js"></script><script src="speech.js"></script><script src="subtitles.js"></script><script src="library.js"></script><script src="motion-path.js"></script><script src="timeline-zoom.js"></script><script src="thumbnails.js"></script><script src="storytelling.js"></script><script src="stage-tools.js"></script><script src="interactions.js"></script><script src="under-pressure.js"></script><script src="sequence-timeline.js"></script><script src="coffee-break.js"></script><script src="sequence.js"></script><script src="recovery.js"></script><script src="scene-styles.js"></script><script src="studio.js"></script><script src="shortcuts.js"></script><script src="gallery.js"></script><script src="welcome.js"></script>
+<script src="script-review.js"></script>
+<script src="script-recording.js"></script>
+<script src="offline-dictation.js"></script>
+<script src="script-idea.js"></script>
+<script src="tool-finder.js"></script>
+<script src="timeline-shot.js"></script>
 </body>
 </html>

@@ -2,7 +2,8 @@
 
 let propIndex = 0;
 const propImages = new WeakMap();
-const propNames = {phone:'Phone', cup:'Coffee cup', envelope:'Envelope',notebook:'Notebook',bench:'Two-seat bench',chair:'Chair',desk:'Desk',table:'Table',sofa:'Sofa',bed:'Bed'};
+const propNames = {board:'Chalkboard',schooldesk:'School desk',chalk:'Chalk',phone:'Phone', cup:'Coffee cup', envelope:'Envelope',notebook:'Notebook',bike:'Bicycle',ladder:'Ladder',door:'Door',lamp:'Floor lamp',bench:'Two-seat bench',chair:'Chair',desk:'Desk',table:'Table',sofa:'Sofa',bed:'Bed'};
+function stageOnlyProp(prop){return isFurniture(prop)||prop?.kind==='bike'||prop?.kind==='ladder'||prop?.kind==='door'||prop?.kind==='lamp';}
 let propDrag=null;
 const propHitPixel=document.createElement('canvas');
 propHitPixel.width=propHitPixel.height=1;
@@ -35,6 +36,13 @@ function matchedArm(pose,look,hand,target){
   return {['ua'+side]:arm.a1,['fa'+side]:arm.a2};
 }
 function propTransform(key, frame,scene=project,preview=false,sample=null) {
+  if(key.cyclist){
+    const rider=scene.figures.find(f=>f.id===key.cyclist);
+    if(rider){
+      const pose=sample?.actors.get(rider)?.pose??poseAt(rider,frame);
+      return {x:pose.hipX,y:pose.hipY,angle:key.angle,wheel:pose.bikeWheel,crank:pose.bikeCrank};
+    }
+  }
   if(key.hand==='stage' && key.support)return {...supportedPosition(key,frame,scene,preview),angle:key.angle};
   let x=key.x, y=key.y, angle=key.angle;
   if (key.hand !== 'stage') {
@@ -54,6 +62,8 @@ function loadPropImage(prop,refreshEditor=true) {
   return img;
 }
 function paintProp(c,prop) {
+  if(prop.kind==='chalk')return drawChalk(c);
+  if(prop.kind==='ladder')return drawForestLadder(c);
   if(isFurniture(prop))return paintFurniture(c,prop.kind);
   function rect(x,y,w,h,r,color){c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();}
   if(prop.kind==='png'){
@@ -82,11 +92,18 @@ function paintProp(c,prop) {
 function drawProp(c,prop,key,frame,scene=project,preview=false,sample=null){
   const t=propTransform(key,frame,scene,preview,sample);
   c.save();c.translate(t.x,t.y);c.rotate(t.angle*DEG);c.scale(key.size,key.size);
-  c.translate(-key.gripX,-key.gripY);if(prop.mirror)c.scale(-1,1);paintProp(c,prop);c.restore();
+  c.translate(-key.gripX,-key.gripY);if(prop.mirror)c.scale(-1,1);
+  if(prop.kind==='bike'){c.scale(key.reverse?-1:1,1);drawBicycle(c,prop.paint,t.wheel??key.wheel??0,t.crank??key.crank??0);}
+  else if(prop.kind==='board')drawChalkboard(c,boardLetters(prop,key,sample?.position??frame),key.boardText);
+  else if(prop.kind==='door')drawEveningDoor(c,key,sample?.position??frame,scene);
+  else if(prop.kind==='lamp')drawRoomLamp(c,key.lit!==false);
+  else paintProp(c,prop);
+  c.restore();
 }
 function drawProps(c,frame,preview=false,scene=project,furniture=false,sample=null) {
   for(const prop of scene.props||[]){
-    if(isFurniture(prop)!==furniture)continue;
+    const behindActors=stageOnlyProp(prop) && !(prop.kind==='schooldesk' && prop.foreground);
+    if(behindActors!==furniture || hiddenInsideRoom(prop,scene,frame))continue;
     const key=attachmentAt(prop,frame);if(!key)continue;
     const owner=key.hand!=='stage' && scene.figures.find(f=>f.id===key.actor);
     if(owner && !actorOnStage(owner,frame))continue;
@@ -98,7 +115,7 @@ function stagePropAt(point,furniture=false){
   const props=project.props||[];
   for(let i=props.length-1;i>=0;i--){
     const prop=props[i],key=attachmentAt(prop,frameIndex);
-    if(isFurniture(prop)!==furniture)continue;
+    if(stageOnlyProp(prop)!==furniture || hiddenInsideRoom(prop,project,frameIndex))continue;
     if(!key)continue;
     const owner=key.hand!=='stage' && project.figures.find(f=>f.id===key.actor);
     if(owner && !actorOnStage(owner,frameIndex))continue;
@@ -114,13 +131,15 @@ function stagePropAt(point,furniture=false){
 function beginPropDrag(e,point){
     const hit=stagePropAt(point)||stagePropAt(point,true);
     if(!hit)return false;
-    if(isFurniture(hit.prop) && actorOnStage(curFig(),frameIndex) &&
+    if(stageOnlyProp(hit.prop) && actorOnStage(curFig(),frameIndex) &&
       nearestJoint(point,editorJoints(curFig(),frameIndex)))return false;
     const {prop,key,index}=hit;
+    if(key.cyclist)return false;
     propIndex=index;fillPropPanel();
     const origin=propTransform(key,frameIndex);
     propDrag={prop,key,origin,point,frame:frameIndex,pointer:e.pointerId,clientX:e.clientX,clientY:e.clientY,
       moved:false,placement:{...key,...origin,frame:frameIndex}};
+    if(prop.kind==='board')propDrag.placement.letters=boardLetters(prop,key,frameIndex);
     delete propDrag.placement.support;
     canvas.setPointerCapture(e.pointerId);
     return true;
@@ -203,7 +222,13 @@ function addProp(kind,name,image) {
     while(project.props?.some(p=>p.name===prop.name))prop.name=name+' '+(++n);
     prop.keys=[furnitureKey(kind)];
   }
+  if(kind==='door'||kind==='lamp')prop.keys=[eveningPropKey(kind,frameIndex,stageW,stageH)];
+  if(kind==='ladder')prop.keys=[forestLadderKey(frameIndex,stageW,stageH)];
   if(kind==='cup')Object.assign(prop.keys[0],cupHandle);
+  if(kind==='bike'){
+    prop.keys=[stageKey(frameIndex,stageW/2,Math.min(stageH-155,curPose().hipY))];
+    prop.keys[0].size=rigFor(curFig().look).thigh/GEO.thigh;
+  }
   if(image)prop.image=image;
   project.props??=[];project.props.push(prop);propIndex=project.props.length-1;renderAll();
 }
@@ -256,7 +281,7 @@ function placeOnSurface(){
   // Find the nearest gap to the preferred spot without stacking stage props.
   let gaps=[[surface.left,surface.right]];
   for(const other of project.props){
-    if(isFurniture(other) || other===prop)continue;
+    if(stageOnlyProp(other) || other===prop)continue;
     const original=attachmentAt(other,frameIndex);
     if(original?.hand!=='stage')continue;
     const at={...original,...propTransform(original,frameIndex)};
@@ -283,10 +308,18 @@ function fillPropPanel(){
   const props=project.props||[];
   propIndex=Math.max(0,Math.min(propIndex,props.length-1));
   const prop=currentProp(),selector=$('propSelect');
+  if(!$('rideHint').hidden)cancelWalk();
   selector.replaceChildren(...props.map((p,i)=>new Option(p.name,i)));selector.value=propIndex;
   $('propSettings').disabled=!prop;
-  const furniture=isFurniture(prop);
+  const furniture=stageOnlyProp(prop);
   const grip=prop && attachmentAt(prop,frameIndex);
+  refreshClimbControls(prop,grip);
+  refreshEveningControls(prop,grip);
+  $('boardControls').hidden=playing||prop?.kind!=='board'||!grip;
+  if(!$('boardControls').hidden)refreshBoardText(prop,grip);
+  $('rideControls').hidden=playing || prop?.kind!=='bike' || !grip;
+  $('rideTo').disabled=!!grip?.cyclist;
+  $('propApply').disabled=!!grip?.cyclist;
   $('drinkCup').hidden=playing || prop?.kind!=='cup' || !grip || grip.hand==='stage' ||
     grip.actor!==curFig().id || !actorOnStage(curFig(),frameIndex);
   refreshSurfaces(prop);seatControls(prop);
@@ -428,8 +461,17 @@ function editProp(){
   const ids=['propX','propY','propAngle','propSize','gripX','gripY'];
   if(ids.some(id=>!$(id).checkValidity() || $(id).value===''))return setStatus('Enter valid prop settings');
   const [x,y,angle,size,gripX,gripY]=ids.map(id=>+$(id).value);
-  const hand=isFurniture(prop)?'stage':$('propTarget').value;
+  const hand=stageOnlyProp(prop)?'stage':$('propTarget').value;
   const key={frame:frameIndex,hand,x,y,angle,size,gripX,gripY};
+  const current=attachmentAt(prop,frameIndex);
+  if(prop.kind==='board' && current)Object.assign(key,{letters:boardLetters(prop,current,frameIndex),writing:!!current.writing,boardText:current.boardText});
+  if(prop.kind==='board' && current?.writer && current.frame===frameIndex)Object.assign(key,{writer:current.writer,lead:current.lead});
+  if(prop.kind==='lamp')key.lit=current?.lit!==false;
+  if(prop.kind==='door' && current)key.open=doorOpenness(current,frameIndex);
+  if(prop.kind==='bike'){
+    const parked=attachmentAt(prop,frameIndex);
+    Object.assign(key,{reverse:parked?.reverse,wheel:parked?.wheel,crank:parked?.crank,gripX:0,gripY:0});
+  }
   pushUndo();
   if(hand!=='stage'){
     const actor=curFig();actor.id??=crypto.randomUUID();key.actor=actor.id;
@@ -443,6 +485,7 @@ function editProp(){
 function detachActorProps(actor){
   if(!actor.id)return;
   for(const prop of project.props||[])for(const key of prop.keys){
+    if(key.cyclist===actor.id){Object.assign(key,propTransform(key,key.frame));delete key.cyclist;}
     if(key.actor===actor.id){Object.assign(key,propTransform(key,key.frame),{hand:'stage'});delete key.actor;delete key.lockAngle;}
   }
 }
@@ -453,8 +496,8 @@ function drawPropTracks(length){
       const button=document.createElement('button');
       button.className='time-block prop-key';button.style.left=100*key.frame/length+'%';
       button.style.width=100*((prop.keys[j+1]?.frame??length)-key.frame)/length+'%';
-      const owner=project.figures.find(f=>f.id===key.actor);
-      button.textContent=key.hand==='stage'?'Stage':(owner?.name||'Actor')+' · '+key.hand;
+      const owner=project.figures.find(f=>f.id===(key.cyclist||key.actor));
+      button.textContent=key.cyclist?'Ride · '+(owner?.name||'Rider'):key.hand==='stage'?'Stage':(owner?.name||'Actor')+' · '+key.hand;
       button.title=prop.name+' · '+button.textContent+' · frame '+(key.frame+1);
       button.onclick=()=>{if(playing)stop();propIndex=i;if(owner){figIndex=project.figures.indexOf(owner);rebuildFigureSel();}gotoFrame(key.frame);};
       lane.append(button);
@@ -462,6 +505,11 @@ function drawPropTracks(length){
   }
 }
 $('propAdd').onclick=()=>addProp($('propKind').value,propNames[$('propKind').value]);
+$('climbBranch').onclick=placeForestClimb;
+$('boardText').oninput=e=>boardDrafts.set(currentProp(),e.target.value);
+$('writeBoard').onclick=writeOnBoard;
+$('enterRoom').onclick=placeRoomEntrance;
+$('switchLamp').onclick=toggleRoomLamp;
 $('propSelect').onchange=e=>{propIndex=+e.target.value;fillPropPanel();};
 $('propApply').onclick=editProp;
 $('propDeleteKey').onclick=()=>{

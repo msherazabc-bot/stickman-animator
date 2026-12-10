@@ -24,8 +24,8 @@ function builtinEffect(id){
   effectBuffers.set(id,buffer);return buffer;
 }
 // These local samples have a standard 44-byte WAV header. Decode only on first use.
-function recordedEffect(id){
-  const asset=recordedLaughs[id],cached=effectBuffers.get(id);
+function recordedEffect(id,buffers=effectBuffers){
+  const asset=recordedLaughs[id],cached=buffers.get(id);
   if(cached?.asset===asset.data)return cached;
   const binary=atob(asset.data.split(',')[1]);
   const buffer=effectContext().createBuffer(1,(binary.length-44)/2,24000),samples=buffer.getChannelData(0);
@@ -33,7 +33,7 @@ function recordedEffect(id){
     const value=binary.charCodeAt(k)|(binary.charCodeAt(k+1)<<8);
     samples[i]=(value>=32768?value-65536:value)/32768;
   }
-  buffer.asset=asset.data;effectBuffers.set(id,buffer);return buffer;
+  buffer.asset=asset.data;buffers.set(id,buffer);return buffer;
 }
 function getEffectBuffer(source){
   if(Object.hasOwn(recordedLaughs,source)&&!effectBuffers.has(source))return recordedEffect(source);

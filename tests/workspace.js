@@ -11,7 +11,7 @@
     if(!sessionStorage.getItem(key)){
       check(document.body.dataset.mode==='beginner','Beginner by default');
       await $('openGallery').onclick();
-      check(gallery.open && cards().length===6 && cards().every(c=>c.querySelector('img')?.src.startsWith('data:image/')),'All six examples have previews');
+      check(gallery.open && cards().length===galleryDemos.length && cards().every(c=>c.querySelector('img')?.src.startsWith('data:image/')),'All example cards have previews');
       await card('The Funniest Interview').onclick();
       check(!gallery.open && playing && sceneLength()===288,'Gallery plays the new interview');
       stop();seekFrame(168);

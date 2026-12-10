@@ -1,19 +1,18 @@
 /* Stickman Animator — Copyright (c) 2026 Agi (Agi Agents). See LICENSE.
-   Dark app chrome, like Pivot / StykAnimate. The stage itself stays
-   white, so the hand-drawn black stickman reads exactly like Agi's sketch. */
+   The editor chrome is separate from the artwork on the stage. */
 * { box-sizing: border-box; }
 :root {
-  --bg: #121417;
-  --chrome: #0f1114;
-  --panel: #1d2026;
-  --panel-2: #23262d;
+  --bg: #151e22;
+  --chrome: #142226;
+  --panel: #202c30;
+  --panel-2: #29383b;
   --ink: #f3f4f6;
-  --muted: #9aa3af;
-  --line: #30353f;
-  --line-soft: #3a404c;
-  --accent: #ff6b35;
-  --accent-hover: #e85a24;
-  --accent-soft: rgba(255, 107, 53, .16);
+  --muted: #b1c1c2;
+  --line: #39494b;
+  --line-soft: #495a5c;
+  --accent: #a3e4ce;
+  --accent-hover: #c0efdf;
+  --accent-soft: rgba(163, 228, 206, .16);
   --good: #22c55e;
   --radius: 10px;
 }
@@ -422,3 +421,106 @@ body[data-mode=advanced] .beginner-help{display:none}
 button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #ffa880;outline-offset:2px}
 @media(max-width:600px){.welcome-body{grid-template-columns:1fr;gap:14px;margin:12px 0}#welcomeArt{height:clamp(95px,22dvh,175px);object-fit:cover;object-position:center 38%}#welcomeMessage{margin:8px 0}#lesson .row{flex-wrap:wrap}}
 @media(pointer:coarse){.topbar button,.topbar select,.side button:not(.swatch,.scene-tile),.side select,dialog button,.stage-bar :is(button,select),#lesson :is(button,select),.side summary{min-height:42px}.side summary{display:flex;align-items:center;gap:6px}.side input[type=range]{min-height:32px}.side input[type=text],.side textarea{font-size:16px}.time-block{touch-action:none}}
+#scriptStarter textarea { display:block; box-sizing:border-box; width:100%; margin:.4rem 0; }
+#scriptPlanShots { max-height:12rem; overflow:auto; overflow-wrap:anywhere; padding-inline-start:1.8rem; }
+#scriptPlanShots:empty { display:none; }
+#scriptReview { width:min(38rem,90vw); box-sizing:border-box; color:var(--ink); background:var(--panel); border:1px solid var(--line-soft); border-radius:12px; padding:16px; }
+#scriptReview::backdrop { background:#101418bb; }
+#scriptReviewStage:not([hidden]) { display:block; max-width:100%; max-height:62vh; width:auto; height:auto; margin:8px auto; }
+#scriptReviewStatus { min-height:1.4em; margin:8px 0; }
+#scriptMic { width:min(31rem,90vw); max-height:85vh; box-sizing:border-box; color:var(--ink); background:var(--panel); border:1px solid var(--line-soft); border-radius:12px; padding:16px; }
+#scriptMic::backdrop { background:#101418bb; }
+#scriptMicTurns { max-height:28vh; overflow:auto; }
+#scriptMicTurns li { margin:.4rem 0; }
+#scriptMic audio { max-width:100%; }
+#scriptIdea { width:min(31rem,90vw); box-sizing:border-box; color:var(--ink); background:var(--panel); border:1px solid var(--line-soft); border-radius:12px; padding:16px; }
+#scriptIdea::backdrop { background:#101418bb; }
+#scriptPremise { width:100%; box-sizing:border-box; margin:.35rem 0 .65rem; }
+#scriptIdea input { width:9rem; max-width:100%; }
+
+/* Paper toolbar above the drawing desk. The ruler and track colours still
+   identify the different sorts of cues in the scene. */
+#shotInsertDialog{width:min(30rem,94vw);max-height:92dvh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line-soft);border-radius:14px;padding:16px}
+#shotInsertDialog::backdrop{background:#091716bd}
+#shotInsertDialog summary{cursor:pointer}
+#shotIdea{margin:.35rem 0}
+#shotPlacement{max-width:100%}
+#shotPreview:not([hidden]){display:block;max-width:100%;max-height:34dvh;width:auto;height:auto;margin:8px auto;border-radius:8px}
+.topbar {
+  background:#f3f0e7; color:#17322f; border-bottom:2px solid #87c5af;
+  gap:10px; padding:9px 14px;
+}
+.brand {margin-right:4px}
+.brand h1 {font-family:"Bricolage Grotesque","Segoe UI",sans-serif;letter-spacing:-.045em;font-weight:750}
+.logo {background:#1a5049;border-radius:11px 11px 4px 11px;box-shadow:none}
+.history {border-color:#c9cec2;padding-left:10px}
+.topbar button:not(.primary),.topbar :is(select,input[type=number]) {
+  background:#faf9f3;border-color:#b7c3b9;color:#1a3431;
+}
+.topbar button:not(.primary):hover {background:#e4eee4;border-color:#659383}
+.topbar #undoLabel,.topbar .ctl {color:#455b53}
+.topbar #playBtn,.topbar #openTools {background:#194e45;color:#f5fff8;border-color:#194e45}
+.topbar #playBtn:hover,.topbar #openTools:hover {background:#286555}
+.topbar #recordVoice {background:#f9e7dc;color:#633524;border-color:#c59b88}
+.topbar #recordVoice svg {color:#97482e}
+.topbar #openTools {display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+#openTools::before {
+  content:"";width:14px;height:14px;
+  background:radial-gradient(circle at 5.5px 5.5px,transparent 3.5px,currentColor 4px 5.4px,transparent 6px),
+    linear-gradient(45deg,transparent 38%,currentColor 40% 58%,transparent 60%) bottom right / 6px 6px no-repeat;
+}
+.topbar :focus-visible,#toolFinder :focus-visible {outline:3px solid #177963;outline-offset:2px}
+.stage-frame {
+  background-color:#203234;
+  background-image:radial-gradient(circle,#45605c 1px,transparent 1.2px);
+  background-size:16px 16px;
+}
+.side {padding-top:10px}
+.tool-group {color:#a4cabe;letter-spacing:.09em}
+.panel[open] {box-shadow:inset 3px 0 #85ccb5;border-radius:5px 12px 12px 5px}
+.panel[open] > summary,#welcome strong {color:#b6ecd8}
+.panel > summary:hover,.project-library > summary:hover {background:#314341}
+.stage-bar {background:#243336}
+.timeline-head h2 {color:#cbe9dc}
+
+#toolFinder {
+  width:min(1080px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;
+  padding:clamp(16px,2.2vw,28px);border:1px solid #afbaac;border-radius:18px;
+  background:#f3f0e7;color:#18352e;box-shadow:0 20px 90px #06141388;
+}
+#toolFinder::backdrop {background:#091716bd}
+#toolFinderTitle {margin:0;font-size:26px;letter-spacing:-.045em}
+#toolFinder #closeTools {background:transparent;border:1px solid #b4c2b8;color:#324f42}
+#toolQuery {
+  width:100%;margin:15px 0;padding:11px 13px;background:#fffef8;color:#17352f;
+  border:1px solid #98afa3;border-radius:8px;font:inherit;
+}
+#toolQuery::placeholder {color:#51685f}
+#toolGroups {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;align-items:start}
+#toolGroups section {min-width:0;padding-top:10px;border-top:3px solid #427968}
+#toolGroups section:nth-of-type(2) {border-color:#a26846}
+#toolGroups section:nth-of-type(3) {border-color:#536f92}
+#toolGroups section:nth-of-type(4) {border-color:#836283}
+#toolGroups h3 {font-size:14px;margin:0 0 8px}
+#toolGroups button {
+  display:flex;align-items:center;justify-content:space-between;gap:4px;text-align:left;
+  background:transparent;color:#29463b;border:1px solid transparent;
+  width:100%;min-height:34px;padding:5px 6px;border-radius:5px;font-size:13px;font-weight:550;
+}
+#toolGroups button:hover,#toolGroups button:focus-visible {background:#dce8dc;border-color:#adc4b6}
+#toolGroups small {color:#50675d;font-size:11px}
+#toolEmpty {color:#415b50}
+@media(max-width:850px){#toolGroups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+  .topbar {padding:8px;gap:6px}
+  .topbar #openTools {
+    position:fixed;bottom:max(8px,env(safe-area-inset-bottom));right:9px;z-index:12;
+    min-height:42px;padding:8px 14px;border:1px solid #9bd1b9;border-radius:24px;box-shadow:0 2px 8px #1115;
+  }
+  footer {padding-right:120px;min-height:56px;display:flex;align-items:center}
+  #toolFinder {width:96vw}
+  #toolGroups {gap:14px 9px}
+  #toolGroups button {min-height:42px;flex-wrap:wrap}
+}
+@media(max-width:390px){#toolGroups{grid-template-columns:1fr}}
+@media(pointer:coarse){#toolGroups button{min-height:44px}}

@@ -15,8 +15,8 @@ function seatControls(prop){
   $('standUp').hidden=!available || !seated || seated!==prop.id;
 }
 
-function seatingMotion(actor,prop,key,rising){
-  const rig=rigFor(actor.look),start=held(actor.frames,frameIndex);
+function seatingMotion(actor,prop,key,rising,scene=project,first=frameIndex,width=stageW){
+  const rig=rigFor(actor.look),start=held(actor.frames,first);
   const seat=seatTypes.get(prop.kind),leg=rig.thigh+rig.shin;
   const hipX=key.x+seat.offset*key.size,hipY=key.y+seat.cushion*key.size-4;
   const floor=key.y+seat.floor*key.size-14;
@@ -24,18 +24,18 @@ function seatingMotion(actor,prop,key,rising){
   const direction=rising?(start.seatDirection||1):(facingSign(start)||1);
   const standX=hipX+direction*.21*leg,standY=floor-(feet.ftR.y-stance.hipY);
   if(!rising && (floor-hipY<leg*.26 || floor-hipY>leg*.8 || standY<rig.torso+90 ||
-    Math.hypot(standX-start.hipX,standY-start.hipY)>4*stageW))return null;
-  const duration=Math.max(5,Math.round(project.fps*.92));
+    Math.hypot(standX-start.hipX,standY-start.hipY)>4*width))return null;
+  const duration=Math.max(5,Math.round(scene.fps*.92));
   const walk=rising || Math.hypot(standX-start.hipX,standY-start.hipY)<3
-    ?[{}]:walkingPoses(start,actor.look,standX,standY,project.fps);
+    ?[{}]:walkingPoses(start,actor.look,standX,standY,scene.fps);
   const base={...start,...walk.at(-1)},j=computeJoints(base,actor.look);
   const target=rising?{hipX:(j.ftL.x+j.ftR.x)/2,hipY:Math.min(j.ftL.y,j.ftR.y)-leg*.985}:
     {hipX,hipY};
   const rest=direction===1?{uaL:-38,faL:39,uaR:0,faR:122,headA:7,torsoA:169}:
     {uaR:38,faR:-39,uaL:0,faL:-122,headA:-7,torsoA:191};
   const fields=['uaL','faL','uaR','faR','headA','torsoA'];
-  const occupied=side=>project.props.some(p=>{
-    const k=attachmentAt(p,frameIndex);return k?.actor===actor.id && k.hand===side;
+  const occupied=side=>scene.props.some(p=>{
+    const k=attachmentAt(p,first);return k?.actor===actor.id && k.hand===side;
   });
   const free=fields.filter(f=>!f.endsWith('L')&&!f.endsWith('R')||!occupied(f.endsWith('L')?'left':'right'));
   const arrival=walk.length-1;

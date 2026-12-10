@@ -28,6 +28,21 @@ function drawScarf(c,look,dir,back){
     if(width){c.lineWidth=width;c.strokeStyle=col;c.stroke(p);}
     return p;
   };
+  if(style==='Dupatta'){
+    const fabric=look.trim || '#f5d699', border=look.coat || '#087975';
+    if(back){
+      path('M-53 -35 Q-72 -6 -65 35 Q-61 74 -84 120 Q-66 138 -40 145 Q-17 113 -16 57 L30 46 Q37 83 60 103 L81 90 Q62 58 63 16 Q63 -24 47 -43Z',fabric,3.5);
+      path('M-55 27 Q-49 81 -69 123 M53 32 Q51 64 69 91',null,3,'#31203945');
+      path('M-78 119 Q-61 132 -43 136',null,5,border);
+    }else{
+      path('M-62 24 Q-67 -16 -54 -48 Q-36 -78 1 -75 Q50 -73 61 -31 Q70 -3 59 37 L53 24 Q58 0 49 -19 Q37 -44 5 -52 Q-26 -48 -44 -29 Q-58 -10 -56 20Z',fabric,3.5);
+      path('M-58 2 Q-56 -34 -23 -49 Q-8 -56 5 -57 Q49 -46 57 -11',null,4,border);
+      path('M-57 24 Q-54 62 -71 99 L-53 112 Q-35 79 -38 58 Q-52 45 -57 24Z',fabric,3);
+      path('M-66 97 L-54 105',null,4,border);
+    }
+    c.restore();
+    return;
+  }
   const cloth=d=>{
     const p=path(d,'#fffdf6');
     if(style==='Shemagh'){

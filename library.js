@@ -165,10 +165,14 @@ function sceneTemplate(scene){
     const position=propTransform(first,first.frame,scene);
     const key={...stageKey(0,position.x,position.y),angle:position.angle,
       size:first.size,gripX:first.gripX,gripY:first.gripY};
+    if(prop.kind==='board')Object.assign(key,{letters:first.letters||0,boardText:first.boardText});
+    if(prop.kind==='lamp')key.lit=first.lit!==false;
+    if(prop.kind==='door')key.open=doorOpenness(first,first.frame);
     if(first.support)key.support={...first.support};
+    if(prop.kind==='bike')Object.assign(key,{reverse:first.reverse,wheel:position.wheel??first.wheel,crank:position.crank??first.crank});
     return {...prop,keys:[key]};
   });
-  const setup=structuredClone({stage,fps,bgColor,bgImage,scenery,bgBlur:scene.bgBlur,cupShelf,figures,props,
+  const setup=structuredClone({stage,fps,bgColor,bgImage,scenery,sceneStyle:scene.sceneStyle,bgBlur:scene.bgBlur,cupShelf,figures,props,
     camera,shots,frameFraming});
   if(scenery==='route18')setup.passingBus=false;
   // Retain the length of the last shot when the original poses are removed.
@@ -189,9 +193,9 @@ function refreshTemplateButtons(){
 templateList.onchange=refreshTemplateButtons;
 async function listTemplates(preferred=templateList.value){
   const keys=await libraryKeys(templatePrefix);
-  templateList.replaceChildren(new Option('Bus stop','bus'),
+  templateList.replaceChildren(new Option('Bus stop','bus'),new Option('Forest clearing','forest'),new Option('Evening living room','evening'),new Option('School classroom','classroom'),
     ...keys.map(key=>new Option(key.slice(templatePrefix.length),key)));
-  if(keys.includes(preferred))templateList.value=preferred;
+  if([...templateList.options].some(option=>option.value===preferred))templateList.value=preferred;
   refreshTemplateButtons();
 }
 $('templatePanel').ontoggle=()=>{
@@ -210,7 +214,7 @@ async function writeTemplate(key,setup){
 }
 $('templateSave').onclick=()=>libraryAction(async()=>{
   const name=$('templateName').value.trim() || project.name.trim() || 'Untitled';
-  if(name==='Bus stop')throw Error('Bus stop is built in. Choose a different template name.');
+  if(['Bus stop','Forest clearing','Evening living room','School classroom'].includes(name))throw Error(name+' is built in. Choose a different template name.');
   const key=templatePrefix+name;
   await writeTemplate(key,sceneTemplate(project));
   await listTemplates(key);
@@ -220,7 +224,7 @@ $('templateSave').onclick=()=>libraryAction(async()=>{
 $('templateStart').onclick=()=>libraryAction(async()=>{
   const key=templateList.value;
   const name=templateList.selectedOptions[0].text;
-  const setup=key==='bus'?sceneTemplate(upgrade(busStopDemo())):await libraryRecord(key);
+  const setup=key==='classroom'?classroomSetup():key==='evening'?eveningSetup():key==='forest'?forestSetup():key==='bus'?sceneTemplate(upgrade(busStopDemo())):await libraryRecord(key);
   if(!setup){await listTemplates();throw Error('This template is no longer available.');}
   if(playing)stop();
   const previous=historyEntry();
