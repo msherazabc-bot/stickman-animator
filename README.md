@@ -8,6 +8,8 @@
 
 Open **Welcome → Examples → First Lesson** to see Mina write “Good morning” while Jules takes his seat. Pause to change the chalkboard message. [Classroom walkthrough](#stage-a-lesson-in-school-classroom) · [Watch First Lesson](https://msherazabc-bot.github.io/stickman-animator/media/first-lesson.mp4)
 
+In **Welcome → Examples → Up the Tree**, click the lion or a wooden rung to replace or remove it. **Undo** restores the original character or prop. [Edit the forest scene](#climb-onto-the-branch-in-forest-clearing)
+
 Create animated scenes with editable characters, props, camera moves and dialogue. The hand-drawn character design is based on Agi’s sketch.
 
 ## See it in motion
@@ -15,8 +17,6 @@ Create animated scenes with editable characters, props, camera moves and dialogu
 [Watch Samir and Mina in *Shall we go?*](https://msherazabc-bot.github.io/stickman-animator/media/shall-we-go.mp4) · [Download the editable scene](https://raw.githubusercontent.com/msherazabc-bot/stickman-animator/main/media/shall-we-go.json)
 
 This 12-second conversation switches from Urdu to Hindi. Save the JSON file, then choose **Project → Open project** in the animator. The five spoken lines are embedded so you can play it without downloading a voice model. To write your own lines, see [Type a line and choose a voice](#type-a-line-and-choose-a-voice).
-
-![Mina and Jules exchange looks during The Funniest Interview.](media/github-demo.gif)
 
 [Watch the 18-second demo](https://msherazabc-bot.github.io/stickman-animator/media/stickman-animator.mp4) · [See the project gallery](media/gallery.png) · [Explore the editor](media/editor.png) · [Read the licence](LICENSE)
 
@@ -122,6 +122,15 @@ Open **Project gallery → Examples → The Hill Ride**. Mina rides upright whil
 ### Climb onto the branch in Forest clearing
 
 Open **Project gallery → Examples → Up the Tree** to see the finished eight-second scene. Jules climbs the ladder and steps sideways onto the branch. The larger lion walks to the foot of the tree, plants its paws and looks up at him. [Watch Up the Tree](media/up-the-tree.mp4)
+
+Click or tap the lion on the stage, even during playback, to open **Replace Lion from Cast**.
+
+- Choose **Remove** below the Cast choices to leave Jules climbing on his own. One **Undo** brings the lion back with its walk and final look up. The lion is still available in Cast.
+- To replace the lion, choose **Mina** or a character you saved to Cast. Press **Play** to see the replacement follow the lion’s route. **Undo** restores the original scene.
+
+**Cancel** closes the picker. You can also focus the stage and press **Enter** to open it for the selected character. Each scene keeps at least one character, so **Remove** is disabled for the last one.
+
+To edit the ladder, click or tap an exposed wooden rung. Playback pauses and **Edit Ladder** opens. Under **Replace with**, choose **Two-seat bench** and press **Replace** to put the bench on the same ground line. One **Undo** restores the ladder. To take it out entirely, click the rung again and choose **Remove**. **Undo** brings it back in its original position. Jules still performs his recorded climb after either edit. To move the ladder, drag the rung instead of tapping it.
 
 1. To make your own version, open **Find tools → Scene templates**, select **Forest clearing** and choose **New from template**. It opens paused on frame 1 with Jules, the lion and the ladder ready to place.
 2. Leave **Jules** selected. Grab a wooden rung and drag the ladder sideways along the path. Keep its feet on the ground and its top against the broad branch. You can also select **Ladder** in **Props** and use **Stage X → Set position**.

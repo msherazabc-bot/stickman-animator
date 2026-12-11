@@ -57,7 +57,7 @@ class Server(http.server.ThreadingHTTPServer):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--live', action='store_true', help='Test the deployed GitHub Pages site in fresh profiles.')
-    parser.add_argument('check', nargs='?', choices=['desktop','dictation','mobile'])
+    parser.add_argument('check', nargs='?', choices=['desktop','dictation','mobile','forest'])
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix='animator-package-', ignore_cleanup_errors=True) as temp:
         work = Path(temp)

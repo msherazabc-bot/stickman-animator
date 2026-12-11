@@ -441,7 +441,11 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
 /* Paper toolbar above the drawing desk. The ruler and track colours still
    identify the different sorts of cues in the scene. */
 #shotInsertDialog{width:min(30rem,94vw);max-height:92dvh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line-soft);border-radius:14px;padding:16px}
-#shotInsertDialog::backdrop{background:#091716bd}
+#shotInsertDialog::backdrop,#stageCast::backdrop,#stageProp::backdrop{background:#091716bd}
+#stageCast,#stageProp{box-sizing:border-box;width:min(22rem,92vw);max-height:84dvh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line-soft);border-radius:14px;padding:16px}
+#stageProp label{display:grid;gap:4px;margin:12px 0}
+#stageCastChoices{display:grid;gap:6px;margin:12px 0}
+#stageCastChoices button{text-align:left;overflow-wrap:anywhere}
 #shotInsertDialog summary{cursor:pointer}
 #shotIdea{margin:.35rem 0}
 #shotPlacement{max-width:100%}

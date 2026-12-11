@@ -78,6 +78,93 @@ $('castAdd').onclick=async()=>{
 };
 window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(castPrefix))refreshLibrary();});
 
+// Test the painted silhouette in back-to-front stacking order, ignoring the lion's faint shadow.
+const castHitCanvas=document.createElement('canvas');
+castHitCanvas.width=castHitCanvas.height=1;
+const castHit=castHitCanvas.getContext('2d',{willReadFrequently:true});
+function castActorAt(point){
+  for(let i=project.figures.length-1;i>=0;i--){
+    const actor=project.figures[i];
+    if(!actorOnStage(actor,frameIndex))continue;
+    castHit.resetTransform();castHit.clearRect(0,0,1,1);
+    castHit.translate(.5-point.x,.5-point.y);
+    drawFigure(castHit,speakingPose(actor,frameIndex),actor.color,1,1,visibleFace(actor,frameIndex),actor.look);
+    if(castHit.getImageData(0,0,1,1).data[3]>64)return actor;
+  }
+  return null;
+}
+
+function retargetCastFrames(actor,look){
+  const wasLion=actor.look?.species==='lion',isLion=look.species==='lion';
+  if(wasLion===isLion)return;
+  let stride=0;
+  for(const [i,p] of actor.frames.entries()){
+    if(isLion){
+      const j=computeJoints(p,actor.look);
+      const dx=i?p.hipX-actor.frames[i-1].hipX:0;
+      stride+=Math.abs(dx)/16;
+      p.hipY=Math.max(j.ftL.y,j.ftR.y)+7-66;
+      p.lionStride=stride;p.lionPace=Math.min(1,Math.abs(dx)*project.fps/133);p.lionLook=0;
+      continue;
+    }
+    // The lion's hip is measured from the paws. Put a human shoe on the
+    // same ground line, using the original walk phase and look-up timing.
+    const floor=p.hipY+66,pace=p.lionPace||0,phase=p.lionStride||0;
+    const dir=p.facing==='left'?-1:1,swing=Math.sin(phase)*pace*dir;
+    p.thL=-7+22*swing;p.thR=7-22*swing;
+    p.shL=-3+22*swing-20*dir*pace*Math.max(0,Math.cos(phase));
+    p.shR=3-22*swing-20*dir*pace*Math.max(0,-Math.cos(phase));
+    p.uaL=-12-18*swing;p.uaR=12+18*swing;p.faL=3-18*swing;p.faR=-3+18*swing;
+    p.headA=dir*(p.lionLook||0)*.55;
+    const feet=computeJoints(p,look);
+    p.hipY+=floor-7-Math.max(feet.ftL.y,feet.ftR.y);
+    delete p.lionStride;delete p.lionPace;delete p.lionLook;
+  }
+}
+
+function openStageCast(actor){
+  const dialog=$('stageCast'),choices=$('stageCastChoices');
+  if(dialog.open)return;
+  if(playing)stop();
+  $('stageCastHeading').textContent='Replace '+actor.name+' from Cast';
+  const remove=$('stageCastRemove');
+  remove.disabled=project.figures.length<=1;
+  remove.title=remove.disabled?'The scene needs at least one character.':'Remove '+actor.name+' from this scene';
+  remove.onclick=()=>{
+    dialog.close();
+    removeSceneFigure(actor);
+  };
+  choices.replaceChildren();
+  for(const template of castLibrary().values()){
+    const button=document.createElement('button');
+    button.type='button';button.textContent=template.name;
+    button.onclick=async()=>{
+      if(template.look.costume || template.look.outfit==='Custom'){
+        try{await prepareCostumes({figures:[template]});}
+        catch(e){if(dialog.open && choices.contains(button)){dialog.close();setStatus(e.message);}return;}
+      }
+      if(!dialog.open || !choices.contains(button))return;
+      dialog.close();
+      const index=project.figures.indexOf(actor);if(index<0)return;
+      pushUndo();
+      const oldName=actor.name;
+      retargetCastFrames(actor,template.look);
+      Object.assign(actor,{name:template.name,color:template.color,look:structuredClone(template.look),
+        speechVoice:template.speechVoice,speechLang:template.speechLang});
+      figIndex=index;rebuildFigureSel();refreshCast();renderAll();
+      setStatus('Replaced '+oldName+' with '+actor.name);
+    };
+    choices.append(button);
+  }
+  dialog.showModal();
+}
+$('stageCastCancel').onclick=()=>$('stageCast').close();
+canvas.addEventListener('keydown',e=>{
+  if(e.key==='Enter' && !recordingWebm && layers.fig && !shotAt(frameIndex)?.cutaway && actorOnStage(curFig(),frameIndex)){
+    e.preventDefault();openStageCast(curFig());
+  }
+});
+
 function waveMotion(){
   const beats=[[0,-14,-4],[5,-49,-153],[9,-55,-199],[13,-51,-150],[17,-54,-192],[21,-48,-157],[27,-14,-4]];
   return Array.from({length:28},(_,i)=>{

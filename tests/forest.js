@@ -19,7 +19,7 @@
     check(project.scenery==='forest' && sceneLength()===1 && project.figures[1].look.species==='lion','Fresh template has the forest, idle lion and standing climber');
     const ladder=currentProp(),base=ladder.keys[0],actor=curFig(),lion=project.figures[1];
     check(ladder.kind==='ladder' && !$('climbControls').hidden && $('climbLion').selectedOptions[0].text==='Lion','Ladder offers the lion and climb action');
-    const cam=cameraAt(0),r=canvas.getBoundingClientRect();
+    const cam=cameraAt(0);
     const silhouette=Object.assign(document.createElement('canvas'),{width:540,height:960});
     const ink=silhouette.getContext('2d');
     ink.translate(270,480);ink.scale(cam.camZoom,cam.camZoom);ink.translate(-270-cam.camX,-480-cam.camY);
@@ -31,8 +31,9 @@
     }
     const floor=480+(forestBranch.ground-480-cam.camY)*cam.camZoom;
     check(left>4&&right<536&&(right-left)/cam.camZoom>330&&Math.abs(lowest-floor)<3,'Larger lion fits from tail to muzzle with its paws on the path');
-    function point(type,x,y){
-      canvas.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:1,isPrimary:true,button:0,
+    function point(type,x,y,pointerType='mouse'){
+      const r=canvas.getBoundingClientRect(),cam=cameraAt(frameIndex);
+      canvas.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:1,isPrimary:true,button:0,pointerType,
         clientX:r.left+r.width*(.5+(x-stageW/2-cam.camX)*cam.camZoom/stageW),
         clientY:r.top+r.height*(.5+(y-stageH/2-cam.camY)*cam.camZoom/stageH)}));
     }
@@ -40,7 +41,7 @@
     const rungY=base.y-4*ladderRise,rungX=base.x+4*ladderRise*ladderLean;
     try{point('pointerdown',rungX,rungY);point('pointermove',rungX+38,rungY);point('pointerup',rungX+38,rungY);}
     finally{canvas.setPointerCapture=capture;}
-    const key=ladder.keys[0];check(Math.abs(key.x-base.x-38)<2,'Stage drag moves the ladder to a different branch position');
+    const key=ladder.keys[0];check(Math.abs(key.x-base.x-38)<2 && !$('stageProp').open,'Stage drag moves the ladder without opening the prop picker');
     const before=snapshot();$('climbBranch').click();
     const landed=frameIndex,end=sceneLength()-1;
     check(landed>50 && end>landed,'Generated climb finishes before the lion’s approach');
@@ -68,9 +69,88 @@
     check(addedLion.frames.some(p=>p.lionPace>.8),'Walk to animates the independently added lion');
     gotoFrame(0);$('figureSel').value='0';$('figureSel').dispatchEvent(new Event('change'));
     $('climbLion').value='';$('climbBranch').click();check(frameIndex>0,'A standard-size character climbs a newly added ladder');
+    $('castName').value='Forest guest';$('castName').onchange();$('castSave').click();
     await showGallery('examples');
     await [...$('galleryGrid').querySelectorAll('.scene-card')].find(b=>b.textContent.includes('Up the Tree')).onclick();stop();
     check(project.name==='Up the Tree' && sceneLength()===8*project.fps,'Gallery plays the eight-second finished example');
+    const original=snapshot(),originalScene=JSON.parse(original),source=originalScene.figures[1];
+    const body=source.frames[0],bodyY=body.hipY+66-66*lionScale;
+    const history=undoStack.length;
+    const demoLadder=originalScene.props[0].keys[0],rise=4*ladderRise*demoLadder.size;
+    const demoRung={x:demoLadder.x+rise*ladderLean,y:demoLadder.y-rise};
+    function tapRung(type='mouse'){
+      for(const event of ['pointerdown','pointerup'])point(event,demoRung.x,demoRung.y,type);
+    }
+    // Synthesized pointers cannot acquire the browser's physical pointer capture.
+    canvas.setPointerCapture=()=>{};
+    try{
+      gotoFrame(6);$('playBtn').click();tapRung('touch');
+      check(!playing && $('stageProp').open && $('stagePropHeading').textContent==='Edit Ladder','A tap on a painted rung pauses playback and opens Edit Ladder');
+      $('stagePropCancel').click();
+      check(snapshot()===original && undoStack.length===history,'Cancel leaves the original prop and history intact');
+      tapRung();
+      $('stagePropKind').value='bench';$('stagePropKind').dispatchEvent(new Event('change'));$('stagePropReplace').click();
+      const seatedBench=currentProp(),placed=seatedBench.keys[0];
+      check(seatedBench.kind==='bench' && project.props.length===1 && placed.x===demoLadder.x &&
+        placed.y+138*placed.size===demoLadder.y && placed.frame===demoLadder.frame && JSON.stringify(project.figures)===JSON.stringify(originalScene.figures),
+        'Replace swaps in a grounded two-seat bench and preserves both performances');
+      $('undoBtn').click();
+      check(snapshot()===original && frameIndex===6,'One Undo restores the ladder and playhead after Replace');
+      tapRung();$('stagePropRemove').click();
+      check(project.props.length===0 && undoStack.length===history+1 && JSON.stringify(project.figures)===JSON.stringify(originalScene.figures),
+        'Remove takes out only the clicked ladder');
+      $('undoBtn').click();check(snapshot()===original && frameIndex===6,'One Undo restores the removed ladder with its original placement');
+      $('redoBtn').click();check(project.props.length===0,'Redo takes the ladder out again');
+      $('undoBtn').click();gotoFrame(0);
+    }finally{canvas.setPointerCapture=capture;}
+    function tapLion(type='mouse'){
+      point('pointerdown',body.hipX,bodyY,type);point('pointerup',body.hipX,bodyY,type);
+    }
+    point('pointerdown',170,100);point('pointerup',170,100);
+    check(!$('stageCast').open,'Tapping empty scenery leaves the stage clear');
+    point('pointerdown',body.hipX,bodyY);point('pointermove',body.hipX+80,bodyY);point('pointerup',body.hipX+80,bodyY);
+    check(!$('stageCast').open,'Dragging across the lion does not open Cast');
+    tapLion('touch');check($('stageCast').open && $('stageCastHeading').textContent==='Replace Lion from Cast','Tapping the unselected lion opens its Cast choices');
+    $('stageCastCancel').click();
+    check(snapshot()===original && undoStack.length===history,'Cancel leaves scene and Undo untouched');
+    const lastFrame=sceneLength()-1,lastPose=source.frames[lastFrame];
+    gotoFrame(lastFrame);
+    $('playBtn').click();
+    const lionBodyY=lastPose.hipY+66-66*lionScale;
+    for(const type of ['pointerdown','pointerup'])point(type,lastPose.hipX,lionBodyY,'touch');
+    check(!playing && $('stageCast').open && !$('stageCastRemove').disabled && curFig().name==='Jules','Tapping the lion while Jules is selected offers Remove during playback');
+    $('stageCastRemove').click();
+    const withoutLion=snapshot();
+    check(!$('stageCast').open && project.figures.length===1 && JSON.stringify(curFig())===JSON.stringify(originalScene.figures[0]) &&
+      JSON.stringify(project.props)===JSON.stringify(originalScene.props) && frameIndex<sceneLength() && undoStack.length===history+1,
+      'Remove takes just the lion out of the scene as one edit and keeps the playhead in range');
+    canvas.focus();canvas.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+    check($('stageCastRemove').disabled && [...$('stageCastChoices').children].some(b=>b.textContent==='Lion'),'The last character is protected and Lion is still a Cast choice');
+    $('stageCastCancel').click();
+    $('undoBtn').click();
+    check(snapshot()===original && frameIndex===lastFrame,'One Undo restores the lion with every pose and returns to the clicked frame');
+    $('redoBtn').click();check(snapshot()===withoutLion,'Redo removes the same lion again');
+    $('undoBtn').click();gotoFrame(0);
+    $('playBtn').click();tapLion();
+    check(!playing && $('stageCast').open,'Clicking the lion during playback pauses on that frame');
+    [...$('stageCastChoices').children].find(b=>b.textContent==='Mina').click();
+    const mina=curFig();
+    check(!$('stageCast').open && project.figures.length===2 && mina.name==='Mina' && mina.id===source.id && undoStack.length===history+1,'One choice replaces the lion in place as one undoable edit');
+    check(JSON.stringify(project.figures[0])===JSON.stringify(originalScene.figures[0]) && JSON.stringify(project.props)===JSON.stringify(originalScene.props),'Jules and the ladder keep their complete tracks');
+    check(mina.frames.length===source.frames.length && mina.frames.every((p,i)=>{
+      const j=computeJoints(p,mina.look),s=source.frames[i];
+      return p.hipX===s.hipX && p.facing===s.facing && Math.abs(Math.max(j.ftL.y,j.ftR.y)+7-s.hipY-66)<.001;
+    }) && mina.frames.some(p=>Math.abs(p.thL+7)>5) && mina.frames.at(-1).headA>10,'Mina follows the original route, steps on the path and looks up');
+    const swapped=snapshot();
+    $('undoBtn').click();check(snapshot()===original,'Undo restores the original lion and its movement');
+    $('redoBtn').click();check(snapshot()===swapped,'Redo restores Mina');
+    await $('saveBtn').onclick();await $('loadBtn').onclick();
+    check(project.figures[1].name==='Mina' && JSON.stringify(project.figures[1].frames)===JSON.stringify(mina.frames),'Save (browser) and Load saved retain the replacement and her walk');
+    canvas.focus();canvas.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+    check($('stageCast').open && $('stageCastHeading').textContent==='Replace Jules from Cast','Enter on the stage targets the selected character');
+    [...$('stageCastChoices').children].find(b=>b.textContent==='Forest guest').click();
+    check(curFig().name==='Forest guest' && JSON.stringify(curFig().frames)===JSON.stringify(originalScene.figures[0].frames),'A browser-saved Cast character can take over Jules’s complete climb');
+    $('undoBtn').click();
     const surface=Object.assign(document.createElement('canvas'),{width:360,height:640});
     const film=sceneFilm(0,sceneLength()-1,project.fps),blob=await encodeTimedFilm(surface,film,true);
     const video=document.createElement('video'),url=URL.createObjectURL(blob);

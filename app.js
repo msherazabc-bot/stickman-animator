@@ -98,8 +98,8 @@ function snapshot() { return JSON.stringify(project); }
 function historyEntry(withPosition=false){
   return {data:snapshot(),draftId,...(withPosition?{frame:frameIndex,figure:figIndex}:{})};
 }
-function rememberUndo(){undoStack.push(historyEntry());if(undoStack.length>60)undoStack.shift();redoStack=[];}
-function pushUndo(){rememberUndo();markUnsaved();}
+function rememberUndo(withPosition=false){undoStack.push(historyEntry(withPosition));if(undoStack.length>60)undoStack.shift();redoStack=[];}
+function pushUndo(withPosition=false){rememberUndo(withPosition);markUnsaved();}
 function restore(entry){
   const next=upgrade(JSON.parse(entry.data));
   if(entry.draftId!==draftId){flushDraft();beginDraft(entry.draftId);}
@@ -396,23 +396,39 @@ function nearestJoint(p, J, touch=false) {
   });
   return best;
 }
+let stageTap=null;
+function movedOnStage(e,start){
+  return Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)>4;
+}
 canvas.addEventListener('pointerdown', e => {
-  if(playing || shotAt(frameIndex)?.cutaway || !layers.fig || e.button!==0 || drag || propDrag || (e.pointerType==='touch' && !e.isPrimary))return;
+  if(recordingWebm || shotAt(frameIndex)?.cutaway || !layers.fig || e.button!==0 || drag || propDrag || (e.pointerType==='touch' && !e.isPrimary))return;
   const p=canvasPos(e);
-  if(beginPropDrag(e,p) || !actorOnStage(curFig(),frameIndex))return;
+  const frontProp=stagePropAt(p,false,true),actor=frontProp?null:castActorAt(p);
+  const hit=frontProp||(!actor && stagePropAt(p,true,true));
+  const prop=hit?.prop;
+  stageTap=actor||prop?{actor,prop,pointer:e.pointerId,frame:frameIndex,clientX:e.clientX,clientY:e.clientY}:null;
+  if(playing){
+    if(stageTap)stop();
+    return;
+  }
+  if(beginPropDrag(e,p,hit) || !actorOnStage(curFig(),frameIndex))return;
   const pose = curPose(), J = editorJoints(curFig(),frameIndex);
   const joint = nearestJoint(p, J, e.pointerType==='touch');
   if (!joint) return;
   canvas.setPointerCapture(e.pointerId);
-  pushUndo(); editablePose();
-  drag = { pointer:e.pointerId, joint, start: p, pose: JSON.parse(JSON.stringify(pose)), pinL: pinnedFoot.L, pinR: pinnedFoot.R };
+  drag = { pointer:e.pointerId, joint, start: p, clientX:e.clientX,clientY:e.clientY,moved:false,pose: JSON.parse(JSON.stringify(pose)), pinL: pinnedFoot.L, pinR: pinnedFoot.R };
   if (joint === 'hip') {
     if (pinL && J.ftL) pinnedFoot.L = { x: J.ftL.x, y: J.ftL.y };
     if (pinR && J.ftR) pinnedFoot.R = { x: J.ftR.x, y: J.ftR.y };
   }
 });
 canvas.addEventListener('pointermove', e => {
+  if(stageTap?.pointer===e.pointerId && movedOnStage(e,stageTap))stageTap=null;
   if (!drag || e.pointerId!==drag.pointer) return;
+  if(!drag.moved){
+    if(!movedOnStage(e,drag))return;
+    pushUndo();editablePose();drag.moved=true;
+  }
   const p = canvasPos(e), pose = curPose(), orig = drag.pose;
   const dx = p.x - drag.start.x, dy = p.y - drag.start.y;
   const rig=rigFor(curFig().look);
@@ -463,12 +479,23 @@ canvas.addEventListener('pointermove', e => {
 });
 function finishJointDrag(e) {
   if (!drag || (e?.pointerId!=null && drag.pointer!==e.pointerId)) return;
+  const moved=drag.moved;
   drag = null;
   pinnedFoot = { L: null, R: null };
-  markUnsaved();
+  if(moved)markUnsaved();
   renderAll();
 }
-canvas.addEventListener('pointerup', finishJointDrag);
+canvas.addEventListener('pointerup',e=>{
+  finishJointDrag(e);
+  if(stageTap?.pointer!==e.pointerId)return;
+  const tap=stageTap;stageTap=null;
+  if(movedOnStage(e,tap) || frameIndex!==tap.frame || playing)return;
+  if(tap.prop && project.props?.includes(tap.prop))openStageProp(tap.prop);
+  else if(project.figures.includes(tap.actor))openStageCast(tap.actor);
+});
+for(const event of ['pointercancel','pointerleave','lostpointercapture'])canvas.addEventListener(event,e=>{
+  if(stageTap?.pointer===e.pointerId)stageTap=null;
+});
 canvas.addEventListener('lostpointercapture', finishJointDrag);
 
 // ---- playback ----
@@ -627,9 +654,23 @@ document.querySelectorAll('[data-preset]').forEach(btn => {
 $('pinLeft').onchange = e => { pinL = e.target.checked; };
 $('pinRight').onchange = e => { pinR = e.target.checked; };
 $('addFigureBtn').onclick = () => { pushUndo(); project.figures.push({ name: 'Stickman ' + (project.figures.length + 1), color: COLORS[project.figures.length % COLORS.length], frames: project.figures[0].frames.map(f => JSON.parse(JSON.stringify(f))) }); figIndex = project.figures.length - 1; rebuildFigureSel(); renderAll(); };
-$('delFigureBtn').onclick = () => { if (project.figures.length <= 1) return; pushUndo(); detachActorProps(curFig()); project.figures.splice(figIndex, 1); figIndex = 0; rebuildFigureSel(); renderAll(); };
+function removeSceneFigure(actor){
+  const figures=project.figures,index=figures.indexOf(actor);
+  if(index<0 || figures.length<=1)return;
+  if(playing)stop();
+  const selected=curFig();
+  pushUndo(true);
+  detachActorProps(actor);
+  figures.splice(index,1);
+  figIndex=Math.max(0,figures.indexOf(selected));
+  frameIndex=Math.min(frameIndex,sceneLength()-1);
+  rebuildFigureSel();renderAll();
+  setStatus('Removed '+actor.name+' from the scene');
+}
+$('delFigureBtn').onclick=()=>removeSceneFigure(curFig());
 $('figureSel').onchange = e => { figIndex = +e.target.value; rebuildFigureSel(); renderAll(); };
 function rebuildFigureSel() {
+  $('delFigureBtn').disabled=project.figures.length<=1;
   if($('reactionBeat').open)refreshBeatCast();
   refreshFollowActors();
   phraseSpeakers(project.captions[$('phrase').selectedIndex]?.speaker);

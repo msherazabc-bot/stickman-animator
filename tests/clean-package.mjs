@@ -196,7 +196,57 @@ async function mobile({open,call,evaluate}){
     pass('Touch gallery opens First Lesson and Find tools reaches Scene templates at '+width+' CSS pixels');
   }
 }
-const jobs={desktop,dictation,mobile,reopen};
+async function forest({open,call,evaluate}){
+  await open();
+  async function clickAt(x,y){
+    for(const type of ['mousePressed','mouseReleased'])
+      await call('Input.dispatchMouseEvent',{type,x,y,button:'left',clickCount:1});
+  }
+  async function click(element){
+    const coords=await evaluate(`(()=>{const e=${element};e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2];})()`);
+    await clickAt(...coords);
+  }
+  await click("$('welcomeGallery')");
+  const card="[...$('galleryGrid').querySelectorAll('.scene-card')].find(b=>b.textContent.includes('Up the Tree'))";
+  await until(()=>evaluate('Boolean('+card+')'),'forest gallery card');
+  await click(card);
+  await until(()=>evaluate("playing && project.name==='Up the Tree'"),'forest scene');
+  await click("$('stopBtn')");
+  const original=await evaluate('snapshot()');
+  async function pick(lion){
+    const coords=await action(evaluate,`
+      canvas.scrollIntoView({block:'center'});
+      const body=project.figures[1].frames[0],key=project.props[0].keys[0],rise=4*ladderRise*key.size;
+      const x=${lion?'body.hipX':'key.x+rise*ladderLean'};
+      const y=${lion?'body.hipY+66-66*lionScale':'key.y-rise'};
+      const r=canvas.getBoundingClientRect(),c=cameraAt(frameIndex);
+      return [r.left+r.width*(.5+(x-stageW/2-c.camX)*c.camZoom/stageW),
+              r.top+r.height*(.5+(y-stageH/2-c.camY)*c.camZoom/stageH)];`);
+    await clickAt(...coords);
+    assert(await evaluate(lion?"$('stageCast').open && $('stageCastHeading').textContent==='Replace Lion from Cast'":"$('stageProp').open && $('stagePropHeading').textContent==='Edit Ladder'"));
+  }
+  async function undo(label){
+    await click("$('undoBtn')");
+    assert.equal(await evaluate('snapshot()'),original,'Undo restores the complete original scene');
+    pass(label+' and Undo restores Up the Tree');
+  }
+  await pick(true);
+  await click("[...$('stageCastChoices').children].find(b=>b.textContent==='Mina')");
+  assert(await evaluate("project.figures[1].name==='Mina' && !project.figures[1].look.species"));
+  await undo('Replace Lion with Mina');
+  await pick(true);await click("$('stageCastRemove')");
+  assert(await evaluate("project.figures.length===1 && curFig().name==='Jules'"));
+  await undo('Remove Lion');
+  await pick(false);
+  await evaluate("$('stagePropKind').value='bench';$('stagePropKind').dispatchEvent(new Event('change'));true");
+  await click("$('stagePropReplace')");
+  assert(await evaluate("project.props.length===1 && currentProp().kind==='bench'"));
+  await undo('Replace Ladder with Two-seat bench');
+  await pick(false);await click("$('stagePropRemove')");
+  assert(await evaluate("project.props.length===0"));
+  await undo('Remove Ladder');
+}
+const jobs={desktop,dictation,mobile,reopen,forest};
 for(const [name,run] of Object.entries(jobs)){
   if(only && name!==only)continue;
   if(name==='reopen' && !await hasFile(jsonFile)){console.log('Reopen requires the saved desktop project');process.exitCode=1;continue;}

@@ -4,6 +4,7 @@ let propIndex = 0;
 const propImages = new WeakMap();
 const propNames = {board:'Chalkboard',schooldesk:'School desk',chalk:'Chalk',phone:'Phone', cup:'Coffee cup', envelope:'Envelope',notebook:'Notebook',bike:'Bicycle',ladder:'Ladder',door:'Door',lamp:'Floor lamp',bench:'Two-seat bench',chair:'Chair',desk:'Desk',table:'Table',sofa:'Sofa',bed:'Bed'};
 function stageOnlyProp(prop){return isFurniture(prop)||prop?.kind==='bike'||prop?.kind==='ladder'||prop?.kind==='door'||prop?.kind==='lamp';}
+function behindFigures(prop){return stageOnlyProp(prop) && !(prop.kind==='schooldesk' && prop.foreground);}
 let propDrag=null;
 const propHitPixel=document.createElement('canvas');
 propHitPixel.width=propHitPixel.height=1;
@@ -102,8 +103,7 @@ function drawProp(c,prop,key,frame,scene=project,preview=false,sample=null){
 }
 function drawProps(c,frame,preview=false,scene=project,furniture=false,sample=null) {
   for(const prop of scene.props||[]){
-    const behindActors=stageOnlyProp(prop) && !(prop.kind==='schooldesk' && prop.foreground);
-    if(behindActors!==furniture || hiddenInsideRoom(prop,scene,frame))continue;
+    if(behindFigures(prop)!==furniture || hiddenInsideRoom(prop,scene,frame))continue;
     const key=attachmentAt(prop,frame);if(!key)continue;
     const owner=key.hand!=='stage' && scene.figures.find(f=>f.id===key.actor);
     if(owner && !actorOnStage(owner,frame))continue;
@@ -111,11 +111,11 @@ function drawProps(c,frame,preview=false,scene=project,furniture=false,sample=nu
     drawProp(c,prop,moving?propDrag.placement:key,frame,scene,preview,sample);
   }
 }
-function stagePropAt(point,furniture=false){
+function stagePropAt(point,furniture=false,includeAttached=false){
   const props=project.props||[];
   for(let i=props.length-1;i>=0;i--){
     const prop=props[i],key=attachmentAt(prop,frameIndex);
-    if(stageOnlyProp(prop)!==furniture || hiddenInsideRoom(prop,project,frameIndex))continue;
+    if(behindFigures(prop)!==furniture || hiddenInsideRoom(prop,project,frameIndex))continue;
     if(!key)continue;
     const owner=key.hand!=='stage' && project.figures.find(f=>f.id===key.actor);
     if(owner && !actorOnStage(owner,frameIndex))continue;
@@ -124,13 +124,12 @@ function stagePropAt(point,furniture=false){
     const c=propHitContext;c.resetTransform();c.clearRect(0,0,1,1);
     c.translate(.5-point.x,.5-point.y);drawProp(c,prop,key,frameIndex);
     if(c.getImageData(0,0,1,1).data[3]<16)continue;
-    return key.hand==='stage'?{prop,key,index:i}:null;
+    return includeAttached || key.hand==='stage'?{prop,key,index:i}:null;
   }
   return null;
 }
-function beginPropDrag(e,point){
-    const hit=stagePropAt(point)||stagePropAt(point,true);
-    if(!hit)return false;
+function beginPropDrag(e,point,hit=stagePropAt(point,false,true)||stagePropAt(point,true,true)){
+    if(!hit || hit.key.hand!=='stage')return false;
     if(stageOnlyProp(hit.prop) && actorOnStage(curFig(),frameIndex) &&
       nearestJoint(point,editorJoints(curFig(),frameIndex)))return false;
     const {prop,key,index}=hit;
@@ -150,8 +149,7 @@ function previewPropDrag(e){
   if(playing || frameIndex!==d.frame || currentProp()!==d.prop || attachmentAt(d.prop,d.frame)!==d.key){
     endPropDrag(e,false);return;
   }
-  const distance=Math.hypot(e.clientX-d.clientX,e.clientY-d.clientY);
-  if(!d.moved && (distance===0 || (e.pointerType==='touch' && distance<3)))return;
+  if(!d.moved && !movedOnStage(e,d))return;
   const p=canvasPos(e);d.moved=true;
   d.placement.x=Math.round(d.origin.x+p.x-d.point.x);
   d.placement.y=Math.round(d.origin.y+p.y-d.point.y);
@@ -518,7 +516,59 @@ $('propDeleteKey').onclick=()=>{
   if(prop.keys.length===1)return setStatus('Use Remove prop to remove its final key');
   pushUndo();changePropKeys(prop,prop.keys.filter(k=>k.frame!==frameIndex),frameIndex);frameIndex=Math.min(frameIndex,sceneLength()-1);renderAll();
 };
-$('propDelete').onclick=()=>{if(currentProp()){pushUndo();if(isFurniture(currentProp()))detachFurniture(currentProp());project.props.splice(propIndex,1);frameIndex=Math.min(frameIndex,sceneLength()-1);renderAll();}};
+// Standing props use different origins (e.g. ladder feet, bicycle saddle, bench seat).
+const propFloorOffset={ladder:0,door:0,lamp:0,bike:bicycle.axle+bicycle.radius,
+  bench:138,chair:188,schooldesk:164,desk:208,table:208,sofa:183,bed:183};
+function replacementProp(source,kind){
+  const next={kind,name:propNames[kind],keys:[]};
+  if(isFurniture(next)){
+    next.id=crypto.randomUUID();
+    let n=1;
+    while(project.props.some(p=>p!==source && p.name===next.name))next.name=propNames[kind]+' '+(++n);
+  }
+  for(const old of source.keys){
+    const at=propTransform(old,old.frame);
+    const key={...stageKey(old.frame,at.x,at.y),size:old.size,angle:at.angle};
+    if(kind==='cup')Object.assign(key,cupHandle);
+    if(old.hand!=='stage' && !stageOnlyProp(next)){
+      Object.assign(key,{hand:old.hand,actor:old.actor,angle:old.angle,lockAngle:old.lockAngle,reach:old.reach});
+    }else if(old.support && !stageOnlyProp(next)){
+      const bottom=propFootprint(next,key).bottom;
+      key.support={...old.support,bottom};key.y+=old.support.bottom-bottom;
+    }else if(Object.hasOwn(propFloorOffset,source.kind) && Object.hasOwn(propFloorOffset,kind)){
+      const offset=(propFloorOffset[source.kind]-propFloorOffset[kind])*key.size;
+      key.x-=offset*Math.sin(key.angle*DEG);key.y+=offset*Math.cos(key.angle*DEG);
+    }
+    next.keys.push(key);
+  }
+  return next;
+}
+function editSceneProp(prop,kind){
+  const index=project.props?.indexOf(prop)??-1;
+  if(index<0 || kind===prop.kind)return;
+  if(playing)stop();
+  const next=kind?replacementProp(prop,kind):null;
+  pushUndo(true);
+  if(isFurniture(prop))detachFurniture(prop);
+  if(next)project.props[index]=next;
+  else project.props.splice(index,1);
+  propIndex=Math.max(0,Math.min(index,project.props.length-1));
+  frameIndex=Math.min(frameIndex,sceneLength()-1);
+  renderAll();setStatus(next?'Replaced '+prop.name+' with '+next.name:'Removed '+prop.name+' from the scene');
+}
+$('propDelete').onclick=()=>editSceneProp(currentProp());
+function openStageProp(prop){
+  const dialog=$('stageProp'),select=$('stagePropKind');
+  $('stagePropHeading').textContent='Edit '+prop.name;
+  select.replaceChildren(new Option('Choose a prop',''),...Array.from($('propKind').children,item=>item.cloneNode(true)));
+  for(const option of select.options)if(option.value===prop.kind)option.disabled=true;
+  select.value='';$('stagePropReplace').disabled=true;
+  select.onchange=()=>{$('stagePropReplace').disabled=!select.value;};
+  $('stagePropReplace').onclick=()=>{dialog.close();editSceneProp(prop,select.value);};
+  $('stagePropRemove').onclick=()=>{dialog.close();editSceneProp(prop);};
+  dialog.showModal();
+}
+$('stagePropCancel').onclick=()=>$('stageProp').close();
 $('propImport').onchange=async e=>{
   const file=e.target.files[0];if(!file)return;
   try{

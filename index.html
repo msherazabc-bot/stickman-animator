@@ -112,7 +112,7 @@
 <main class="app">
   <section class="stage-col">
     <div class="stage-frame" id="stageWrap">
-      <div id="stageSurface"><canvas title="Pause to drag a joint or a stage prop" tabindex="0" aria-label="Animation stage" id="stage" width="540" height="960"></canvas></div>
+      <div id="stageSurface"><canvas title="Click a character or prop to replace or remove it. Drag a joint or prop to move it." tabindex="0" aria-label="Animation stage. Click a character or prop to edit it. Press Enter to edit the selected character." id="stage" width="540" height="960"></canvas></div>
     </div>
     <div id="lesson" hidden>
       <div class="gallery-head"><strong id="lessonCount"></strong><button id="lessonExit">Exit tutorial</button></div>
@@ -514,6 +514,16 @@
 </section>
 
 <footer><span id="spacingHint" hidden></span> <span id="status" role="status">Ready</span></footer>
+<dialog id="stageProp" aria-labelledby="stagePropHeading">
+  <h2 id="stagePropHeading">Edit prop</h2>
+  <label>Replace with <select id="stagePropKind"></select></label>
+  <div class="row"><button id="stagePropReplace" type="button" class="primary" disabled>Replace</button><button id="stagePropRemove" type="button">Remove</button><button id="stagePropCancel" type="button">Cancel</button></div>
+</dialog>
+<dialog id="stageCast" aria-labelledby="stageCastHeading">
+  <h2 id="stageCastHeading">Replace from Cast</h2>
+  <div id="stageCastChoices"></div>
+  <div class="row"><button id="stageCastRemove" type="button">Remove</button><button id="stageCastCancel" type="button">Cancel</button></div>
+</dialog>
 <dialog id="rangeDialog" aria-labelledby="rangeHeading">
   <h2 id="rangeHeading">Edit range</h2>
   <p id="rangeSummary"></p>
