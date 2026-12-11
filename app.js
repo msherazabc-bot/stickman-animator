@@ -662,6 +662,7 @@ function removeSceneFigure(actor){
   pushUndo(true);
   detachActorProps(actor);
   figures.splice(index,1);
+  syncPodcastDialogue(project);
   figIndex=Math.max(0,figures.indexOf(selected));
   frameIndex=Math.min(frameIndex,sceneLength()-1);
   rebuildFigureSel();renderAll();

@@ -12,7 +12,7 @@ const toolSections = [
     ['Start from an idea', 'openScriptIdea', 'generate draft premise', 'dialog'],
     ['Record script', 'recordScript', 'microphone script take', 'dialog'],
     ['Speech to text', 'dictateScript', 'dictate dictation transcribe script'],
-    ['Scene templates', '#templatePanel > summary', 'reuse set forest clearing bus stop evening living room school classroom', 'advanced'],
+    ['Scene templates', '#templatePanel > summary', 'reuse set forest clearing bus stop evening living room school classroom podcast studio microphones', 'advanced'],
     ['Sequence', '#sequencePanel > summary', 'film join clips fade dissolve', 'advanced']
   ]],
   ['Characters & movement', [

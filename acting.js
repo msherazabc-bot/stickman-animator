@@ -15,6 +15,8 @@ const reactions={
   Embarrassed:{duration:1.56,mood:'Nervous'},
   Disbelief:{duration:1.31,mood:'Thinking'},
   Sarcasm:{duration:1.46,mood:'Thinking'},
+  'Brow lift':{duration:1,mood:'Thinking'},
+  'Small smile':{duration:1.2,mood:'Happy'},
   Point:{duration:1.28,mood:'Happy'},
   Chuckle:{duration:1.45,mood:'Laughing'}
 };
@@ -29,6 +31,21 @@ function reactionAt(actor,frame,face){
   const ramp=(a,b)=>easeInOut(Math.max(0,Math.min(1,(u-a)/(b-a))));
   const beat=(a,b,c,d)=>ramp(a,b)*(1-ramp(c,d));
   const strength=beat(0,.23,.68,1);
+  if(name==='Brow lift'||name==='Small smile'){
+    const shape=face.shape||expressionShape(expressionPreset('Neutral'),face.look.brow);
+    const direction=facingSign(poseAt(actor,frame))||Math.sign(face.look.x)||1;
+    if(name==='Brow lift'){
+      // Lift the brow nearest the other chair, clear of the trailing hair.
+      const brow=browShape('One raised',-1);
+      brow.forEach((value,i)=>{const key='b'+direction+i;shape[key]+=(value-shape[key])*strength;});
+    }else{
+      shape.smile+=(.72-shape.smile)*strength;
+      shape.eyes*=1-.09*strength;
+    }
+    face.motion={lean:0,tilt:direction*(name==='Brow lift'?-2:1.5)*strength,lift:0};
+    face.shape=shape;
+    return face;
+  }
   const isBeat=name==='Notice'||name==='Shoulder drop';
   const facing=facingSign(poseAt(actor,frame));
   const dir=isBeat?(Math.sign(face.look.x)||facing||1):(facing||Math.sign(face.look.x)||1);
@@ -123,7 +140,7 @@ function partnerResponse(name,fps){
     reaction.frames=Math.max(4,Math.round(fps*1.08));reaction.reply=true;
     return {delay:Math.max(1,Math.round(.7*fps)),reaction};
   }
-  const reply=({Notice:'Shoulder drop','Shoulder drop':'Listen',Listen:'Emphasise',Hesitate:'Listen',Emphasise:'Listen',Chuckle:'Chuckle',
+  const reply=({'Brow lift':'Small smile','Small smile':'Small smile',Notice:'Shoulder drop','Shoulder drop':'Listen',Listen:'Emphasise',Hesitate:'Listen',Emphasise:'Listen',Chuckle:'Chuckle',
     'Big laugh':'Big laugh','Lean back':'Disbelief',Shock:'Embarrassed',
     Embarrassed:'Listen',Disbelief:'Sarcasm',Sarcasm:'Disbelief',Point:'Shock'})[name];
   return {delay:Math.max(1,Math.round(fps*(name==='Big laugh' ? .86:.38))),reaction:reactionCue(reply,fps)};

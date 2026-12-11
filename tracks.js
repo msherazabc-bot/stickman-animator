@@ -188,6 +188,7 @@ function drawTracks() {
           b.onpointermove=null;b.onpointerup=null;
           if(moved && conflicts(items,item,start,end)){position(originalStart,originalEnd);setStatus('That range overlaps another block');return;}
           if(start!==originalStart || end!==originalEnd){pushUndo();if((effects||dialogue) && edge==='start')item.offset=Math.max(0,item.offset+(start-originalStart)/project.fps);Object.assign(item,{start,end});}
+          if(dialogue && (start!==originalStart || end!==originalEnd))syncPodcastDialogue(project);
           selectBlock(item,figure);
           if(!moved && (!figure||dialogue))play(item,false);
         };
@@ -197,7 +198,7 @@ function drawTracks() {
         e.preventDefault();
         const delta=e.key==='ArrowRight'?1:-1,start=item.start+delta,end=item.end+delta;
         if(start<0 || conflicts(items,item,start,end))return;
-        if(playing)stop();pushUndo();Object.assign(item,{start,end});selectBlock(item,figure);
+        if(playing)stop();pushUndo();Object.assign(item,{start,end});syncPodcastDialogue(project);selectBlock(item,figure);
         document.querySelector('.dialogue.selected')?.focus();
       };
       b.onclick=e=>{if(e.detail===0){selectBlock(item,figure);if(!figure||dialogue)play(item,false);}};
@@ -242,6 +243,7 @@ $('removeBlock').onclick=()=>{
   const list=[project.effects||[],project.captions,...project.figures.flatMap(f=>[f.dialogue||[],f.clips||[]])].find(items=>items.includes(selectedBlock));
   if(!list)return;
   stop();pushUndo();list.splice(list.indexOf(selectedBlock),1);selectedBlock=null;
+  if(project.figures.some(actor=>actor.dialogue===list))syncPodcastDialogue(project);
   frameIndex=Math.min(frameIndex,sceneLength()-1);refreshPhrases();renderAll();
 };
 $('applyAction').ondragstart=e=>e.dataTransfer.setData('application/x-stickman-action','selected');

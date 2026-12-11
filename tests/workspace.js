@@ -11,7 +11,9 @@
     if(!sessionStorage.getItem(key)){
       check(document.body.dataset.mode==='beginner','Beginner by default');
       await $('openGallery').onclick();
-      check(gallery.open && cards().length===galleryDemos.length && cards().every(c=>c.querySelector('img')?.src.startsWith('data:image/')),'All example cards have previews');
+      await Promise.all(cards().map(c=>c.querySelector('img').decode()));
+      check(gallery.open && cards().length===galleryDemos.length && cards().every(c=>c.querySelector('img').naturalWidth>0),'All example cards have previews');
+      check(card('Same Soup').nextElementSibling===card('Who Put Friday on the Flyer?'),'Podcast examples are adjacent');
       await card('The Funniest Interview').onclick();
       check(!gallery.open && playing && sceneLength()===288,'Gallery plays the new interview');
       stop();seekFrame(168);

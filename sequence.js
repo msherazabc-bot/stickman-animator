@@ -2,6 +2,8 @@
 
 const sequenceKey='sequence/current';
 const sequenceDemos={
+  podcast:{name:'Same Soup',build:sameSoupDemo,seconds:(sameSoupTakes.at(-1).cue.end+13)/24},
+  friday:{name:'Who Put Friday on the Flyer?',build:loadFridayEpisode,seconds:180,thumbnail:'media/friday-poster.jpg'},
   classroom:{name:'First Lesson',build:classroomDemoScene,seconds:8},
   evening:{name:'Welcome Home',build:eveningDemoScene,seconds:8},
   forest:{name:'Up the Tree',build:forestDemoScene,seconds:8},
@@ -204,7 +206,7 @@ $('filmFile').onchange=()=>filmAction(async()=>{
 });
 
 async function prepareSequenceScene(entry){
-  const scene=upgrade(entry.demo?sequenceDemos[entry.demo].build(entry.cupHeight):entry.scene);
+  const scene=upgrade(entry.demo?await sequenceDemos[entry.demo].build(entry.cupHeight):entry.scene);
   const prepared=await prepareProject(scene);
   const {voice,music,background,effect}=prepared;
   if(entry.demo)for(const actor of scene.figures)for(const line of actor.dialogue||[])bakeLine(line,effect(line.source));

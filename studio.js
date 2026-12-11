@@ -209,9 +209,10 @@ $('newBtn').onclick = async () => {
   rememberUndo(); await openProject({name:'Untitled',fps:12,bgColor:'#ffffff',figures:[{name:'Stickman',color:COLORS[0],frames:[standingPose()]}]});
 };
 // Each example is a new editable scene. Browser copies and film entries stay separate.
-for(const [button,demo] of Object.entries({interviewDemo:'interview',benchDemo:'bench',sampleBtn:'bus',phoneDemo:'phone',coffeeDemo:'coffee',handoverDemo:'handover',hillDemo:'hill',forestDemo:'forest',eveningDemo:'evening',classroomDemo:'classroom'})){
+for(const [button,demo] of Object.entries({interviewDemo:'interview',benchDemo:'bench',sampleBtn:'bus',phoneDemo:'phone',coffeeDemo:'coffee',handoverDemo:'handover',hillDemo:'hill',forestDemo:'forest',eveningDemo:'evening',classroomDemo:'classroom',podcastDemo:'podcast',fridayDemo:'friday'})){
   $(button).onclick=async()=>{
     try{
+      if(demo==='podcast'||demo==='friday')await effectContext().resume();
       const {scene,prepared}=await prepareSequenceScene({demo});
       rememberUndo();
       await openProject(scene,prepared);

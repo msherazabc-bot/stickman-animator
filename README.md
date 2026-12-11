@@ -148,6 +148,20 @@ Choose **Project gallery → Examples → Welcome Home** to watch the eight-seco
 3. To change the staging, **Undo** once. Choose **Front door**, **Sofa** or **Floor lamp** in **Props**, adjust **Stage X** and click **Set position**. Keep Jules to the left of the door and the sofa and lamp to its right. Select **Front door** and run the action again to fit the new positions.
 4. To change the lighting, move to a frame, select **Floor lamp**, then choose **Switch lamp off** or **Switch lamp on**. The setting holds until the next lamp key. Leave it on at the start when creating an entrance with the light reveal.
 
+### Record a conversation in Podcast studio
+
+1. Open **Find tools**, search for **podcast**, and choose **Scene templates**. Select **Podcast studio → New from template**. Mina and Jules sit back in inward-facing lounge chairs. A round walnut table sits between them, with a floor microphone beside each chair.
+2. Drag the tabletop to reposition it. Drag the base of either microphone stand to bring its microphone closer to its speaker. **Undo** restores the last placement. Click a speaker to replace them from Cast.
+3. Under **Dialogue & voice recording**, select **Mina** as **Speaker** and **American English** as **Language**. Type a line in **Dialogue text**, choose **Preview voice**, then **Add spoken line**. At the reply, select **Jules**, choose **British English** and a **Voice**, then add his line. Both accents support all four voice presets. For your own delivery, use **Record voice** or **Import line at playhead**.
+
+4. Leave **Automatic speaker cuts** checked in **Dialogue & voice recording**. The studio opens wide and holds that shot through the first speaker’s turn. Each change of speaker cuts to a close-up on the first frame of their line. Moving a reply on its dialogue row moves its cut too. To time the shots yourself, uncheck **Automatic speaker cuts** and move the cut handles on the **Shots** row. You can enable it in an older podcast project as well.
+
+5. **Automatic listener reactions** is beside the camera option. After the first speaker change, a reply ending in a question mark gives the previous speaker a **Brow lift**. Other replies give them a **Small smile**. The expression eases in during the line and relaxes afterward. Short or overlapping turns can skip a reaction. With automatic cuts on, longer replies give the listener time on camera. Uncheck **Automatic listener reactions** to use only your own facial cues.
+
+Open **Examples → Same Soup** to try it. Both chairs are in view for Mina’s opening question. The camera cuts to Jules on frame **39** for his British reply, then widens on frame **63** as Mina raises one brow. On frame **89** Mina begins “Tomato. Same soup, different vowels.” The camera catches Jules smiling from frame **110** while her voice continues. Click **Reaction · Mina** or **Reaction · Jules** on the **Shots** row, then press **Play** to watch that expression develop. The example includes speech, lip-sync and subtitles. Creating a new British line may download the speech model on first use. [Kokoro British English voices](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md)
+
+Choose **Welcome → Examples → Who Put Friday on the Flyer?**, beside **Same Soup**, to play the three-minute interview. Mina and Jules discuss practical AI use after a flyer gives the wrong day for a repair café. The example loads when you select it and includes both voices and captions. Choose **Pause** to edit, or select a shot on the **Shots** row and press **Play** to hear that part. Use **Project library → Save new copy** to keep your edit.
+
 ### Stage a lesson in School classroom
 
 Open **Project gallery → Examples → First Lesson** to see the eight-second example. Jules walks in from the corridor and sits at the front desk while Mina writes **Good morning**. The camera moves closer to the board after he sits so you can read her greeting. [Watch First Lesson](media/first-lesson.mp4)
@@ -258,6 +272,8 @@ Open **Project gallery → My projects → Manage** beneath a thumbnail. Enter a
 | Button | What to try |
 | --- | --- |
 | **Play First Lesson** | Change what Mina writes on the board while Jules takes his seat. [Watch the example](https://msherazabc-bot.github.io/stickman-animator/media/first-lesson.mp4) |
+| **Play Same Soup** | Hear Mina and Jules say “tomato” in American and British English. Watch the listener react as each speaker finishes. |
+| **Play Who Put Friday on the Flyer?** | Play or edit the full three-minute AI interview, with both voices, captions and camera cuts. |
 | **Play Welcome Home** | Open the front door, reveal the warm lamp light and sit on the sofa. [Watch the example](https://msherazabc-bot.github.io/stickman-animator/media/welcome-home.mp4) |
 | **Play Up the Tree** | Move the ladder and watch the lion look up as Jules reaches the branch. [Watch the example](https://msherazabc-bot.github.io/stickman-animator/media/up-the-tree.mp4) |
 | **Play The Hill Ride** | Compare Mina’s upright ride with Jules leaning into the hill. [Watch the example](https://msherazabc-bot.github.io/stickman-animator/media/the-hill-ride.mp4) |
@@ -502,6 +518,8 @@ In **Play phone pickup**, pause and step through the first second. The ring begi
 
 ## Type a line and choose a voice
 
+For English dialogue, **Auto** uses American English. Select **British English** explicitly for a British delivery. Mina and Hana use the Emma and Isabella voices for British English. Samir and Osaka use George and Fable. Changing **Language** or **Voice** applies to new lines for the selected speaker. Existing recordings keep their original sound.
+
 1. Open **Examples → Two Strangers, One Bench** and pause. The characters are **Samir** in the jubbah and **Osaka** in the kurta. Existing saved projects keep their original names.
 2. Go to an empty point on the speaker’s dialogue row. Try frame **1** for Samir. In **Sound & text → Dialogue & voice recording**, choose **Speaker**, **Language** and **Voice**. The female presets are **Mina · warm** and **Hana · bright**. The male presets are **Samir · warm** and **Osaka · bright**. All four work with any character. **Save to cast** keeps the language and voice.
 3. Enter up to 180 characters in **Dialogue text**. Try “Good morning, Osaka!” or “مرحبا يا صديقي”. **Auto** detects English, Arabic, common Urdu spellings, Hindi in Devanagari, Japanese kana and Chinese characters. For Japanese written solely in kanji, such as 東京駅, choose **Japanese · 日本語** explicitly. **Auto** reads shared Han characters as Mandarin. Use **Mandarin · 中文** for Mandarin and type one language per clip. The two spellings “Assalamu Alaikum” and “Wa Alaikum Salam” also use Arabic pronunciation. For other Arabic lines use Arabic script, with vowel marks where useful.
@@ -525,7 +543,7 @@ Select **Urdu · اردو** explicitly for short shared words such as “سلا�
 
 Generation runs in the browser. First use may download about 100–130 MB from jsDelivr and Hugging Face. Hindi, Japanese and Mandarin share a speech model. Switching languages or voice families can load another model or dictionary. Browser storage may cache these files. Your text stays on your device. If the download fails, check your connection and retry. You can also use **Record voice** or **Import line at playhead**.
 
-The male Arabic presets use the same [Kareem model](https://huggingface.co/rhasspy/piper-voices/tree/main/ar/ar_JO/kareem/medium) as the bench greetings at two pitches and speeds. The two female Arabic presets use the [Emirati female model](https://huggingface.co/vadimbelsky/arabic-emirati-female-piper) with different pitch and pace. English uses four speakers from [LibriTTS-R](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/libritts_r/medium), based on the [LibriTTS-R corpus](https://www.openslr.org/141/) by Koizumi and colleagues ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The example’s pre-recorded English lines keep their original Windows voices. Synthesis uses [eSpeak NG](https://github.com/echogarden-project/espeak-ng-emscripten) and [ONNX Runtime Web](https://github.com/microsoft/onnxruntime).
+The male Arabic presets use the same [Kareem model](https://huggingface.co/rhasspy/piper-voices/tree/main/ar/ar_JO/kareem/medium) as the bench greetings at two pitches and speeds. The two female Arabic presets use the [Emirati female model](https://huggingface.co/vadimbelsky/arabic-emirati-female-piper) with different pitch and pace. American English uses four speakers from [LibriTTS-R](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/libritts_r/medium), based on the [LibriTTS-R corpus](https://www.openslr.org/141/) by Koizumi and colleagues ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The example’s pre-recorded English lines keep their original Windows voices. Synthesis uses [eSpeak NG](https://github.com/echogarden-project/espeak-ng-emscripten) and [ONNX Runtime Web](https://github.com/microsoft/onnxruntime).
 
 Urdu uses [Fasih](https://huggingface.co/rhasspy/piper-voices/tree/main/ur/ur_PK/fasih/medium) for the two male presets and [Aegis](https://huggingface.co/rhasspy/piper-voices/tree/main/ur/ur_PK/aegis_female/medium) for the two female presets. Each pair varies the pace and pitch. Hindi uses four distinct voices from [Kokoro](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) with Hindi pronunciation from eSpeak NG.
 

@@ -73,7 +73,7 @@ for(const field of ['showDialogueSubs','subtitleNames']){
 }
 $('subtitleValue').onchange=e=>{
   if(!project.figures.some(f=>f.dialogue?.includes(selectedBlock)))return;
-  pushUndo();selectedBlock.subtitle=e.target.value.trim();renderAll();
+  pushUndo();selectedBlock.subtitle=e.target.value.trim();syncPodcastDialogue(project);renderAll();
 };
 $('saveSrt').onclick=()=>{
   const partial=$('subtitleScope').value==='range',range=partial?savedRange():{start:0,end:sceneLength()-1};

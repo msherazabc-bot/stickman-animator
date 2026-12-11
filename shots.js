@@ -7,7 +7,7 @@ function shotAt(frame,scene=project) {
 }
 // Presets frame an actor in stage coordinates. Keep the viewport inside the set
 // when the actor enters at an edge or walks out of frame.
-function frameSubject(pose,look,zoom,tracking,scene){
+function frameSubject(pose,look,zoom,tracking,scene,lookRoom=0){
   const [width,height]=PRESETS[scene.stage] || PRESETS['9:16'];
   const joints=computeJoints(pose,look),rig=rigFor(look);
   const top=joints.headC.y-rig.headR;
@@ -19,7 +19,7 @@ function frameSubject(pose,look,zoom,tracking,scene){
     const limit=Math.max(0,size*(1-1/zoom)/2);
     return Math.max(-limit,Math.min(limit,point-size/2));
   }
-  return {x:pan(tracking?pose.hipX:joints.headC.x,width),y:pan(centerY,height)};
+  return {x:pan(tracking?pose.hipX:joints.headC.x+lookRoom,width),y:pan(centerY,height)};
 }
 
 function clearCloseUpEdge(pan,actor,frame,zoom){
@@ -126,6 +126,7 @@ function splitShot(){
   project.shots??=[firstShot()];
   const current=shotAt(frameIndex);
   const next={...current,start:frameIndex,name:'Shot '+(project.shots.length+1)};
+  delete next.podcastCut;
   if (current.cutaway) next.cutaway = {...current.cutaway,offset:(current.cutaway.offset||0)+frameIndex-current.start};
   if(current.smart)next.smart=current.smart.slice(Math.min(frameIndex-current.start,current.smart.length-1));
   if(current.push){

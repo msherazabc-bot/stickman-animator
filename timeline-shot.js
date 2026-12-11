@@ -54,6 +54,7 @@ function sceneWithInsertedShot(source, shot, length) {
   const prior=shotAt(at,scene);
   if(at<length && prior.start!==at){
     const elapsed=at-prior.start,continuation={...prior,start:at};
+    delete continuation.podcastCut;
     if(prior.smart)continuation.smart=prior.smart.slice(Math.min(elapsed,prior.smart.length-1));
     if(prior.push)continuation.push={...prior.push,elapsed:(prior.push.elapsed||0)+elapsed};
     if(prior.cutaway)continuation.cutaway={...prior.cutaway,offset:(prior.cutaway.offset||0)+elapsed};

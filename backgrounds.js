@@ -4,7 +4,7 @@
 const backgroundLocations = new Map([
   ['interview','Interview studio'],['golden-park','Autumn park'],['meadow','Sunny park'],['front-door','Outside a house'],['lounge','Living room'],
   ['kitchen','Kitchen'],['study','Home office'],['beach','Beach'],
-  ['lake','Mountain lake'],['skyline','City at dusk'],['park-bench','Park bench'],['route18','Bus stop'],['hill-road','Hill road'],['forest','Forest clearing'],['evening','Evening living room'],['classroom','School classroom']
+  ['lake','Mountain lake'],['skyline','City at dusk'],['park-bench','Park bench'],['route18','Bus stop'],['hill-road','Hill road'],['forest','Forest clearing'],['evening','Evening living room'],['classroom','School classroom'],['podcast','Podcast studio']
 ]);
 
 // Usable spans exclude furniture details such as the plant and monitor stand.
@@ -23,6 +23,7 @@ function stageSurfaceFor(scene,w,h){
 
 function drawLocation(c,scene,frame,w,h){
   const id=scene.scenery;
+  if(id==='podcast')return drawPodcastRoom(c,w,h);
   if(id==='classroom')return drawClassroom(c,w,h);
   if(id==='evening')return drawEveningRoom(c,scene,frame,w,h);
   if(id==='forest')return drawForest(c,w,h);

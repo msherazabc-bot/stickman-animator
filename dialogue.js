@@ -70,6 +70,9 @@ function hasSceneAudio(){
   return !!(voice.buffer||music.buffer||project.effects?.length||project.figures.some(f=>f.dialogue?.length));
 }
 function refreshDialoguePanel(){
+  $('podcastCutsRow').hidden=project.scenery!=='podcast';
+  $('podcastCuts').checked=!!project.autoSpeakerCuts;
+  $('podcastReactions').checked=!!project.autoListenerReactions;
   const owner=project.figures.find(f=>f.dialogue?.includes(selectedBlock));
   syncSubtitles(owner);
   if(typeof showLineMix==='function')showLineMix(owner?selectedBlock:null);
@@ -79,6 +82,12 @@ function refreshDialoguePanel(){
   $('speechLang').value=curFig().speechLang||'auto';
   $('bakeLine').disabled=!owner;$('assignLine').disabled=!owner;
 }
+for(const [id,field] of [['podcastCuts','autoSpeakerCuts'],['podcastReactions','autoListenerReactions']])$(id).onchange=e=>{
+  const enabled=e.target.checked;
+  if(playing)stop();
+  pushUndo();project[field]=enabled;
+  syncPodcastDialogue(project);renderAll();
+};
 $('lineSpeaker').onchange=e=>{figIndex=+e.target.value;rebuildFigureSel();renderAll();};
 $('importLine').onchange=async e=>{
   const file=e.target.files[0];if(!file)return;
@@ -95,6 +104,7 @@ $('importLine').onchange=async e=>{
     (scene.dialogueAssets??={})[source]=asset;
     const line={name,subtitle:$('lineText').value.trim(),source,start,end,offset:0,volume:1};
     (actor.dialogue??=[]).push(line);selectedBlock=line;
+    syncPodcastDialogue(scene);
     figIndex=project.figures.indexOf(actor);rebuildFigureSel();gotoFrame(start);
     setStatus('Line placed · choose Bake line lip-sync');
   }catch(error){setStatus('Could not load dialogue: '+error.message);}
@@ -110,5 +120,5 @@ $('assignLine').onclick=()=>{
   if(!owner||owner===actor)return;
   if(conflicts(actor.dialogue||[],null,line.start,line.end))return setStatus('This speaker already has a line at that time');
   if(playing)stop();pushUndo();owner.dialogue.splice(owner.dialogue.indexOf(line),1);
-  (actor.dialogue??=[]).push(line);renderAll();
+  (actor.dialogue??=[]).push(line);syncPodcastDialogue(project);renderAll();
 };

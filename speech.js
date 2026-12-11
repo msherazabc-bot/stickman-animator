@@ -34,8 +34,8 @@ function speechThread(){
   let engine,session,model;
   const kokoro=kokoroSpeech();
   // Restore punctuation after phonemization so pauses and questions survive.
-  function southAsianPhones(text,lang){
-    engine.set_voice(lang);
+  function espeakPhones(text,lang){
+    engine.set_voice(lang.toLowerCase());
     const parts=text.normalize('NFC').replace(/[۔।॥]/g,'.').replace(/،/g,',').replace(/؟/g,'?').replace(/؛/g,';').split(/([,.!?:;]+)/);
     const merged={ 'aɪ':'I','aʊ':'W','eɪ':'A','oʊ':'O','əʊ':'Q','ɔɪ':'Y','dz':'ʣ','dʒ':'ʤ','ts':'ʦ','tʃ':'ʧ' };
     return parts.map((piece,i)=>{
@@ -67,14 +67,14 @@ function speechThread(){
         model=plan.model;
       }
       if(model==='kokoro'){
-        const hindi=lang==='hi'?southAsianPhones(text,lang):null;
-        const clip=await kokoro({session,files,style:plan.style,profile,lang,text,ids,script,hindi});
+        const phonemes=lang==='hi'||lang==='en-GB'?espeakPhones(text,lang):null;
+        const clip=await kokoro({session,files,style:plan.style,profile,lang,text,ids,script,phonemes});
         postMessage(clip,[clip.samples.buffer]);return;
       }
       const bright=['osaka','hana'].includes(profile),arabic=lang==='ar';
       if(lang!=='ur')engine.set_voice(arabic?'ar':'en-us');
       const words=arabic?text.toLowerCase().replace(/[^a-z]/g,''):'';
-      const ipa=lang==='ur'?southAsianPhones(text,lang):words==='assalamualaikum'?'ʔassalˈaːmu ʕalˈaikum':
+      const ipa=lang==='ur'?espeakPhones(text,lang):words==='assalamualaikum'?'ʔassalˈaːmu ʕalˈaikum':
         words==='waalaikumsalam'?'waʕalˈaikum salˈaːm':
         engine.synthesize_and_get_phonemes(text,()=>0).trim().replaceAll('_','').replace(/\s+/g,' ');
       const tokens=[...ids['^'],...ids['_']];
@@ -191,6 +191,7 @@ async function typedLine(preview){
     bakeLine(line,buffer);pushUndo();actor.speechVoice=profile;actor.speechLang=choice;
     buffer.asset=asset.data;effectBuffers.set(source,buffer);
     (scene.dialogueAssets??={})[source]=asset;(actor.dialogue??=[]).push(line);
+    syncPodcastDialogue(scene);
     selectedBlock=line;gotoFrame(start);
     speechHint.textContent='Added to '+actor.name+' · frames '+(start+1)+'–'+(end+1)+' · lip-sync ready';
   }catch(error){

@@ -44,6 +44,22 @@ const speechFiles={
     "https://cdn.jsdelivr.net/npm/pinyin-pro@3.29.5/dist/index.js",
     "a488173470768ace074c3c4fffbb880e83523b3aa9598a8147c930e7f2d5c7dc"
   ],
+  "bf_emma": [
+    "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices/bf_emma.bin",
+    "669fe0647f9dd04fcab92f1439a40eeb4c8b4ab1f82e4996fe3d918ce4a63b73"
+  ],
+  "bf_isabella": [
+    "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices/bf_isabella.bin",
+    "3754352c4aaa46d17f27654ab7518d65b62ad6163a0f55a5f4330c2da2c4e94f"
+  ],
+  "bm_george": [
+    "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices/bm_george.bin",
+    "c4b235a4c1f2cd3b939fed08b899ce9385638b763f7b73a59616c4fc9bd6c9bc"
+  ],
+  "bm_fable": [
+    "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices/bm_fable.bin",
+    "f889083196807b4adb15e9204252165f503b8d33d3982e681c52443c49d798f1"
+  ],
   "jf_alpha": [
     "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices/jf_alpha.bin",
     "56b479360aad9f367aeb8cef908f9201cf48b4555e488c5f4590c9dfcd978bb6"

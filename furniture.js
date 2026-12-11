@@ -2,7 +2,7 @@
 
 // Furniture positions are measured at the centre of the seat or worktop.
 const furnitureTypes=new Map([
-  ['board',{x:270,y:340}],['schooldesk',{x:350,y:630,span:[-106,106],spot:18}],
+  ['armchair',{x:151,y:700}],['board',{x:270,y:340}],['schooldesk',{x:350,y:630,span:[-106,106],spot:18}],
   ['bench',{x:270,y:630}],['chair',{x:151,y:655}],['desk',{x:390,y:635,span:[-132,-3],spot:-53}],
   ['table',{x:298,y:635,span:[-157,157],spot:39}],
   ['sofa',{x:246,y:656}],['bed',{x:270,y:650}]
@@ -36,6 +36,14 @@ function paintFurniture(c,kind){
     }
     rect(-222,3,444,25,'#693c30',6);rect(-222,1,444,14,'#db8043',5);
     rect(-220,1,440,5,'#ffd28a',3);
+  }else if(kind==='armchair'){
+    for(const x of [-78,68])rect(x,65,13,63,'#4b423d',4);
+    rect(-108,-116,162,166,'#414e54',28);
+    rect(-101,-111,148,151,'#667b7f',24);
+    rect(-85,-96,115,119,'#71878a',22);
+    rect(-98,-3,192,82,'#495b60',23);
+    rect(-83,-9,165,34,'#8ca0a0',15);
+    rect(-111,-42,43,103,'#60777c',18);rect(65,-34,35,93,'#5a7075',15);
   }else if(kind==='chair'){
     legs(60,74,188,edge);
     for(const x of [-68,-24])rect(x,-149,15,232,oak,6);
@@ -81,7 +89,7 @@ function furnitureSurfaces(scene,frame){
   for(const prop of scene.props||[]){
     const type=furnitureTypes.get(prop.kind),key=attachmentAt(prop,frame);
     if(!type?.span || !key)continue;
-    const [l,r]=type.span;
+    const [l,r]=prop.kind==='table' && prop.profile==='round'?[-99,99]:type.span;
     surfaces.push({id:prop.id,name:prop.kind==='schooldesk'?'school desk':prop.kind,label:prop.name,origin:key,
       left:key.x+l*key.size,right:key.x+r*key.size,x:key.x+type.spot*key.size,y:key.y});
   }

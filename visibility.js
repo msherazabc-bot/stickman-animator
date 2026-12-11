@@ -14,6 +14,7 @@ function writeVisibility(visible){
   pushUndo();
   actor.visibility=cues.filter(cue=>cue.frame!==frameIndex)
     .concat({frame:frameIndex,visible}).sort((a,b)=>a.frame-b.frame);
+  syncPodcastDialogue(project);
   renderAll();
 }
 function refreshVisibility(){
@@ -43,5 +44,6 @@ $('removeVisibility').onclick=()=>{
   const actor=curFig(),i=actor.visibility?.findIndex(cue=>cue.frame===frameIndex);
   if(i==null||i<0)return;
   pushUndo();actor.visibility.splice(i,1);
+  syncPodcastDialogue(project);
   frameIndex=Math.min(frameIndex,sceneLength()-1);renderAll();
 };

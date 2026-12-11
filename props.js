@@ -2,9 +2,13 @@
 
 let propIndex = 0;
 const propImages = new WeakMap();
-const propNames = {board:'Chalkboard',schooldesk:'School desk',chalk:'Chalk',phone:'Phone', cup:'Coffee cup', envelope:'Envelope',notebook:'Notebook',bike:'Bicycle',ladder:'Ladder',door:'Door',lamp:'Floor lamp',bench:'Two-seat bench',chair:'Chair',desk:'Desk',table:'Table',sofa:'Sofa',bed:'Bed'};
-function stageOnlyProp(prop){return isFurniture(prop)||prop?.kind==='bike'||prop?.kind==='ladder'||prop?.kind==='door'||prop?.kind==='lamp';}
-function behindFigures(prop){return stageOnlyProp(prop) && !(prop.kind==='schooldesk' && prop.foreground);}
+const propNames = {armchair:'Armchair',boomMic:'Boom microphone',board:'Chalkboard',schooldesk:'School desk',chalk:'Chalk',phone:'Phone', cup:'Coffee cup', envelope:'Envelope',notebook:'Notebook',bike:'Bicycle',ladder:'Ladder',door:'Door',lamp:'Floor lamp',bench:'Two-seat bench',chair:'Chair',desk:'Desk',table:'Table',sofa:'Sofa',bed:'Bed'};
+function stageOnlyProp(prop){return isFurniture(prop)||prop?.kind==='boomMic'||prop?.kind==='bike'||prop?.kind==='ladder'||prop?.kind==='door'||prop?.kind==='lamp';}
+function behindFigures(prop){
+  if(prop.kind==='boomMic' && prop.mount==='floor')return false;
+  return stageOnlyProp(prop) && !(prop.kind==='schooldesk' && prop.foreground);
+}
+function splitArmchair(prop){return prop.kind==='armchair' && prop.profile==='lounge';}
 let propDrag=null;
 const propHitPixel=document.createElement('canvas');
 propHitPixel.width=propHitPixel.height=1;
@@ -63,6 +67,10 @@ function loadPropImage(prop,refreshEditor=true) {
   return img;
 }
 function paintProp(c,prop) {
+  if(prop.kind==='boomMic' && prop.mount==='floor')return drawStudioMicStand(c);
+  if(prop.kind==='table' && prop.profile==='round')return drawStudioTable(c);
+  if(splitArmchair(prop))return drawStudioChair(c,false);
+  if(prop.kind==='boomMic')return drawBoomMic(c);
   if(prop.kind==='chalk')return drawChalk(c);
   if(prop.kind==='ladder')return drawForestLadder(c);
   if(isFurniture(prop))return paintFurniture(c,prop.kind);
@@ -90,11 +98,12 @@ function paintProp(c,prop) {
     c.beginPath();c.moveTo(-24,-14);c.lineTo(0,2);c.lineTo(24,-14);c.stroke();
   }
 }
-function drawProp(c,prop,key,frame,scene=project,preview=false,sample=null){
+function drawProp(c,prop,key,frame,scene=project,preview=false,sample=null,nearArm=false){
   const t=propTransform(key,frame,scene,preview,sample);
   c.save();c.translate(t.x,t.y);c.rotate(t.angle*DEG);c.scale(key.size,key.size);
   c.translate(-key.gripX,-key.gripY);if(prop.mirror)c.scale(-1,1);
-  if(prop.kind==='bike'){c.scale(key.reverse?-1:1,1);drawBicycle(c,prop.paint,t.wheel??key.wheel??0,t.crank??key.crank??0);}
+  if(nearArm)drawStudioChair(c,true);
+  else if(prop.kind==='bike'){c.scale(key.reverse?-1:1,1);drawBicycle(c,prop.paint,t.wheel??key.wheel??0,t.crank??key.crank??0);}
   else if(prop.kind==='board')drawChalkboard(c,boardLetters(prop,key,sample?.position??frame),key.boardText);
   else if(prop.kind==='door')drawEveningDoor(c,key,sample?.position??frame,scene);
   else if(prop.kind==='lamp')drawRoomLamp(c,key.lit!==false);
@@ -103,26 +112,28 @@ function drawProp(c,prop,key,frame,scene=project,preview=false,sample=null){
 }
 function drawProps(c,frame,preview=false,scene=project,furniture=false,sample=null) {
   for(const prop of scene.props||[]){
-    if(behindFigures(prop)!==furniture || hiddenInsideRoom(prop,scene,frame))continue;
+    const nearArm=!furniture && splitArmchair(prop);
+    if((!nearArm && behindFigures(prop)!==furniture) || hiddenInsideRoom(prop,scene,frame))continue;
     const key=attachmentAt(prop,frame);if(!key)continue;
     const owner=key.hand!=='stage' && scene.figures.find(f=>f.id===key.actor);
     if(owner && !actorOnStage(owner,frame))continue;
     const moving=preview && propDrag?.prop===prop && propDrag.frame===frame;
-    drawProp(c,prop,moving?propDrag.placement:key,frame,scene,preview,sample);
+    drawProp(c,prop,moving?propDrag.placement:key,frame,scene,preview,sample,nearArm);
   }
 }
 function stagePropAt(point,furniture=false,includeAttached=false){
   const props=project.props||[];
   for(let i=props.length-1;i>=0;i--){
     const prop=props[i],key=attachmentAt(prop,frameIndex);
-    if(behindFigures(prop)!==furniture || hiddenInsideRoom(prop,project,frameIndex))continue;
+    const nearArm=!furniture && splitArmchair(prop);
+    if((!nearArm && behindFigures(prop)!==furniture) || hiddenInsideRoom(prop,project,frameIndex))continue;
     if(!key)continue;
     const owner=key.hand!=='stage' && project.figures.find(f=>f.id===key.actor);
     if(owner && !actorOnStage(owner,frameIndex))continue;
     // Sample the rendered artwork so transparent PNG margins and rotated grips
     // have the same hit area as the object on the stage.
     const c=propHitContext;c.resetTransform();c.clearRect(0,0,1,1);
-    c.translate(.5-point.x,.5-point.y);drawProp(c,prop,key,frameIndex);
+    c.translate(.5-point.x,.5-point.y);drawProp(c,prop,key,frameIndex,project,false,null,nearArm);
     if(c.getImageData(0,0,1,1).data[3]<16)continue;
     return includeAttached || key.hand==='stage'?{prop,key,index:i}:null;
   }
@@ -130,7 +141,7 @@ function stagePropAt(point,furniture=false,includeAttached=false){
 }
 function beginPropDrag(e,point,hit=stagePropAt(point,false,true)||stagePropAt(point,true,true)){
     if(!hit || hit.key.hand!=='stage')return false;
-    if(stageOnlyProp(hit.prop) && actorOnStage(curFig(),frameIndex) &&
+    if(behindFigures(hit.prop) && actorOnStage(curFig(),frameIndex) &&
       nearestJoint(point,editorJoints(curFig(),frameIndex)))return false;
     const {prop,key,index}=hit;
     if(key.cyclist)return false;
@@ -518,7 +529,7 @@ $('propDeleteKey').onclick=()=>{
 };
 // Standing props use different origins (e.g. ladder feet, bicycle saddle, bench seat).
 const propFloorOffset={ladder:0,door:0,lamp:0,bike:bicycle.axle+bicycle.radius,
-  bench:138,chair:188,schooldesk:164,desk:208,table:208,sofa:183,bed:183};
+  armchair:128,bench:138,chair:188,schooldesk:164,desk:208,table:208,sofa:183,bed:183};
 function replacementProp(source,kind){
   const next={kind,name:propNames[kind],keys:[]};
   if(isFurniture(next)){
@@ -536,7 +547,8 @@ function replacementProp(source,kind){
       const bottom=propFootprint(next,key).bottom;
       key.support={...old.support,bottom};key.y+=old.support.bottom-bottom;
     }else if(Object.hasOwn(propFloorOffset,source.kind) && Object.hasOwn(propFloorOffset,kind)){
-      const offset=(propFloorOffset[source.kind]-propFloorOffset[kind])*key.size;
+      const sourceFloor=source.kind==='table' && source.profile==='round'?133:propFloorOffset[source.kind];
+      const offset=(sourceFloor-propFloorOffset[kind])*key.size;
       key.x-=offset*Math.sin(key.angle*DEG);key.y+=offset*Math.cos(key.angle*DEG);
     }
     next.keys.push(key);

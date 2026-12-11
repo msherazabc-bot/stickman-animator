@@ -3,7 +3,7 @@
 // Chair and sofa positions are in furniture-local units. The top of the
 // cushion supports the hip, and the shoe soles meet the furniture's baseline.
 const seatTypes=new Map([
-  ['bench',{cushion:4,floor:138,offset:0}],['chair',{cushion:65,floor:188,offset:26}],
+  ['armchair',{cushion:0,floor:128,offset:0}],['bench',{cushion:4,floor:138,offset:0}],['chair',{cushion:65,floor:188,offset:26}],
   ['sofa',{cushion:65,floor:183,offset:18}]
 ]);
 
@@ -18,7 +18,8 @@ function seatControls(prop){
 function seatingMotion(actor,prop,key,rising,scene=project,first=frameIndex,width=stageW){
   const rig=rigFor(actor.look),start=held(actor.frames,first);
   const seat=seatTypes.get(prop.kind),leg=rig.thigh+rig.shin;
-  const hipX=key.x+seat.offset*key.size,hipY=key.y+seat.cushion*key.size-4;
+  const offset=splitArmchair(prop)?(prop.mirror?25:-25):seat.offset;
+  const hipX=key.x+offset*key.size,hipY=key.y+seat.cushion*key.size-4;
   const floor=key.y+seat.floor*key.size-14;
   const stance=standingPose(),feet=computeJoints(stance,actor.look);
   const direction=rising?(start.seatDirection||1):(facingSign(start)||1);

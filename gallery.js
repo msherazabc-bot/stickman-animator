@@ -2,7 +2,7 @@
 
 const gallery=$('projectGallery'),galleryGrid=$('galleryGrid');
 const galleryDemos=[
-  ['classroom','classroomDemo',180],['evening','eveningDemo',177],['forest','forestDemo',110],['hill','hillDemo',62],
+  ['classroom','classroomDemo',180],['podcast','podcastDemo',12],['friday','fridayDemo'],['evening','eveningDemo',177],['forest','forestDemo',110],['hill','hillDemo',62],
   ['interview','interviewDemo',26],['bench','benchDemo',327],['coffee','coffeeDemo',57],
   ['phone','phoneDemo',35],['bus','sampleBtn',64],['handover','handoverDemo',42]
 ];
@@ -23,6 +23,7 @@ try{firstMode=localStorage.getItem(modeKey)||firstMode;}catch{}
 editorMode(firstMode);
 
 function exampleStill(id,frame){
+  if(sequenceDemos[id].thumbnail)return sequenceDemos[id];
   if(!galleryStills.has(id)){
     const scene=upgrade(sequenceDemos[id].build()),[width,height]=PRESETS[scene.stage];
     const still=document.createElement('canvas'),scale=440/Math.max(width,height);

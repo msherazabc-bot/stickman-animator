@@ -31,12 +31,12 @@
         'Saving during the lift preserves the project, playhead and named copy');
       check(list.value===templatePrefix+name && !$('templateRemove').hidden,'Custom template appears in the library');
       $('templateName').value=name;await click('templateSave');
-      check($('status').textContent.includes('taken') && list.length===5,'Duplicate names cannot overwrite a template');
+      check($('status').textContent.includes('taken') && list.length===6,'Duplicate names cannot overwrite a template');
       sessionStorage.setItem('templateChecks',JSON.stringify(checks));location.reload();return;
     }
     checks.push(...JSON.parse(sessionStorage.getItem('templateChecks')));
     list.value=templatePrefix+name;list.onchange();
-    check(list.selectedIndex===4,'Saved template survives reloading the editor');
+    check(list.selectedIndex===5,'Saved template survives reloading the editor');
     await click('libraryOpen');
     const source=project;
     const cameras=Array.from({length:96},(_,i)=>cameraAt(i,source));
@@ -85,7 +85,7 @@
       shotAt(0).follow.actor===curFig().id,'Imported background, PNG placement and actor tracking survive reuse');
     const confirmBefore=window.confirm;
     try{window.confirm=()=>true;await click('templateRemove');}finally{window.confirm=confirmBefore;}
-    check(list.length===5 && project.bgImage===png && $('templateRemove').hidden,'Removing a template leaves its working scene and built-in option intact');
+    check(list.length===6 && project.bgImage===png && $('templateRemove').hidden,'Removing a template leaves its working scene and built-in option intact');
     await fetch('/report',{method:'POST',body:JSON.stringify({ok:true,checks,inspection:sheet.toDataURL().split(',')[1]})});
   }catch(error){
     await fetch('/report',{method:'POST',body:JSON.stringify({ok:false,checks,error:String(error.stack||error),status:$('status').textContent})});

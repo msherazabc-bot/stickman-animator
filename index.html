@@ -184,6 +184,7 @@
         </div>
         <div class="row project-grid demos">
           <button id="classroomDemo">Play First Lesson</button><button id="eveningDemo">Play Welcome Home</button>
+          <button id="podcastDemo">Play Same Soup</button><button id="fridayDemo">Play Who Put Friday on the Flyer?</button>
           <button id="forestDemo">Play Up the Tree</button><button id="hillDemo">Play The Hill Ride</button>
           <button id="interviewDemo" style="grid-column:1/-1">Play The Funniest Interview</button>
           <button id="benchDemo" style="grid-column:1/-1">Play Two Strangers, One Bench</button>
@@ -199,7 +200,7 @@
         <div class="row"><label>New copy name <input id="libraryNewName" type="text" maxlength="100"></label><button id="libraryRename" disabled>Rename copy</button></div>
         <p class="hint" id="libraryState"></p>
         <details id="templatePanel"><summary>Scene templates</summary>
-          <div class="row"><label>Template <select id="templateList"><option value="bus">Bus stop</option><option value="forest">Forest clearing</option><option value="evening">Evening living room</option><option value="classroom">School classroom</option></select></label>
+          <div class="row"><label>Template <select id="templateList"><option value="bus">Bus stop</option><option value="forest">Forest clearing</option><option value="evening">Evening living room</option><option value="classroom">School classroom</option><option value="podcast">Podcast studio</option></select></label>
             <button id="templateStart">New from template</button><button id="templateRemove" hidden>Remove template</button></div>
           <div class="row"><label>Template name <input id="templateName" maxlength="100" placeholder="Uses scene name if blank"></label>
             <button id="templateSave">Save as template</button></div>
@@ -283,7 +284,7 @@
     </details>
 
     <details class="panel"><summary>Props</summary>
-      <div class="row"><label>Library <select id="propKind"><option value="phone">Phone</option><option value="cup">Coffee cup</option><option value="envelope">Envelope</option><option value="notebook">Notebook</option><option value="bike">Bicycle</option><option value="ladder">Ladder</option><optgroup label="Furniture"><option value="bench">Two-seat bench</option><option value="chair">Chair</option><option value="desk">Desk</option><option value="schooldesk">School desk</option><option value="board">Chalkboard</option><option value="table">Table</option><option value="sofa">Sofa</option><option value="door">Door</option><option value="lamp">Floor lamp</option><option value="bed">Bed</option></optgroup></select></label><button id="propAdd">Add prop</button><label>Import PNG <input id="propImport" type="file" accept="image/png"></label></div>
+      <div class="row"><label>Library <select id="propKind"><option value="phone">Phone</option><option value="cup">Coffee cup</option><option value="envelope">Envelope</option><option value="notebook">Notebook</option><option value="bike">Bicycle</option><option value="ladder">Ladder</option><option value="boomMic">Boom microphone</option><optgroup label="Furniture"><option value="bench">Two-seat bench</option><option value="chair">Chair</option><option value="armchair">Armchair</option><option value="desk">Desk</option><option value="schooldesk">School desk</option><option value="board">Chalkboard</option><option value="table">Table</option><option value="sofa">Sofa</option><option value="door">Door</option><option value="lamp">Floor lamp</option><option value="bed">Bed</option></optgroup></select></label><button id="propAdd">Add prop</button><label>Import PNG <input id="propImport" type="file" accept="image/png"></label></div>
       <div id="rideControls" hidden><label>Riding style <select id="rideStyle"><option value="relaxed">Relaxed</option><option value="hard">Hard pedalling</option></select></label> <button id="rideTo" aria-pressed="false">Ride to</button><span id="rideHint" class="hint" hidden>Click the road where the wheels should stop. Esc cancels.</span></div>
       <div class="row" hidden id="boardControls"><label>Board text <input id="boardText" type="text" size="18" placeholder="Good morning"></label><button id="writeBoard">Write on board</button></div>
       <div class="row"><button id="enterRoom" hidden>Open door and sit</button><button id="switchLamp" hidden>Switch lamp off</button></div>
@@ -380,13 +381,17 @@
     </details>
 
     <details class="panel"><summary>Dialogue &amp; voice recording</summary>
-      <div class="row"><label>Speaker <select id="lineSpeaker"></select></label><label>Language <select id="speechLang"><option value="auto">Auto</option><option value="en">English</option><option value="ar">Arabic</option><option value="ur">Urdu · اردو</option><option value="hi">Hindi · हिन्दी</option><option value="ja">Japanese · 日本語</option><option value="zh">Mandarin · 中文</option></select></label></div>
+      <div class="row"><label>Speaker <select id="lineSpeaker"></select></label><label>Language <select id="speechLang"><option value="auto">Auto</option><option value="en">American English</option><option value="en-GB">British English</option><option value="ar">Arabic</option><option value="ur">Urdu · اردو</option><option value="hi">Hindi · हिन्दी</option><option value="ja">Japanese · 日本語</option><option value="zh">Mandarin · 中文</option></select></label></div>
       <div class="row"><label>Voice <select id="typedVoice"><optgroup label="Female"><option value="mina">Mina · warm</option><option value="hana">Hana · bright</option></optgroup><optgroup label="Male"><option value="samir" selected>Samir · warm</option><option value="osaka">Osaka · bright</option></optgroup></select></label></div>
       <div class="row"><label class="grow">Dialogue text <input id="lineText" type="text" dir="auto" placeholder="Type dialogue or a clip label"></label></div>
       <div class="row"><button id="hearSpeech">Preview voice</button><button id="addSpeech" class="primary">Add spoken line</button></div>
       <p class="hint" role="status" id="speechHint">First use may download up to 130 MB. Your text stays on this device.</p>
       <div class="row"><label>Import line at playhead <input id="importLine" type="file" accept="audio/*"></label></div>
       <div class="row"><button id="recordLine" aria-haspopup="dialog">Record voice</button></div>
+      <div class="row" id="podcastCutsRow" hidden>
+        <label><input type="checkbox" id="podcastCuts"> Automatic speaker cuts</label>
+        <label><input type="checkbox" id="podcastReactions"> Automatic listener reactions</label>
+      </div>
       <div id="lineMix" hidden>
         <p class="hint">Recording frames to keep. The line stays at its current start.</p>
         <div class="row"><label>First <input type="number" id="lineFirst" min="1"></label><label>Last <input type="number" id="lineLast" min="1"></label></div>
@@ -589,7 +594,7 @@
     <input id="scriptReviewSeek" class="grow" type="range" min="0" max="0" value="0" aria-label="Preview frame" disabled>
   </div>
 </dialog>
-<script src="gif.js"></script><script src="frame-package.js"></script><script src="models/car-roof.js"></script><script src="bus-cutaway.js"></script><script src="bikes.js"></script><script src="forest.js"></script><script src="evening.js"></script><script src="lettering.js"></script><script src="classroom.js"></script>
+<script src="gif.js"></script><script src="frame-package.js"></script><script src="models/car-roof.js"></script><script src="bus-cutaway.js"></script><script src="bikes.js"></script><script src="forest.js"></script><script src="evening.js"></script><script src="lettering.js"></script><script src="classroom.js"></script><script src="podcast.js"></script><script src="podcast-audio.js"></script>
 <script src="sample.js"></script><script src="app.js"></script><script src="backgrounds.js"></script><script src="props.js"></script><script src="furniture.js"></script><script src="seating.js"></script><script src="direction.js"></script><script src="tracks.js"></script><script src="shots.js"></script><script src="smart-camera.js"></script><script src="laughs.js"></script><script src="effects.js"></script><script src="acting.js"></script><script src="comic.js"></script><script src="face.js"></script><script src="cast.js"></script><script src="illustration.js"></script><script src="bench-voices.js"></script><script src="bench.js"></script><script src="interview-voices.js"></script><script src="interview.js"></script><script src="costumes.js"></script><script src="visibility.js"></script><script src="motion.js"></script><script src="mp4.js"></script><script src="excerpt.js"></script><script src="rehearsal.js"></script><script src="range-edit.js"></script><script src="storyboard.js"></script><script src="bus-voices.js"></script><script src="dialogue.js"></script><script src="voice-takes.js"></script><script src="speech-data.js"></script><script src="speech-languages.js"></script><script src="speech.js"></script><script src="subtitles.js"></script><script src="library.js"></script><script src="motion-path.js"></script><script src="timeline-zoom.js"></script><script src="thumbnails.js"></script><script src="storytelling.js"></script><script src="stage-tools.js"></script><script src="interactions.js"></script><script src="under-pressure.js"></script><script src="sequence-timeline.js"></script><script src="coffee-break.js"></script><script src="sequence.js"></script><script src="recovery.js"></script><script src="scene-styles.js"></script><script src="studio.js"></script><script src="shortcuts.js"></script><script src="gallery.js"></script><script src="welcome.js"></script>
 <script src="script-review.js"></script>
 <script src="script-recording.js"></script>

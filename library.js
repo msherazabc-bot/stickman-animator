@@ -193,7 +193,7 @@ function refreshTemplateButtons(){
 templateList.onchange=refreshTemplateButtons;
 async function listTemplates(preferred=templateList.value){
   const keys=await libraryKeys(templatePrefix);
-  templateList.replaceChildren(new Option('Bus stop','bus'),new Option('Forest clearing','forest'),new Option('Evening living room','evening'),new Option('School classroom','classroom'),
+  templateList.replaceChildren(new Option('Bus stop','bus'),new Option('Forest clearing','forest'),new Option('Evening living room','evening'),new Option('School classroom','classroom'),new Option('Podcast studio','podcast'),
     ...keys.map(key=>new Option(key.slice(templatePrefix.length),key)));
   if([...templateList.options].some(option=>option.value===preferred))templateList.value=preferred;
   refreshTemplateButtons();
@@ -214,7 +214,7 @@ async function writeTemplate(key,setup){
 }
 $('templateSave').onclick=()=>libraryAction(async()=>{
   const name=$('templateName').value.trim() || project.name.trim() || 'Untitled';
-  if(['Bus stop','Forest clearing','Evening living room','School classroom'].includes(name))throw Error(name+' is built in. Choose a different template name.');
+  if(['Bus stop','Forest clearing','Evening living room','School classroom','Podcast studio'].includes(name))throw Error(name+' is built in. Choose a different template name.');
   const key=templatePrefix+name;
   await writeTemplate(key,sceneTemplate(project));
   await listTemplates(key);
@@ -224,7 +224,7 @@ $('templateSave').onclick=()=>libraryAction(async()=>{
 $('templateStart').onclick=()=>libraryAction(async()=>{
   const key=templateList.value;
   const name=templateList.selectedOptions[0].text;
-  const setup=key==='classroom'?classroomSetup():key==='evening'?eveningSetup():key==='forest'?forestSetup():key==='bus'?sceneTemplate(upgrade(busStopDemo())):await libraryRecord(key);
+  const setup=key==='podcast'?podcastSetup():key==='classroom'?classroomSetup():key==='evening'?eveningSetup():key==='forest'?forestSetup():key==='bus'?sceneTemplate(upgrade(busStopDemo())):await libraryRecord(key);
   if(!setup){await listTemplates();throw Error('This template is no longer available.');}
   if(playing)stop();
   const previous=historyEntry();

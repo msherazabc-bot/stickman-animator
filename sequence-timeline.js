@@ -18,7 +18,7 @@ async function paintFilmStill(entry,canvas){
   if(!Number.isFinite(entry.seconds)){
     part=await prepareSequenceScene(entry);
   }else{
-    const scene=upgrade(entry.demo?sequenceDemos[entry.demo].build(entry.cupHeight):entry.scene);
+    const scene=upgrade(entry.demo?await sequenceDemos[entry.demo].build(entry.cupHeight):entry.scene);
     const [width,height]=PRESETS[scene.stage];
     const background=scene.bgImage?new Image():null;
     if(background)background.src=scene.bgImage;

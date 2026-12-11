@@ -79,6 +79,7 @@ $('micUse').onclick=async()=>{
     bakeLine(line,t.buffer);pushUndo();
     t.buffer.asset=asset.data;effectBuffers.set(source,t.buffer);
     (project.dialogueAssets??={})[source]=asset;(t.actor.dialogue??=[]).push(line);
+    syncPodcastDialogue(project);
     selectedBlock=line;figIndex=project.figures.indexOf(t.actor);rebuildFigureSel();gotoFrame(t.start);
     finishTake();micPanel.close();setStatus('Voice added with lip-sync');
   }catch(e){$('micStatus').textContent=e.message;$('micUse').disabled=false;}
@@ -113,7 +114,7 @@ async function mixLine(apply){
     monitor=source;source.start(0,offset,(last-first+1)/fps);return;
   }
   if(conflicts(actor.dialogue,line,line.start,end))return setStatus('The longer line overlaps another line');
-  pushUndo();Object.assign(line,{offset,end,volume});gotoFrame(line.start);setStatus('Trim and volume applied');
+  pushUndo();Object.assign(line,{offset,end,volume});syncPodcastDialogue(project);gotoFrame(line.start);setStatus('Trim and volume applied');
 }
 $('lineListen').onclick=()=>mixLine(false);
 $('lineApply').onclick=()=>mixLine(true);

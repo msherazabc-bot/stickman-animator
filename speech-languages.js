@@ -1,6 +1,6 @@
 'use strict';
 
-const speechLanguages={en:'English',ar:'Arabic',ur:'Urdu',hi:'Hindi',ja:'Japanese',zh:'Mandarin Chinese'};
+const speechLanguages={en:'American English','en-GB':'British English',ar:'Arabic',ur:'Urdu',hi:'Hindi',ja:'Japanese',zh:'Mandarin Chinese'};
 function speechLocale(text,choice){
   if(Object.hasOwn(speechLanguages,choice))return choice;
   if(/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text))return 'ja';
@@ -14,8 +14,8 @@ function speechLocale(text,choice){
 function speechPlan(lang,profile){
   const female=profile==='mina'||profile==='hana';
   if(lang==='ur')return {model:female?'urFemale':'urMale',parts:['engine','dictionary']};
-  if(lang==='hi'){
-    const style={samir:'hm_omega',osaka:'hm_psi',mina:'hf_alpha',hana:'hf_beta'}[profile];
+  if(lang==='hi' || lang==='en-GB'){
+    const style=lang==='en-GB'?{samir:'bm_george',osaka:'bm_fable',mina:'bf_emma',hana:'bf_isabella'}[profile]:{samir:'hm_omega',osaka:'hm_psi',mina:'hf_alpha',hana:'hf_beta'}[profile];
     return {model:'kokoro',style,parts:['engine','dictionary',style]};
   }
   if(lang==='en'||lang==='ar')return {model:lang==='ar'&&female?'arFemale':lang,parts:['engine','dictionary']};
@@ -94,12 +94,12 @@ function kokoroSpeech(){
       return py.map(syllable).join('');
     })).join(' ').replace(/ +([,.?!;:])/g,'$1');
   }
-  return async function({session,files,style,profile,lang,text,ids,script,hindi}){
+  return async function({session,files,style,profile,lang,text,ids,script,phonemes}){
     if(files[style])styles.set(style,new Float32Array(files[style].buffer));
     if(lang==='ja'&&!tokenizer)await initJapanese(files,script);
     if(lang==='zh'&&!self.pinyinPro)importScripts(script(files.pinyin));
     const clean=text.normalize('NFKC').replace(/[、，]/g,',').replace(/。/g,'.').replace(/[0-9]/g,n=>'零一二三四五六七八九'[n]);
-    let ipa=(lang==='hi'?hindi:lang==='ja'?japanese(clean):mandarin(clean)).trim().replace(/\s+/g,' ');
+    let ipa=(phonemes??(lang==='ja'?japanese(clean):mandarin(clean))).trim().replace(/\s+/g,' ');
     if(!/[.!?]$/.test(ipa))ipa+='.';
     const pieces=[];
     while(ipa.length){

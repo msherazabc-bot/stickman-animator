@@ -121,6 +121,10 @@ if __name__ == '__main__':
                 server.script = 'reaction-beat.js'
             elif '--check-bikes' in sys.argv:
                 server.script = 'bikes.js'
+            elif '--check-podcast-voices' in sys.argv:
+                server.script = 'podcast-voices.js'
+            elif '--check-podcast' in sys.argv:
+                server.script = 'podcast.js'
             elif '--check-classroom' in sys.argv:
                 server.script = 'classroom.js'
             elif '--check-evening' in sys.argv:
@@ -216,7 +220,7 @@ if __name__ == '__main__':
                 args = [str(firefox), '-no-remote', '-headless', '-profile', profile, args[-1]]
             with subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as browser:
                 try:
-                    if not server.done.wait(420 if server.review or server.script in ('story.js','release.js','languages.js') else 150):
+                    if not server.done.wait(420 if server.review or server.script in ('story.js','release.js','languages.js','podcast-voices.js') else 150):
                         sys.exit('Browser benchmark timed out')
                     movie = server.result.pop('movie', None)
                     scene = server.result.pop('editableScene', None)
