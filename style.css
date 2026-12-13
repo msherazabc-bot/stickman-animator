@@ -528,3 +528,51 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
 }
 @media(max-width:390px){#toolGroups{grid-template-columns:1fr}}
 @media(pointer:coarse){#toolGroups button{min-height:44px}}
+
+#mp4Share {width:min(33rem,94vw);max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:clamp(14px,3vw,24px);border:1px solid #acbbaf;border-radius:14px;background:#f3f0e7;color:#18352e}
+#mp4Share::backdrop {background:#091716bd}
+#mp4Share h2 {margin:0}
+#mp4SharePreview {width:100%;max-height:32vh;max-height:32dvh;background:#172522;border-radius:8px;margin:12px 0;object-fit:contain}
+#mp4ShareFields label {display:block;font-weight:650}
+#mp4Caption {box-sizing:border-box;width:100%;min-height:5em;margin:6px 0 12px;padding:8px;font:inherit;font-size:16px;color:#18352e;background:white;resize:vertical}
+#mp4Share .share-actions {display:flex;flex-wrap:wrap;gap:8px}
+#mp4Share button {min-height:44px}
+#mp4Share .hint,#mp4ShareStatus {color:#40564c;overflow-wrap:anywhere}
+#mp4ShareStatus:empty {display:none}
+#mp4Choose {margin-top:10px}
+.video-actions {display:flex;gap:6px;align-items:center}
+#publishChoices {border:1px solid #a5b6ab;border-radius:8px;padding:10px 12px;margin:10px 0}
+#publishChoices legend {font-weight:650}
+#publishAccounts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#publishAccounts label {display:flex;align-items:center;gap:7px;min-height:44px;margin:0;padding:6px 8px;box-sizing:border-box;border:1px solid #b5c4b9;border-radius:7px;background:#fffcf4;cursor:pointer;overflow-wrap:anywhere}
+#publishAccounts label:hover {border-color:#48836c}
+#publishAccounts label:has(:checked) {background:#d6eee0;border-color:#34745a;box-shadow:inset 0 0 0 1px #34745a}
+#publishAccounts label:focus-within {outline:2px solid #177963;outline-offset:1px}
+#publishAccounts input {flex:none;width:16px;height:16px;margin:0;accent-color:#216746}
+#publishAccounts strong,#publishAccounts small {display:block;line-height:1.2}
+#publishAccounts strong {font-size:14px}
+#publishAccounts small {font-size:12px;font-weight:400;margin-top:3px}
+@media(max-width:540px){#publishAccounts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#publishAccounts p,#publisherSetup p {line-height:1.45;margin:6px 0}
+#publishInfo {white-space:pre-line;overflow-wrap:anywhere}
+#mp4Share details summary {cursor:pointer;padding:8px 0}
+#mp4ShareFields [hidden] {display:none}
+#publisherSetup:not([hidden]) {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+#publisherSetup a {padding:8px}
+#publishSend {width:100%}
+#facebookOptions:not([hidden]) {display:grid;gap:6px;margin:10px 0}
+#facebookPage {width:100%;min-height:44px}
+#facebookOptions label:has(input) {display:flex;align-items:center;gap:8px;min-height:44px}
+#mp4Share #publisherSetup a {color:#245e50}
+@media(max-width:600px){.video-actions button,#mp4Share summary,#publishAccounts label {min-height:44px}}
+#mp4Share :focus-visible {outline:3px solid #177963;outline-offset:2px}
+@media(pointer:coarse){
+  .topbar :is(button,select),.stage-bar :is(button,select),.side button:not(.swatch,.scene-tile),.side select,.side summary,.timeline-dock .row :is(button,select),dialog button {min-height:44px}
+  .timeline-dock .row button {min-width:44px}
+  #toolQuery,dialog textarea {font-size:16px}
+}
+@media(max-width:600px){
+  .topbar #openTools {min-height:44px}
+  #mp4Share .share-actions button {flex:1 1 auto}
+  #mp4Share .share-actions .primary {flex-basis:100%}
+}

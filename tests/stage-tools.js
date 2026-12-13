@@ -102,6 +102,8 @@
       'Every packaged WAV sample matches the scene mix and the ring is silent at pickup');
     if(!$('exportMp4').hidden){
       captured=null;await $('exportMp4').onclick();
+      check($('mp4Share').open && !captured,'Scene opens Share before saving');
+      $('mp4Save').click();$('mp4ShareClose').click();
       check(filename.endsWith('.mp4')&&captured?.type.startsWith('video/mp4'),'Direct MP4 export produces an MP4 container');
       const bytes=await captured.arrayBuffer(),sound=await effectContext().decodeAudioData(bytes.slice(0));
       check(rms(sound,.35,1.6)>.005 && rms(sound,2.2,2.5)<.002,'Decoded MP4 contains the ring and subsequent silence');

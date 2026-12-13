@@ -51,6 +51,24 @@
   <p id="toolEmpty" role="status" hidden>No matching tools. Try another word.</p>
 </dialog>
 
+<dialog id="mp4Share" aria-labelledby="mp4ShareTitle">
+  <div class="gallery-head"><h2 id="mp4ShareTitle">Share video</h2><button id="mp4ShareClose" type="button" autofocus>Close</button></div>
+  <video id="mp4SharePreview" aria-label="Exported video preview" controls playsinline preload="metadata" hidden></video>
+  <div id="mp4ShareFields" hidden>
+    <label for="mp4Caption">Post caption</label>
+    <textarea id="mp4Caption" rows="5"></textarea>
+    <div class="share-actions">
+      <button id="mp4Save" type="button">Save MP4</button>
+      <button id="mp4NativeShare" class="primary" type="button" aria-describedby="mp4ShareHint">Share via device</button>
+      <button id="mp4Copy" type="button">Copy caption</button>
+    </div>
+    <p id="mp4ShareHint" class="hint"></p>
+  </div>
+  <p id="mp4ShareStatus" role="status"></p>
+  <button id="mp4Choose" type="button">Choose MP4</button>
+  <input id="mp4File" type="file" accept="video/mp4,.mp4" hidden>
+</dialog>
+
 <dialog id="welcome" aria-labelledby="welcomeHeading">
   <div class="gallery-head"><strong>AGI AGENTS</strong><button id="closeWelcome">Open editor</button></div>
   <div class="welcome-body">
@@ -122,6 +140,7 @@
         <button id="lessonNext" class="primary"></button></div>
     </div>
     <div class="stage-bar">
+      <div class="video-actions" role="group" aria-label="Finished video"><button id="saveVideo">Save video</button><button id="publishVideo" class="primary" aria-haspopup="dialog">Share video</button></div>
       <label class="ctl">Stage view <select id="stageView"><option value="1">Fit</option><option value="2">2×</option><option value="4">4×</option></select></label>
       <label class="ctl">Stage <select id="presetSel">
         <option value="9:16" selected>9:16 Shorts — 1080×1920</option>
@@ -227,7 +246,7 @@
           </div>
           <div class="row"><button id="sequencePlay">Play sequence</button>
             <label id="sequenceFormatLabel" hidden>Format <select id="sequenceFormat"><option>WebM</option><option>MP4</option></select></label>
-            <button id="sequenceExport">Export video</button></div>
+            <button id="sequenceExport">Export video</button><button id="publishSequence" aria-haspopup="dialog">Share film</button></div>
           <div class="row"><button id="filmSave">Save film</button><button id="filmOpen">Open film</button><input type="file" id="filmFile" accept=".json,application/json" hidden></div>
         </details>
       </details>
@@ -235,13 +254,15 @@
     <details class="panel">
       <summary>Export <span id="exportSize"></span></summary>
       <div class="row"><label>Motion <select id="motionRate"><option value="0">Timeline FPS</option><option value="24">Smooth 24 fps</option><option value="30">Smooth 30 fps</option></select></label></div>
-      <div class="row"><button id="exportWebmBtn" class="primary">Export WebM</button></div>
-      <div class="row"><button id="exportMp4" hidden>Export MP4</button><button id="exportBundle">Export frames + audio</button></div>
+      <details><summary>More export options</summary>
+      <div class="row"><button id="exportWebmBtn">Export WebM</button><button id="exportMp4" hidden>Export MP4</button></div>
+      <div class="row"><button id="openMp4Share" aria-haspopup="dialog">Open finished MP4</button></div>
+      <div class="row"><button id="exportBundle">Export frames + audio</button></div>
       <div class="row"><button id="exportGifBtn">Export GIF</button><button id="exportPngBtn">Export PNG frame</button></div>
       <div class="row"><button id="exportPngSeqBtn">Export PNG sequence</button></div>
       <p class="hint">Motion changes playback and video output without retiming the scene. Frames + audio includes numbered PNGs and the mixed WAV. Keep this tab visible during recording.</p>
       <div class="row"><button id="storyPoster">Use playhead as shot still</button><label id="storyPageLabel" hidden>Storyboard page <input type="number" id="storyPage" min="1" value="1"></label><button id="storyExport">Export storyboard PNG</button></div>
-      <p id="exportInfo" class="hint"></p>
+      </details><p id="exportInfo" class="hint"></p>
     </details>
     <h2 class="tool-group">Animation</h2>
     <details class="panel">
@@ -601,6 +622,7 @@
 <script src="offline-dictation.js"></script>
 <script src="script-idea.js"></script>
 <script src="tool-finder.js"></script>
+<script src="mp4-share.js"></script>
 <script src="timeline-shot.js"></script>
 </body>
 </html>

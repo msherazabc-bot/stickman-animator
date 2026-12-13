@@ -89,7 +89,9 @@
       check(video.ended,'Preview plays to the end');
       $('sequenceClose').click();await new Promise(r=>setTimeout(r,80));
     }
-    await click('sequenceExport');downloadBlob=original;
+    await click('sequenceExport');
+    if(mp4){$('mp4Save').click();$('mp4ShareClose').click();}
+    downloadBlob=original;
     if(mp4)check(movie?.type.startsWith('video/mp4'),'MP4 export completed');
     else check(movie===sequenceMovie.blob && movie.type.startsWith('video/webm'),'WebM export uses the reviewed preview');
     const audio=await new OfflineAudioContext(2,48000,48000).decodeAudioData(await movie.arrayBuffer());

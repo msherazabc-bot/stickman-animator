@@ -18,6 +18,7 @@
     let movie;
     downloadBlob=blob=>{movie=blob;};
     await click('lessonNext');
+    if(lessonFormat()==='MP4'){check($('mp4Share').open,'Lesson opens Share MP4');$('mp4Save').click();$('mp4ShareClose').click();}
     check(movie?.size>1000 && lessonStep===5,'Guided video export');
     await click('lessonNext');check(lesson.hidden,'Finish tutorial');
     await click('openWelcome');await click('welcomeSaved');

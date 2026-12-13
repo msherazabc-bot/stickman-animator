@@ -37,7 +37,10 @@ const toolSections = [
     ['Voice & lip-sync', 'voiceBtn', 'music import audio mouth', 'advanced'],
     ['Sound effects', 'effectChoice', 'laugh laughter sound clips', 'advanced'],
     ['Captions & text', 'captionText', 'subtitles title bubble banner'],
-    ['Export', 'motionRate', 'mp4 webm gif png render movie storyboard']
+    ['Export', 'motionRate', 'mp4 webm gif png render movie storyboard'],
+    ['Share video', 'publishVideo', 'share via device copy caption save mp4 current animation publish', 'dialog'],
+    ['Save video', 'saveVideo', 'download mp4 current animation', 'dialog'],
+    ['Open finished MP4', 'openMp4Share', 'existing mp4 file share', 'dialog']
   ]]
 ];
 

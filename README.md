@@ -49,7 +49,7 @@ Choose **Make a first wave** to start a new scene. Save a named copy of any work
 2. Press **Animate wave**. The editor creates 28 frames with a smiling expression. The wave lasts about 2.33 seconds at 12 timeline frames per second.
 3. Choose **Play wave** to preview the movement.
 4. Enter a unique copy name and choose **Save new copy**.
-5. Choose **Export MP4** or **Export WebM**, depending on your browser. If video recording and encoding are unavailable, the tutorial offers **Export GIF** for a silent animation. Keep the tab visible until the export is ready, then choose **Finish**. **Exit tutorial** leaves your scene editable at any step.
+5. Choose **Export MP4** or **Export WebM**, depending on your browser. If video encoding is unavailable, the tutorial offers **Export GIF**. For MP4, choose **Save MP4** beside the preview. Choose **Close**, then **Finish** to return to your scene.
 
 On a touchscreen, tap the controls and drag a joint with one finger while paused. Use **Stage view** to enlarge the figure if joints are close together. On narrow screens, scroll below the stage for the project controls and timeline. **Walk to** now eases into and out of each walk, with the forearms following the shoulders. New **Wave** actions vary the elbow and hand positions. Automatic eye movement briefly eases between glances.
 
@@ -753,7 +753,7 @@ To use your own work, choose **Save new copy** in Project library. Under **Seque
 
 The transition lasts one second, centred on the join. It shortens automatically for scenes under one second. Sound cues and total film length stay on their original timeline. New scenes start with **Cut**. Each transition moves with its scene and takes effect when that scene has a predecessor.
 
-**Export the film.** In **Sequence**, choose **MP4** under **Format** and click **Export video**. Keep the tab visible until **MP4 exported** appears. The browser saves the whole film with sound as `stickman-sequence.mp4`. **WebM** is the default. In browsers without MP4 recording support, **Export video** saves WebM directly.
+**Share the film.** Choose **Sequence → Share film** to preview the assembled MP4. Choose **Save MP4** to keep a copy or **Share via device** to send it to an app. The file is `stickman-sequence.mp4`. **Export video** also supports WebM.
 
 To check the example, open **The Call** followed by **Right on Time** and export it. Play the 16-second film and listen for the phone ring. Look for the blended picture at **8 seconds**. Both lines of dialogue play near the end.
 
@@ -807,6 +807,22 @@ Illustrated characters now have softer ground shadows, separate contact shadows 
 - Choose **Export GIF** for a silent loop, **Export PNG frame** for a still, or **Export PNG sequence** for individual frames.
 - **Export frames + audio** packages the full scene in one ZIP. Extract it, import the numbered PNGs in the `frames` folder as an image sequence at the frame rate in the ZIP filename, and place `mix.wav` at time zero. The 48 kHz stereo WAV contains the same voice, dialogue, music and effects mix as the preview. In *The Call* at 12 fps, the ring ends as the phone attaches on frame 25, exactly two seconds in.
 - **Export MP4** appears when the browser reports a supported MP4 recording format. The editor uses timestamped H.264 frames where supported, with AAC for scenes that have sound. Keep the tab visible if the browser falls back to real-time recording.
+
+### Save or share a video
+
+Choose **Share video** beside the stage or in **Find tools** to prepare the current scene as an MP4 with sound. For a sequence, choose **Sequence → Share film**. For a video already on your device, choose **Find tools → Open finished MP4 → Choose MP4**.
+
+Play the preview and edit **Post caption**. Three actions appear below it.
+
+- **Save MP4** downloads the previewed video.
+- **Share via device** opens the device’s share menu with the MP4. Choose an app and review the video there. Cancel to return to the preview with your caption intact. If your browser cannot share video files, use **Save MP4**.
+- **Copy caption** copies your edited text and any link you kept. Paste it in the receiving app if it takes only the video.
+
+To try the knock-knock clip, open *Knock Knock - Mina and Jules.mp4* and play it with sound. Enter “Knock, knock. What joke should Mina tell Jules next?” followed by a blank line and the live animator link. Choose **Copy caption**, then **Share via device** or **Save MP4**.
+
+On Android, open the [live animator](https://msherazabc-bot.github.io/stickman-animator/) in your browser. If the clip is in Downloads, select it with **Find tools → Open finished MP4 → Choose MP4**. Tap **Share via device**, choose a messaging app, and check the attached video in the draft. You can back out of the draft without sending it.
+
+For a quick download, **Save video** beside the stage saves the current animation as MP4 where supported and WebM otherwise. **Save (browser)** in Project keeps an editable copy.
 
 ## Check editing performance
 

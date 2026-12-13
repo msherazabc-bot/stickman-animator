@@ -889,7 +889,7 @@ async function recordFilm(stream,canvas,film,mime,format) {
 
 const mp4Mime=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=vp9,opus'].find(mime=>window.MediaRecorder?.isTypeSupported(mime));
 $('exportMp4').hidden=!mp4Mime;
-async function exportScene(range=null,format='WebM'){
+async function exportScene(range=null,format='WebM',saveDirect=false){
   if(recordingWebm)return;
   if(playing)stop();
   const first=range?.start??0, last=range?.end??sceneLength()-1;
@@ -917,7 +917,8 @@ async function exportScene(range=null,format='WebM'){
         stream=canvas.captureStream(30);
         movie=await recordFilm(stream,canvas,film,mime,format);
       }
-      downloadBlob(movie,stem+'.'+format.toLowerCase());
+      if(format==='MP4' && !saveDirect)presentMp4(movie,stem+'.mp4',project.name);
+      else downloadBlob(movie,stem+'.'+format.toLowerCase());
     }
     $('exportInfo').textContent='Exported '+width+'×'+height+' · '+(stream?'real-time recording':motionRate(project)+' fps')+' · frames '+(first+1)+'–'+(last+1);
     setStatus(range?'Rehearsal range exported':'Full scene exported');

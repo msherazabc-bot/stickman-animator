@@ -36,6 +36,10 @@
     findTool('microphone').find(b=>b.textContent==='Record voice').click();
     check(id('micPanel').open && id('micStart').checkVisibility(),'Record voice opens microphone setup');
     id('micCancel').click();
+    findTool('finished').find(b=>b.textContent==='Open finished MP4').click();
+    check(id('mp4Share').open && id('mp4Choose').checkVisibility() && id('mp4ShareFields').hidden,
+      'Share opens an existing-file picker before the first MP4 export');
+    id('mp4ShareClose').click();
     const filmLink=findTool('film').find(b=>b.textContent.startsWith('Sequence'));
     check(filmLink.textContent.includes('Advanced'),'Sequence announces mode change');
     filmLink.click();

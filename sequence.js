@@ -39,7 +39,7 @@ function refreshSequenceButtons(){
   const order=$('sequenceOrder'),i=order.selectedIndex,busy=sequenceBusy||!!sequenceRun;
   $('sequenceUp').disabled=busy||i<1;$('sequenceDown').disabled=busy||i<0||i===order.length-1;
   $('sequenceRemove').disabled=busy||i<0;$('sequenceAdd').disabled=busy||!$('sequenceSource').value;
-  $('sequencePlay').disabled=$('sequenceExport').disabled=busy||!order.length;
+  $('sequencePlay').disabled=$('sequenceExport').disabled=$('publishSequence').disabled=busy||!order.length;
   order.disabled=busy;
   refreshFilmTiles(busy);
   $('sequenceFormat').disabled=busy||!order.length;
@@ -328,7 +328,9 @@ async function runSequence(exporting){
     run.signal.throwIfAborted();
     const message=state.entries.length+' scene'+(state.entries.length===1?'':'s')+' · '+sequenceSeconds(movie.seconds);
     if(exporting){
-      downloadBlob(movie.blob,'stickman-sequence.'+format.toLowerCase());seqDialog.close();
+      seqDialog.close();
+      if(mp4)presentMp4(movie.blob,'stickman-sequence.mp4', 'My animated film');
+      else downloadBlob(movie.blob,'stickman-sequence.webm');
       $('sequenceStatus').textContent=message+' · '+format+' exported';
     }else{
       progress(message);sequenceUrl=URL.createObjectURL(movie.blob);

@@ -131,6 +131,8 @@ async function reopen({open,call,evaluate,requests}){
   pass('Downloaded project reopens with board and embedded voice in a second empty profile');
   await evaluate("$('exportMp4').onclick()");
   assert.match(await evaluate("$('exportInfo').textContent"),/Exported/);
+  assert(await evaluate("$('mp4Share').open"));
+  await evaluate("$('mp4Save').click();$('mp4ShareClose').click()");
   await until(()=>hasFile(movieFile),'MP4 on disk');
   assert.equal(videoSamples(await readFile(movieFile)),240);
   await evaluate("Object.assign(document.body.appendChild(document.createElement('input')),{type:'file',id:'checkMovie'});true");

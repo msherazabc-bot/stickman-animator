@@ -61,6 +61,8 @@
     try{
       downloadBlob=(blob,filename)=>{movie=blob;name=filename;};
       await edit('sequenceExport');
+      check($('mp4Share').open && !movie,'Sequence opens Share before saving');
+      $('mp4Save').click();$('mp4ShareClose').click();
     }finally{downloadBlob=original;}
     check(name==='stickman-sequence.mp4' && movie.type.startsWith('video/mp4'),'Sequence exports an MP4 after WebM preview');
     const bytes=await movie.arrayBuffer();
