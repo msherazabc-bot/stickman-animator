@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Usage · Stickman Animator</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <style>
+    * {box-sizing:border-box}
+    body {margin:0;background:#f3f0e7;color:#18352e;font:1rem/1.55 system-ui,sans-serif}
+    main {max-width:54rem;margin:clamp(1.5rem,8vw,6rem) auto;padding:0 1.25rem}
+    a {color:#1b6352}
+    h1 {line-height:1.15;letter-spacing:-.035em;font-size:clamp(2rem,5vw,3rem);margin:1.25rem 0 .4rem}
+    dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1rem;margin:2rem 0 1rem}
+    dl div {padding:1rem;background:#fffdf8;border:1px solid #b9c7bd;border-radius:.65rem}
+    dt {font-weight:600}
+    dd {margin:.25rem 0 0;font-size:2rem;font-variant-numeric:tabular-nums}
+    button {min-height:44px;padding:.5rem 1rem;border:0;border-radius:.5rem;background:#18574a;color:white;font:inherit;cursor:pointer}
+    #status {min-height:1.55em}
+  </style>
+</head>
+<body>
+  <main>
+    <a href="./">Stickman Animator</a>
+    <h1>Animator usage</h1>
+    <p>Public event totals since counting began on 13 December 2026. One person can contribute several events.</p>
+    <dl>
+      <div><dt>Editor opens</dt><dd data-counter="editor-opens">—</dd></div>
+      <div><dt>Completed video exports</dt><dd data-counter="video-exports">—</dd></div>
+      <div><dt>Share via device</dt><dd data-counter="device-shares">—</dd></div>
+    </dl>
+    <button id="refresh" type="button">Refresh totals</button>
+    <p id="status" role="status"></p>
+    <p>Opening or reloading the live editor counts once. Finishing an MP4 or WebM export counts once, including scenes and sequences. Opening an existing MP4 or saving another copy of the preview adds no export.</p>
+    <p>Device shares count when the browser reports a successful handoff. The receiving app controls whether the video is eventually posted.</p>
+    <p>The editor sends a counter name to Abacus. It omits cookies, referrers, project names, captions and media. Like any network service, Abacus receives the IP address of the request. Browsers with Do Not Track or Global Privacy Control enabled skip counting. Blocked requests and offline use can make these totals incomplete.</p>
+  </main>
+  <script src="usage.js"></script>
+  <script>
+    const button=document.getElementById('refresh'),statusLine=document.getElementById('status');
+    async function refresh(){
+      button.disabled=true;statusLine.textContent='Loading totals…';
+      let failed=false;
+      await Promise.all([...document.querySelectorAll('[data-counter]')].map(async field=>{
+        try{field.textContent=(await animatorUsage.total(field.dataset.counter)).toLocaleString();}
+        catch{field.textContent='—';failed=true;}
+      }));
+      statusLine.textContent=failed?'Some totals are unavailable. Try refreshing.':'Updated '+new Date().toLocaleTimeString();
+      button.disabled=false;
+    }
+    button.addEventListener('click',refresh);refresh();
+  </script>
+</body>
+</html>

@@ -77,6 +77,7 @@ async function sharePreparedVideo(){
   sharePreview.pause();
   try{
     await navigator.share(shareCaption.value.trim() && canHandOff(withText)?withText:files);
+    if(typeof animatorUsage!=='undefined')animatorUsage.count('device-shares');
     if(file===shareFile)$('mp4ShareStatus').textContent='Device share menu opened with your video. Finish posting in the app you choose.';
   }catch(e){
     if(file===shareFile)$('mp4ShareStatus').textContent=e.name==='AbortError'?'Sharing cancelled.':'Sharing unavailable. Use Copy caption and Save MP4.';

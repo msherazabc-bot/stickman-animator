@@ -919,6 +919,7 @@ async function exportScene(range=null,format='WebM',saveDirect=false){
       }
       if(format==='MP4' && !saveDirect)presentMp4(movie,stem+'.mp4',project.name);
       else downloadBlob(movie,stem+'.'+format.toLowerCase());
+      if(typeof animatorUsage!=='undefined')animatorUsage.count('video-exports');
     }
     $('exportInfo').textContent='Exported '+width+'×'+height+' · '+(stream?'real-time recording':motionRate(project)+' fps')+' · frames '+(first+1)+'–'+(last+1);
     setStatus(range?'Rehearsal range exported':'Full scene exported');

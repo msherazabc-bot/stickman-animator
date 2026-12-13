@@ -4,7 +4,7 @@
 
 [![Stickman Animator by Agi Agents. Watch the 18-second demo.](media/github-cover.png)](https://msherazabc-bot.github.io/stickman-animator/media/stickman-animator.mp4)
 
-**[Open Stickman Animator online](https://msherazabc-bot.github.io/stickman-animator/)** · [Public library](#public-library)
+**[Open Stickman Animator online](https://msherazabc-bot.github.io/stickman-animator/)** · [Public library](#public-library) · [Usage totals](https://msherazabc-bot.github.io/stickman-animator/usage.html)
 
 Open **Welcome → Examples → First Lesson** to see Mina write “Good morning” while Jules takes his seat. Pause to change the chalkboard message. [Classroom walkthrough](#stage-a-lesson-in-school-classroom) · [Watch First Lesson](https://msherazabc-bot.github.io/stickman-animator/media/first-lesson.mp4)
 
@@ -823,6 +823,10 @@ To try the knock-knock clip, open *Knock Knock - Mina and Jules.mp4* and play it
 On Android, open the [live animator](https://msherazabc-bot.github.io/stickman-animator/) in your browser. If the clip is in Downloads, select it with **Find tools → Open finished MP4 → Choose MP4**. Tap **Share via device**, choose a messaging app, and check the attached video in the draft. You can back out of the draft without sending it.
 
 For a quick download, **Save video** beside the stage saves the current animation as MP4 where supported and WebM otherwise. **Save (browser)** in Project keeps an editable copy.
+
+### Check site usage
+
+To check activity on the public site, choose **Usage** in the editor footer and **Refresh totals**. The dashboard counts live editor opens (including reloads), completed scene or sequence video exports (MP4 and WebM), and successful **Share via device** handoffs. Reading the dashboard, saving another copy of an existing MP4, and cancelling the share sheet add no events. The public counters are approximate lifetime totals. They use no visitor identifier and include release checks. [Usage dashboard](https://msherazabc-bot.github.io/stickman-animator/usage.html)
 
 ## Check editing performance
 

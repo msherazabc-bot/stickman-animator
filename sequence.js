@@ -331,6 +331,7 @@ async function runSequence(exporting){
       seqDialog.close();
       if(mp4)presentMp4(movie.blob,'stickman-sequence.mp4', 'My animated film');
       else downloadBlob(movie.blob,'stickman-sequence.webm');
+      if(typeof animatorUsage!=='undefined')animatorUsage.count('video-exports');
       $('sequenceStatus').textContent=message+' · '+format+' exported';
     }else{
       progress(message);sequenceUrl=URL.createObjectURL(movie.blob);

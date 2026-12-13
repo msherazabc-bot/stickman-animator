@@ -218,6 +218,8 @@ textarea {resize:vertical;min-height:64px}
 .frameThumb span {font-size:11px;color:#d5dae2}
 #seek {margin:4px 0 0;display:block}
 footer {padding:5px 16px;color:#b7c1cf;font-size:12px;background:var(--chrome);border-top:1px solid var(--line);flex:none;overflow-wrap:anywhere;max-height:12vh;overflow:auto}
+footer .usage-link {display:inline-flex;align-items:center;margin-left:12px;color:inherit}
+@media(pointer:coarse){footer .usage-link {min-height:44px}}
 /* Leave the full tool list beside the workspace when both editors fit. */
 @media(min-width:1360px) {
   body {display:grid;grid-template-columns:minmax(0,1fr) 364px;grid-template-rows:auto minmax(0,1fr) auto auto}
