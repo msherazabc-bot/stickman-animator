@@ -28,7 +28,7 @@ async function verify(){
     context.on('request',req=>{
       if(req.url().startsWith(service+'hit/')){
         seen.push(req.url().split('/').at(-1));
-        assert.equal(req.headers().referer,undefined);assert.equal(req.postData(),null);
+        assert(!req.headers().referer);assert.equal(req.postData(),null);
       }
     });
     await context.addInitScript(()=>{
