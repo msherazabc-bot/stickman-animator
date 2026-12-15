@@ -53,6 +53,7 @@ function interactionArm(actor,hand,timing,meeting,kind,receives){
 
 function planInteraction(scene,actor,partner,start,kind,prop){
   if(!partner || actor===partner)throw Error('Choose another actor.');
+  if(kind==='hug')return planHug(scene,actor,partner,start);
   const timing=interactionTiming(start,scene.fps,kind);
   const {touch,transfer,end}=timing;
   const passing=kind==='pass';
@@ -133,7 +134,7 @@ function refreshInteractions(){
     const key=attachmentAt(prop,frameIndex);
     if(key?.actor===actor.id && key.hand!=='stage')options.push(new Option('Pass '+prop.name,i));
   }
-  options.push(new Option('Handshake','shake'),new Option('High-five','five'));
+  options.push(new Option('Handshake','shake'),new Option('High-five','five'),new Option('Hug','hug'));
   interactionChoice.replaceChildren(...options);
   if(options.some(option=>option.value===choice))interactionChoice.value=choice;
   interactionHint();
@@ -154,6 +155,6 @@ $('applyInteraction').onclick=()=>{
     const {touch,transfer,end}=apply();
     if(prop)propIndex=project.props.indexOf(prop);
     gotoFrame(end);
-    setStatus(prop?partner.name+' takes '+prop.name+' on frame '+(transfer+1):'Hands meet on frame '+(touch+1));
+    setStatus(prop?partner.name+' takes '+prop.name+' on frame '+(transfer+1):(kind==='hug'?'Hug':'Hands meet')+' on frame '+(touch+1));
   }catch(error){setStatus(error.message);}
 };

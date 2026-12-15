@@ -184,7 +184,35 @@ async function mobile({open,call,evaluate}){
     assert(await evaluate("[$('projectGallery'),$('galleryGrid')].every(e=>e.scrollWidth<=e.clientWidth+2)"));
     await tap("[...$('galleryGrid').querySelectorAll('.scene-card')].find(b=>b.textContent.includes('First Lesson'))");
     await until(()=>evaluate("playing && project.name==='First Lesson'"),'tapped example');
-    await tap("$('stopBtn')");await tap("$('openTools')");
+    await tap("$('stopBtn')");
+    await tap("$('stageNext')");
+    assert(await evaluate("frameIndex===1 && $('stageSeek').value==='2'"));
+    await tap("$('stagePrev')");
+    assert(await evaluate("frameIndex===0 && $('stagePrev').disabled"));
+    await tap("$('stagePlay')");
+    await until(()=>evaluate('playing && frameIndex>0'),'stage playback');
+    await tap("$('stagePlay')");
+    assert(await evaluate("!playing && $('stagePlay').textContent==='Play'"));
+    await tap("$('stageSeek')");
+    assert(await evaluate("Math.abs(frameIndex-sceneLength()/2)<3 && Number($('stagePosition').value)===frameIndex+1"));
+    await evaluate("$('stageView').value='4';$('stageView').onchange()");
+    await tap("$('panStage')");
+    const beforePan=await evaluate("snapshot()");
+    const [x,y,scroll]=await evaluate("(()=>{const w=$('stageWrap');w.scrollIntoView({block:'center'});const r=w.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,w.scrollTop]})()");
+    await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    for(let i=1;i<=6;i++){
+      await call('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-i*12}]});
+      await delay(40);
+    }
+    await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await delay(200);
+    assert(await evaluate("$('stageWrap').scrollTop")>scroll,'swipe pans magnified stage');
+    assert.equal(await evaluate('snapshot()'),beforePan);
+    await tap("$('panStage')");
+    assert(await evaluate("getComputedStyle(canvas).pointerEvents!=='none'"));
+    await evaluate("$('stageView').value='1';$('stageView').onchange()");
+    pass('Stage transport, scrubbing and touch pan at '+width+' CSS pixels');
+    await tap("$('openTools')");
     assert(await evaluate("$('toolFinder').open && $('toolFinder').scrollWidth<=$('toolFinder').clientWidth+2"));
     await tap("$('toolQuery')");await call('Input.insertText',{text:'school classroom'});
     await tap("document.querySelector('#toolGroups button')");
@@ -196,6 +224,32 @@ async function mobile({open,call,evaluate}){
     await tap("document.querySelector('#toolGroups button')");
     await until(()=>evaluate("$('projectGallery').open && [...$('galleryGrid').querySelectorAll('.scene-card')].some(b=>b.textContent.includes('First Lesson'))"),'gallery from search');
     pass('Touch gallery opens First Lesson and Find tools reaches Scene templates at '+width+' CSS pixels');
+    await tap("$('closeGallery')");
+    await action(evaluate,"await $('newBtn').onclick(); $('saveBtn').closest('details').open=true;");
+    const [hipX,hipY,originalX]=await evaluate(`(()=>{
+      canvas.scrollIntoView({block:'center'});
+      const r=canvas.getBoundingClientRect(),pose=curPose();
+      return [r.x+pose.hipX*r.width/stageW,r.y+pose.hipY*r.height/stageH,pose.hipX];
+    })()`);
+    await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:hipX,y:hipY}]});
+    await call('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:hipX+25,y:hipY}]});
+    await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    const editedX=await evaluate('curPose().hipX');
+    assert(editedX>originalX,'touch moved the hip');
+    await delay(350);
+    await tap("$('saveBtn')");
+    await until(async()=>await action(evaluate,'return (await readLocal())?.figures[0].frames[0].hipX')===editedX,
+      'edited hip saved in browser');
+    await tap("$('undoBtn')");
+    assert.equal(await evaluate('curPose().hipX'),originalX);
+    await tap("$('loadBtn')");
+    await until(async()=>await evaluate('curPose().hipX')===editedX,'reopen touched pose');
+    await evaluate("$('videoSize').value='720';$('videoSize').onchange()");
+    await tap("$('publishVideo')");
+    await until(()=>evaluate("$('mp4Share').open && $('mp4SharePreview').videoHeight===1280"),'portrait share preview');
+    assert(await evaluate("$('mp4SharePreview').videoWidth===720 && $('mp4Save').checkVisibility()"));
+    await tap("$('mp4ShareClose')");
+    pass('Touch pose, browser save, undo, reopen and 720p Share video preview at '+width+' CSS pixels');
   }
 }
 async function forest({open,call,evaluate}){

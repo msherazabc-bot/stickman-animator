@@ -48,6 +48,15 @@
     findTool('zzzz');
     check(id('toolEmpty').checkVisibility(),'No-match feedback appears');
     id('closeTools').click();
+    findTool('motion capture')[0].click();
+    check(id('captureDialog').open,'Motion capture search opens Video to keyframes');
+    id('captureCancel').click();
+    findTool('joint limits')[0].click();
+    check(id('rigPanel').open && id('limitJoints').checkVisibility(),'Joint limits search opens actor settings');
+    findTool('720p')[0].click();
+    check(doc.activeElement===id('videoSize'),'Resolution search focuses Video size');
+    findTool('auto keyframes')[0].click();
+    check(doc.activeElement===id('rangeIn') && id('autoKeys').checkVisibility(),'Auto keyframes search reaches range controls');
     id('stage').focus();
     id('stage').dispatchEvent(new KeyboardEvent('keydown',{key:'/',bubbles:true}));
     check(id('toolFinder').open && doc.activeElement===id('toolQuery'),'Stage shortcut focuses search');

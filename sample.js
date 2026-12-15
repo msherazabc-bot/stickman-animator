@@ -118,6 +118,7 @@ function drawBusStop(c,frame,scene=project) {
 
 function drawCommuterCoat(c,j,look) {
   c.save();c.fillStyle=look?.coat||'#486761';c.strokeStyle='#293933';c.lineWidth=3;
+  c.translate(j.hip.x,0);c.scale(buildScale(look),1);c.translate(-j.hip.x,0);
   c.beginPath();c.moveTo(j.shL.x-6,j.shL.y-4);c.lineTo(j.shR.x+5,j.shR.y-4);
   c.lineTo(j.hip.x+27,j.hip.y+18);c.lineTo(j.hip.x-26,j.hip.y+18);c.closePath();c.fill();c.stroke();
   c.strokeStyle=look?.trim||'#d6bb8f';c.beginPath();c.moveTo(j.shL.x,j.shL.y);c.lineTo(j.chest.x+1,j.chest.y+39);

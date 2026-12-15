@@ -14,7 +14,7 @@ function sceneLength(scene=project,voiceSeconds=voice.duration,musicSeconds=musi
   const shotEnd=(lastShot?.start??0)+Math.max(1,(cutaway?.frames??1)-(cutaway?.offset??0));
   return Math.max(1, (scene.titles||[]).reduce((n,t)=>Math.max(n,t.end+1),0), dialogueLength, visibilityLength, faceLength, (scene.effects||[]).reduce((n,c)=>Math.max(n,c.end+1),0), ...(scene.props||[]).map(p=>p.keys.at(-1).frame+1), ...scene.figures.map(f => (f.clips||[]).reduce((n,c)=>Math.max(n,c.end+1),f.frames.length)),
     Math.ceil(voiceSeconds * scene.fps), Math.ceil(musicSeconds * scene.fps),
-    shotEnd, scene.camera.length, scene.captions.reduce((n,c) => Math.max(n,c.end+1),0));
+    (scene.markers?.at(-1)?.frame??0)+1,shotEnd, scene.camera.length, scene.captions.reduce((n,c) => Math.max(n,c.end+1),0));
 }
 const neutralCamera = {camX:0,camY:0,camZoom:1};
 function sceneCameraAt(i,scene=project) {
@@ -30,6 +30,12 @@ function sceneCameraAt(i,scene=project) {
   return Object.fromEntries(Object.keys(neutralCamera).map(f => [f,from[f]+(keys[b][f]-from[f])*k]));
 }
 function upgrade(raw) {
+  if(raw?.environment && (!Array.isArray(raw.environment.items)||raw.environment.items.some(o=>
+    !o||![o.x,o.y,o.size].every(Number.isFinite)||o.size<=0||!['back','front'].includes(o.layer))))
+    throw Error('Invalid environment objects.');
+  if(raw?.markers!==undefined && (!Array.isArray(raw.markers)||raw.markers.some((m,i)=>
+    !Number.isInteger(m?.frame)||m.frame<0||m.frame>=86400||typeof m.name!=='string'||(i&&m.frame<=raw.markers[i-1].frame))))
+    throw Error('Invalid frame markers.');
   if (!Array.isArray(raw?.figures) || !raw.figures.length || !Number.isFinite(raw.fps) || raw.fps<1 || raw.fps>30)
     throw Error('Choose a Stickman Animator project');
   for (const fig of raw.figures) {
@@ -124,13 +130,13 @@ function checkProjectMedia(scene){
   for(const asset of Object.values(assets))if(!embedded(asset?.data))throw Error('Missing embedded recording.');
   const cues=[...(scene.effects||[]),...(scene.figures||[]).flatMap(f=>f.dialogue||[])];
   for(const cue of cues){
-    if(!['ring','tap'].includes(cue.source) && !Object.hasOwn(assets,cue.source))throw Error('Missing recording for '+(cue.name||'audio cue')+'.');
+    if(!Object.hasOwn(soundPresets,cue.source) && !Object.hasOwn(assets,cue.source))throw Error('Missing recording for '+(cue.name||'audio cue')+'.');
   }
 }
 async function prepareProject(scene){
   checkProjectMedia(scene);
   const buffers=new Map();
-  function effect(id){return id==='ring'||id==='tap'?builtinEffect(id):buffers.get(id);}
+  function effect(id){return Object.hasOwn(soundPresets,id)?builtinEffect(id):buffers.get(id);}
   async function audio(slot){
     const asset=scene.media[slot];if(!asset)return null;
     const response=await fetch(asset.data);

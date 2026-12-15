@@ -81,6 +81,16 @@ function paintProp(c,prop) {
       const factor=80/Math.max(img.naturalWidth,img.naturalHeight);
       const w=img.naturalWidth*factor,h=img.naturalHeight*factor;c.drawImage(img,-w/2,-h/2,w,h);
     }
+  } else if(prop.kind==='coffeeSpill'){
+    c.fillStyle='#773922';c.beginPath();c.ellipse(0,0,54,8,0,0,Math.PI*2);c.fill();
+    c.fillStyle='#c97942';c.beginPath();c.ellipse(-10,-2,25,2,0,0,Math.PI*2);c.fill();
+    for(const [x,y] of [[-61,5],[58,-4],[48,12]])rect(x,y,7,4,2,'#773922');
+  } else if(prop.kind==='newspaper'){
+    rect(-62,-48,124,96,3,'#fff6dc');
+    rect(-1,-48,2,96,0,'#b8ae96');
+    c.fillStyle='#293440';c.font='bold 13px Georgia';c.textAlign='center';c.fillText('THE DAILY',0,-28);
+    for(const x of [-54,7])for(let y=-20;y<40;y+=6)rect(x,y,47,2,0,'#8c908c');
+    rect(-54,-20,47,28,0,'#789a97');
   } else if(prop.kind==='notebook'){
     rect(-33,-42,66,84,6,'#272035');rect(-30,-39,60,78,4,'#fa9956');
     rect(-26,-39,4,78,1,'#ca5141');rect(-16,-23,37,19,2,'#fff4dc');
@@ -102,6 +112,15 @@ function drawProp(c,prop,key,frame,scene=project,preview=false,sample=null,nearA
   const t=propTransform(key,frame,scene,preview,sample);
   c.save();c.translate(t.x,t.y);c.rotate(t.angle*DEG);c.scale(key.size,key.size);
   c.translate(-key.gripX,-key.gripY);if(prop.mirror)c.scale(-1,1);
+  if(prop.kind==='coffeeSpill'&&key.stream){
+    const cup=scene.props.find(p=>p.id===prop.cupId),heldKey=cup&&attachmentAt(cup,frame);
+    if(heldKey?.hand==='left'){
+      const grip=propTransform(heldKey,frame,scene,preview,sample);
+      const lip=gripOnStage({...heldKey,...grip},-16,-18);
+      c.save();c.scale(1/key.size,1/key.size);c.strokeStyle='#773922';c.lineWidth=5;
+      c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(0,lip.y-t.y,lip.x-t.x,lip.y-t.y);c.stroke();c.restore();
+    }
+  }
   if(nearArm)drawStudioChair(c,true);
   else if(prop.kind==='bike'){c.scale(key.reverse?-1:1,1);drawBicycle(c,prop.paint,t.wheel??key.wheel??0,t.crank??key.crank??0);}
   else if(prop.kind==='board')drawChalkboard(c,boardLetters(prop,key,sample?.position??frame),key.boardText);
@@ -265,7 +284,8 @@ function propFootprint(prop,key){
       if(r<=l)return null;
       bounds=[l,r,t,b].map(v=>v/2-40);propFootprints.set(img,bounds);
     }
-  }else bounds=prop.kind==='cup'?[-17,28.5,-19,19]:prop.kind==='phone'?[-15,15,-28,28]:[-25,25,-16,16];
+  }else bounds=prop.kind==='cup'?[-17,28.5,-19,19]:prop.kind==='phone'?[-15,15,-28,28]:
+    prop.kind==='notebook'?[-33,33,-46,42]:prop.kind==='newspaper'?[-62,62,-48,48]:[-25,25,-16,16];
   const [l,r,t,b]=bounds,cos=Math.cos(key.angle*DEG)*key.size,sin=Math.sin(key.angle*DEG)*key.size;
   const xs=[],ys=[];
   for(const x of [l-key.gripX,r-key.gripX])for(const y of [t-key.gripY,b-key.gripY]){

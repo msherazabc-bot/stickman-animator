@@ -19,6 +19,7 @@ async function speechResource(key){
   }
   if(!bytes){
     try{cache=await caches.open('animator-speech-v1');hit=await cache.match(url);}catch{}
+    if(!hit&&$('localSpeech').checked)throw Error('Missing local voice file '+key+'.js. Install the voice pack or clear Local voices only to allow downloads.');
     const response=hit||await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer'});
     if(!response.ok)throw Error('Voice download unavailable. Check your connection and retry.');
     bytes=new Uint8Array(await response.arrayBuffer());
@@ -89,7 +90,7 @@ function speechThread(){
       if(lang==='en')inputs.sid=tensor([{samir:3,osaka:8,mina:0,hana:4}[profile]],[1]);
       const result=await session.run(inputs),samples=result[session.outputNames[0]].data.slice();
       const rate=arabic?(bright?23400:21450):lang==='ur'&&bright?23000:22050;
-      postMessage({samples,rate},[samples.buffer]);
+      postMessage({samples,rate,ipa},[samples.buffer]);
     }catch(error){postMessage({error:error.message||String(error)});}
     finally{urls.forEach(url=>URL.revokeObjectURL(url));}
   };
@@ -101,13 +102,13 @@ function closeSpeech(){
 }
 // Both the script planner and Dialogue use the same model worker. It handles one request at a time.
 let speechQueue = Promise.resolve();
-function synthesizeLine(text,profile,lang){
-  const result = speechQueue.then(() => generateSpeechLine(text,profile,lang));
+function synthesizeLine(text,profile,lang,delivery='Neutral'){
+  const result = speechQueue.then(() => generateSpeechLine(text,profile,lang,delivery));
   speechQueue = result.then(() => {}, () => { closeSpeech(); });
   return result;
 }
-async function generateSpeechLine(text,profile,lang){
-  const key=JSON.stringify([text,profile,lang]);
+async function generateSpeechLine(text,profile,lang,delivery){
+  const key=JSON.stringify([text,profile,lang,delivery]);
   if(lastSpeech?.key===key)return lastSpeech;
   const plan=speechPlan(lang,profile),files={};
   clearTimeout(speechTimer);
@@ -122,7 +123,7 @@ async function generateSpeechLine(text,profile,lang){
     speechWorker=new Worker(url);URL.revokeObjectURL(url);
   }
   $('speechHint').textContent='Generating speech…';
-  const {samples,rate}=await new Promise((resolve,reject)=>{
+  const {samples,rate:baseRate,ipa}=await new Promise((resolve,reject)=>{
     speechWorker.onmessage=e=>e.data.error?reject(Error(e.data.error)):resolve(e.data);
     speechWorker.onerror=e=>reject(Error(e.message||'Speech engine unavailable.'));
     speechTimer=setTimeout(()=>reject(Error('Speech took too long. Try a shorter line.')),90000);
@@ -131,6 +132,8 @@ async function generateSpeechLine(text,profile,lang){
   clearTimeout(speechTimer);speechTimer=setTimeout(closeSpeech,120000);speechModel=plan.model;
   for(const part of plan.parts)loadedSpeech.add(part);
   for(const part of ['ort','module','wasm'])loadedSpeech.add(part);
+  // Bake pitch and tempo into the WAV so the preview and saved clip agree.
+  const rate=Math.round(baseRate*({Happy:1.085,Sad:.89,Angry:1.055,Surprised:1.14,Nervous:1.1}[delivery]??1));
   let peak=0,first=0,last=samples.length;
   for(const value of samples)peak=Math.max(peak,Math.abs(value));
   if(!Number.isFinite(peak)||peak<.0001)throw Error('No speech produced. Try another line.');
@@ -144,9 +147,23 @@ async function generateSpeechLine(text,profile,lang){
   for(let i=first;i<last;i++)view.setInt16(44+2*(i-first),Math.round(samples[i]*25900/peak),true);
   const file=new File([bytes],profile+'.wav',{type:'audio/wav'});
   const buffer=await effectContext().decodeAudioData(bytes.buffer),asset=await encodeFile(file);
-  return lastSpeech={key,buffer,asset};
+  return lastSpeech={key,buffer,asset,ipa};
+}
+function voiceDelivery(actor,start,text){
+  if($('delivery').value!=='Auto')return $('delivery').value;
+  const mood=currentExpression(actor,start);
+  if(mood?.intensity>0&&mood.name!=='Neutral')
+    return ({Thinking:'Sad',Laughing:'Happy'})[mood.name]||mood.name;
+  if(/\b(angry|stop|hate|furious)\b/i.test(text))return 'Angry';
+  if(/\b(sad|sorry|miss|lost)\b/i.test(text))return 'Sad';
+  if(/\b(scared|worried|nervous)\b/i.test(text))return 'Nervous';
+  if(/[?؟？]/.test(text))return 'Surprised';
+  return /[!！]|\b(happy|love|wonderful|great)\b/i.test(text)?'Happy':'Neutral';
 }
 const speechHint=$('speechHint');
+$('localSpeech').onchange=()=>speechHint.textContent=$('localSpeech').checked?
+  'Using installed or cached voices. Your text stays on this device.':'First use may download up to 130 MB. Your text stays on this device.';
+$('delivery').onchange=stopSpeechPreview;
 $('speechLang').onchange=$('typedVoice').onchange=()=>{
   if(playing)stop();
   pushUndo();curFig().speechVoice=$('typedVoice').value;curFig().speechLang=$('speechLang').value;
@@ -174,21 +191,26 @@ async function typedLine(preview){
   $('hearSpeech').disabled=$('addSpeech').disabled=true;
   try{
     const ctx=effectContext();await ctx.resume();
-    const {buffer,asset}=await synthesizeLine(text,profile,lang);
+    const delivery=voiceDelivery(actor,start,text),phones=$('phoneSync').checked;
+    const {buffer,asset,ipa}=await synthesizeLine(text,profile,lang,delivery);
     if(project!==scene||scene.fps!==fps||curFig()!==actor||$('typedVoice').value!==profile||
+       delivery!==voiceDelivery(actor,start,text)||phones!==$('phoneSync').checked||
        $('speechLang').value!==choice||$('lineText').value.trim()!==text||playing||frameIndex!==start){
       speechHint.textContent='Selection or timing changed. Try again.';return;
     }
     if(preview){
       spokenPreview=ctx.createBufferSource();spokenPreview.buffer=buffer;spokenPreview.connect(ctx.destination);spokenPreview.start();
-      speechHint.textContent='Preview · '+speechLanguages[lang]+' · '+buffer.duration.toFixed(1)+' s · '+actor.name;return;
+      speechHint.textContent='Preview · '+speechLanguages[lang]+' · '+delivery+' · '+buffer.duration.toFixed(1)+' s · '+actor.name;return;
     }
     const end=start+Math.ceil(buffer.duration*fps)-1;
     if(conflicts(actor.dialogue||[],null,start,end)){
       speechHint.textContent='Choose an empty range on '+actor.name+'’s dialogue row.';return;
     }
     const source=crypto.randomUUID(),line={name:text,subtitle:text,source,start,end,offset:0,volume:1,speechVoice:profile,speechLang:lang};
-    bakeLine(line,buffer);pushUndo();actor.speechVoice=profile;actor.speechLang=choice;
+    bakeLine(line,buffer);
+    if(delivery!=='Neutral')line.delivery=delivery;
+    if(phones&&ipa)line.visemes=phoneShapes(ipa,line.mouth);
+    pushUndo();actor.speechVoice=profile;actor.speechLang=choice;
     buffer.asset=asset.data;effectBuffers.set(source,buffer);
     (scene.dialogueAssets??={})[source]=asset;(actor.dialogue??=[]).push(line);
     syncPodcastDialogue(scene);

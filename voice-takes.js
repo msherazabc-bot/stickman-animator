@@ -84,7 +84,62 @@ $('micUse').onclick=async()=>{
     finishTake();micPanel.close();setStatus('Voice added with lip-sync');
   }catch(e){$('micStatus').textContent=e.message;$('micUse').disabled=false;}
 };
-let lineKey;
+let lineKey,waveAnchor;
+const wavePeaks=new WeakMap(),waveCanvas=$('lineWave');
+function drawLineWave(){
+  const buffer=selectedBlock&&getEffectBuffer(selectedBlock.source);
+  if(!buffer||$('lineMix').hidden)return;
+  const {width,height}=waveCanvas,c=waveCanvas.getContext('2d');
+  let peaks=wavePeaks.get(buffer);
+  if(!peaks){
+    peaks=new Float32Array(width);
+    for(let channel=0;channel<buffer.numberOfChannels;channel++){
+      const samples=buffer.getChannelData(channel);
+      for(let i=0;i<samples.length;i++){
+        const bin=Math.floor(i*width/samples.length);
+        peaks[bin]=Math.max(peaks[bin],Math.abs(samples[i]));
+      }
+    }
+    wavePeaks.set(buffer,peaks);
+  }
+  const first=+$('lineFirst').value,last=+$('lineLast').value,total=+$('lineLast').max;
+  const valid=Number.isInteger(first)&&Number.isInteger(last)&&first>=1&&first<=last&&last<=total;
+  const left=(first-1)*width/total,right=last*width/total;
+  c.fillStyle='#172238';c.fillRect(0,0,width,height);
+  if(valid){c.fillStyle='#185550';c.fillRect(left,0,right-left,height);}
+  for(let x=0;x<width;x++){
+    c.fillStyle=valid&&x>=left&&x<right?'#91f4d9':'#8795ad';
+    const h=Math.max(2,peaks[x]*height);
+    c.fillRect(x,(height-h)/2,1,h);
+  }
+  if(valid){c.fillStyle='#ffd687';c.fillRect(left,0,4,height);c.fillRect(right-4,0,4,height);}
+  $('lineRange').textContent=valid?'Frames '+first+'–'+last+' of '+total:'Check First and Last';
+}
+function waveFrame(event){
+  const box=waveCanvas.getBoundingClientRect(),total=+$('lineLast').max;
+  return Math.max(1,Math.min(total,1+Math.floor((event.clientX-box.left)*total/box.width)));
+}
+function waveSelect(event){
+  if(waveAnchor?.pointer!==event.pointerId||waveAnchor.key!==lineKey)return;
+  const frame=waveFrame(event);
+  $('lineFirst').value=Math.min(waveAnchor.frame,frame);
+  $('lineLast').value=Math.max(waveAnchor.frame,frame);
+  drawLineWave();
+}
+waveCanvas.onpointerdown=event=>{
+  if(event.button!==0||!event.isPrimary)return;
+  if(playing)stop();
+  endMonitor();
+  waveCanvas.setPointerCapture(event.pointerId);
+  waveAnchor={frame:waveFrame(event),pointer:event.pointerId,key:lineKey};
+  waveSelect(event);
+};
+waveCanvas.onpointermove=waveSelect;
+waveCanvas.onlostpointercapture=()=>{waveAnchor=null;};
+$('lineFirst').oninput=$('lineLast').oninput=drawLineWave;
+$('lineFull').onclick=()=>{
+  $('lineFirst').value=1;$('lineLast').value=$('lineLast').max;drawLineWave();
+};
 function showLineMix(line){
   if(!$('lineMix'))return;
   const buffer=line&&getEffectBuffer(line.source);
@@ -97,6 +152,7 @@ function showLineMix(line){
   $('lineFirst').value=Math.round(line.offset*project.fps)+1;
   $('lineLast').value=Math.min(total,+$('lineFirst').value+line.end-line.start);
   $('lineGain').value=Math.round(line.volume*100);$('lineGain').oninput();
+  drawLineWave();
 }
 $('lineGain').oninput=()=>{$('linePercent').textContent=$('lineGain').value+'%';};
 async function mixLine(apply){

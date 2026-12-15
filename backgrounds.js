@@ -3,7 +3,7 @@
 // Scenery is stored by ID. Draw in the same 960-unit world for previews and exports.
 const backgroundLocations = new Map([
   ['interview','Interview studio'],['golden-park','Autumn park'],['meadow','Sunny park'],['front-door','Outside a house'],['lounge','Living room'],
-  ['kitchen','Kitchen'],['study','Home office'],['beach','Beach'],
+  ['kitchen','Kitchen'],['study','Home office'],['cafe','Coffee shop'],['beach','Beach'],
   ['lake','Mountain lake'],['skyline','City at dusk'],['park-bench','Park bench'],['route18','Bus stop'],['hill-road','Hill road'],['forest','Forest clearing'],['evening','Evening living room'],['classroom','School classroom'],['podcast','Podcast studio']
 ]);
 
@@ -107,12 +107,19 @@ function drawLocation(c,scene,frame,w,h){
       for(let i=-7;i<12;i++)box(i*160-12,704,79,5,'#e2d6b9');
       drawBusStop(c,frame,scene);
     }
-  }else if(['lounge','kitchen','study'].includes(id)){
-    const wall={lounge:'#f4d8ae',kitchen:'#c1dcd3',study:'#adc6d1'}[id];
+  }else if(['lounge','kitchen','study','cafe'].includes(id)){
+    const wall={lounge:'#f4d8ae',kitchen:'#c1dcd3',study:'#adc6d1',cafe:'#eac297'}[id];
     band(-2500,wall);band(720,'#d9a879');box(-3000,698,6000,22,cream);
     for(let i=0;i<9;i++)box(-3000,762+i*64,6000,3,'#cc9567');
     for(const x of [-440,720]){pane(x,172,236,298);plant(x+25,738,1.5);}
-    if(id==='lounge'){
+    if(id==='cafe'){
+      pane(31,175,219,309);plant(40,729,1.2);
+      box(280,189,229,226,wood,8);box(289,198,211,208,'#21453e',4);
+      c.save();c.fillStyle=cream;c.font='bold 30px Georgia';c.textAlign='center';
+      c.fillText('CAFÉ',395,247);c.font='italic 22px Georgia';
+      ['Espresso','Latte','Mocha'].forEach((name,i)=>c.fillText(name,395,298+i*38));c.restore();
+      for(let i=0;i<10;i++)box(i*54,78,54,74,i%2?cream:'#b0523d',6);
+    }else if(id==='lounge'){
       pane(36,177,191,241);
       box(8,146,247,10,ink,5);
       for(const x of [17,197]){box(x,153,48,302,'#c76c51',8);box(x+12,157,7,293,'#dc8c65',4);}

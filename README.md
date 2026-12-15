@@ -6,6 +6,8 @@
 
 **[Open Stickman Animator online](https://msherazabc-bot.github.io/stickman-animator/)** · [Public library](#public-library) · [Usage totals](https://msherazabc-bot.github.io/stickman-animator/usage.html)
 
+Use **Find tools** to jump to [Text to motion](#turn-text-into-motion), [Video to keyframes](#capture-movement-from-a-local-video), [Joint limits & locks](#lock-hands-and-feet-or-limit-a-bend) or [Video size](#save-reopen-and-export). Searching for **Auto keyframes** opens the [rehearsal range controls](#smooth-a-movement-with-auto-keyframes) in **Advanced** mode. Set **In** and **Out**, then choose **Auto keyframes**.
+
 Open **Welcome → Examples → First Lesson** to see Mina write “Good morning” while Jules takes his seat. Pause to change the chalkboard message. [Classroom walkthrough](#stage-a-lesson-in-school-classroom) · [Watch First Lesson](https://msherazabc-bot.github.io/stickman-animator/media/first-lesson.mp4)
 
 In **Welcome → Examples → Up the Tree**, click the lion or a wooden rung to replace or remove it. **Undo** restores the original character or prop. [Edit the forest scene](#climb-onto-the-branch-in-forest-clearing)
@@ -51,7 +53,11 @@ Choose **Make a first wave** to start a new scene. Save a named copy of any work
 4. Enter a unique copy name and choose **Save new copy**.
 5. Choose **Export MP4** or **Export WebM**, depending on your browser. If video encoding is unavailable, the tutorial offers **Export GIF**. For MP4, choose **Save MP4** beside the preview. Choose **Close**, then **Finish** to return to your scene.
 
-On a touchscreen, tap the controls and drag a joint with one finger while paused. Use **Stage view** to enlarge the figure if joints are close together. On narrow screens, scroll below the stage for the project controls and timeline. **Walk to** now eases into and out of each walk, with the forearms following the shoulders. New **Wave** actions vary the elbow and hand positions. Automatic eye movement briefly eases between glances.
+On a touchscreen, pause and drag a joint with one finger. On narrow screens and touch devices, use **Play** or **Pause** directly below the stage. Drag the frame slider to scrub, or use **‹** and **›** to step one frame at a time. The number beside the slider shows the current frame. Scroll below the stage for project controls and the full timeline.
+
+To reach a small joint, choose **Stage view → 4×**, tap **Pan view** and swipe across the enlarged stage. Tap **Resume posing** to drag the joint. **Fit** returns to the full view and resumes posing. Try moving the hip, then choose **Project → Save (browser)**. Tap **Undo**, then **Load saved** to see the saved pose again.
+
+**Walk to** eases into and out of each walk, with the forearms following the shoulders. **Wave** actions vary the elbow and hand positions. Automatic eye movement briefly eases between glances.
 
 ## Try the local AI bus cutaway
 
@@ -331,6 +337,17 @@ Choose **Play phone pickup**, pause, and click **Loop range**. The demo opens wi
 - Choose **Export range WebM** beside **Loop range** to download the marked frames and their audio. For a first clip, use the phone demo’s frames 1–27. At 12 fps that gives 2.25 seconds. A range starting mid-ring includes the part of the sound heard from that frame onward.
 - Keep the editor tab visible during recording. The range filename includes its first and last frame numbers. The mark is saved with the project, and **Export WebM** in the Export panel records the full scene.
 
+## Smooth a movement with Auto keyframes
+
+1. Switch to **Advanced**. Open **Project → Public library → Play Two Strangers, One Bench**, pause and select **Samir**.
+2. On the **Scene timeline**, set **In** to **193** and **Out** to **288**. Choose **Auto keyframes** to preview Samir’s wave. Both endpoints are included.
+3. Choose **Play preview** to loop the movement silently. Choose **Pause preview** or drag the slider to inspect a frame. Toggle **Show original** to compare the same frame. **Previous key** and **Next key** jump between proposed keys.
+4. Try **Light**, **Balanced** or **Strong** under **Smoothing**. They allow up to 1, 4 or 10 stage units of joint movement from the original at each timeline frame. The preview reports the largest hand or foot shift. With **Balanced** and **Keep existing keys** selected, this example gives 23 keys across 96 frames and a maximum shift of 3.55 stage units.
+5. **Cancel** discards the preview. **Apply keyframes** commits the proposal and moves to its first key. **Undo** restores the whole edit and your previous playhead position. **Redo** brings it back.
+6. Open **Pose timing** to change **Key pose at playhead** or adjust the **Transition** between keys with **Apply timing**. You can drag joints on the stage as usual. Save and reopen the project to continue editing.
+
+The tool runs offline and smooths the selected actor’s existing body poses between keys. It keeps the original frame count. Leave **Keep existing keys** checked to protect marked poses. Clear it to simplify a densely keyed track. Explicit transition markers stay protected. Cuts, prop changes and hand contacts anchor the motion, and planted feet stay in place. The tool skips action blocks, hidden frames, vehicle cutaways, cycling, climbing and frames beyond the actor’s last pose. Choose a range with at least two frames and some editable poses.
+
 ## Edit several frames together
 
 Select the actor and mark **In** and **Out** on the **Scene timeline**, or drag across the **Rehearsal** row. Both endpoints count. Click **Edit range** to see the actor’s name and selected frames.
@@ -390,6 +407,158 @@ Use **Main** and **Trim** to recolour the shirt. Classic keeps a simple line bod
 
 **Try the coffee run.** Choose **Play bus-stop demo**, pause on frame **1** and select **Commuter**. Click **Walk to**, then click the brown cup on the shelf. For a prop with a planned pickup, the actor walks to the standing position used for that grip. In this scene the commuter arrives on frame **19**. Return to frame **1** and play. He checks his watch, looks at the cup, takes the handle on frame **51** and lifts it upright by frame **59**. For a new pickup, select the stage prop in **Props** and click **Pick up** to generate both the walk and the lift.
 
+## Phase 8.1–8.5 studio tools
+
+Use **Find tools** to open the editors below. All five updates work locally. Changes are stored in the project, including named markers, expressions and environment objects.
+
+### Select, move and retime poses
+
+1. Select the actor and open **Scene timeline → Keyframe editor**. The editor starts on the rehearsal range or playhead. Diamonds show marked poses. Increase **Zoom** to spread out crowded frames.
+2. Drag across empty space to select consecutive frames, Shift-click to extend, or enter **First** and **Last**. A single frame works too. Drag the shaded band to move the poses, or drag its orange right edge to change their duration.
+3. To duplicate the selection choose **Copy range**, set **Insert at** and choose **Paste range**. To move instead, use **Move**. The editor inserts frames and shifts later poses. Copy again after each edit.
+4. For precise timing enter **Length** in frames, select a **Speed curve** and choose **Retime**. **Ease in** starts slowly, **Ease out** slows near the end and **Ease in and out** does both. The editor protects prop contacts. Keep action blocks whole and resize them on their own tracks.
+5. Enter a **Marker name** and choose **Mark first frame**. A gold marker appears on the scene timeline. Select it in the list and choose **Go to marker** or **Remove marker**. Markers, dialogue and camera cuts keep their scene times when poses move.
+6. Choose **Done** to close. Each change applies immediately and has its own **Undo**. Use the main **Timeline zoom** control to inspect the existing actor, prop, camera and audio tracks together.
+
+### Stage a hug or open a door
+
+- Place two standing human actors near each other with free hands, unlocked feet and room to approach. In **Pose & figures → Interactions**, select **With**, choose **Hug** under **Interaction**, then **Apply interaction**. The actors step together, reach around each other and return. **Undo** restores both tracks. **Handshake**, **High-five** and passing a held prop remain available.
+- In **Props**, choose a closed door under **Prop**. Stand close to the handle with the nearer hand free. Choose **Open nearby door**. The hand reaches for the knob, follows its arc and releases. If the full arc is out of reach, move the actor or door closer. **Open door and sit** is still available in the evening demo.
+- These tools check reach and conflicting actions. The hug also checks head clearance and nearby actors. They do not simulate collisions with every object. Use an unanimated interval because the new gestures write poses there.
+
+### Direct a conversation and save expressions
+
+1. Start with dialogue clips on two actors’ tracks. In **Face → Dialogue director**, choose **Mutual gaze, blinking and eye movement**, **Listener reactions** and **Smooth lip sync** as needed. For automatic close-ups enable **Add speaker cuts between existing shots**.
+2. Choose **Direct conversation**. The editor adds editable cues at line starts. A question suggests a thoughtful response and an exclamation suggests surprise. Existing cues at the same frame take priority. Mouth smoothing uses adjacent audio samples and respects manual corrections. It does not generate speech. Use **Undo** to reverse the pass.
+3. In **Face**, choose an expression and adjust its sliders. Open **My expressions**, enter a **Name**, choose **Save expression**, then **Done**. Move to another frame or actor, reopen **My expressions**, select the saved preset and choose **Apply expression**. Reusing a name updates the preset. Deleting a preset leaves applied cues intact.
+
+### Build a room or an outdoor set
+
+1. Open **Backgrounds → Environment designer**. Choose **Location** or use **Keep background** to retain the current colour, scene or imported image. For your own image, use **Import background image** before opening the designer.
+2. Select **Object** and choose **Add object**. Drag the object in the full-stage preview. Use **Selected** for overlapping items, then adjust **Size** and **Layer**. Try a window, rug and chair indoors or a tree in the foreground of a park.
+3. For a usable seat or table, select the furniture and choose **Make interactive**. On apply it moves to **Props** with its normal furniture depth. Other objects remain decorations. Edit them by reopening **Environment designer**.
+4. Try **Sunset** or **Night** under **Light** and enable **Rain**. Choose **Apply environment** or **Cancel**. Background decorations follow the background layer. Foreground decorations, lighting and rain follow the foreground layer. The preview shows the full stage before camera framing.
+
+## Phase 9.4 — Direct an editable film
+
+Open **Pose & figures → Scene director** or search **Film mode** in **Find tools**. Single-scene commands and **Create scene** are still available with **Film mode** off.
+
+### Try the coffee spill
+
+1. Choose **Coffee spill example**. It turns on **Film mode** and loads a two-scene story. Give **Lead**, **Friend** and **Third actor** distinct names. The third role is called Waiter in scripts. **Pace** controls the timing of the whole film.
+2. Choose **Preview film**. The friends arrive outside, then the story cuts to the restaurant. One orders while the other checks a phone. The waiter enters, tips the cup and spills coffee. Watch for the group reaction and the final wide shot.
+3. Use **Play preview**, the frame slider, **Jump to scene** or a shot in the list. Frame numbers in the list count from the beginning of the film. Editing the input clears the preview. Previewing leaves the open project and sequence alone.
+4. **Download film** saves an editable JSON film containing just the new scenes. To reopen it, use **Sequence → Open film** and choose the file. Opening a film replaces the current sequence, so use **Save film** beforehand if you want to keep that sequence.
+5. Alternatively, choose **Append to sequence** to put the new scenes after the existing ones. **Undo last append** removes that batch while the sequence is unchanged. After another sequence edit, manage individual scenes with **Remove scene**. Closing the director keeps an appended film.
+6. In **Sequence**, select a scene and choose **Edit scene**. Adjust its poses, expressions, prop keys, captions and shots on the usual timeline. Choose **Update scene** to keep the changes. **Play sequence** reviews the whole sequence, including any earlier scenes. **Export video** renders it.
+
+### Write your own film
+
+Turn on **Film mode**. Try this in **Story** and choose **Preview film**.
+
+```text
+Scene park
+Lead waves while Friend nods
+Scene beach
+Waiter: Coffee, anyone?
+Everyone cheers
+```
+
+- Start a new scene with **Scene park**, **Scene restaurant**, **Scene beach**, **Scene home**, **Scene office** or **Scene outside**. “Two friends arrive at a restaurant” creates an exterior entrance and cuts to the restaurant. Each scene starts with fresh positioning and props. The cast keeps its names and appearance. Films use a square stage at 12 timeline fps, with up to 10 scenes and 64 instructions.
+- Use **Lead**, **Friend**, **Waiter** or the names in the controls. The third actor enters on the first cue for that role. Put dialogue on a line of its own, with the speaker followed by a colon. Keep each line to 180 characters. Speech uses editable bubbles and approximate mouth keys without synthesising audio.
+- Try **wave**, **nod**, **smile**, **laugh**, **cry**, **cheer**, **dance**, **point**, **look surprised**, **look sad**, **wait**, **jump**, **walk left**, **run right** or **check phone**. Combine two different actors’ actions with **while**. Use “everyone laughs” for a group reaction. Shorten or redirect travel if two actors would overlap.
+- In the restaurant, try “One orders coffee while the other checks his phone” and “The waiter accidentally spills the coffee”. The cup, phone and coffee spill have editable placement keys. A waiter can spill once per scene.
+
+### Optional local AI planning
+
+With **Film mode** on, enter a longer story and keep exact spoken lines on separate labelled rows. Expand **Local AI · Ollama**, choose **Find local models**, select a local GGUF text model and choose **Plan with Ollama**. Review **Suggested commands** and choose **Preview suggestion**. Edit the commands if the staging needs work. **Use in Story** replaces the source text. Planning sends the role names and story to the local model, without project assets. The director rejects unknown commands and missing or reordered dialogue. **Stop planning** cancels the request.
+
+The offline parser uses the supported phrases above. Ollama can translate broader prose into the same limited set of actions. No model is required for either example. See the local setup instructions below.
+
+## Direct a short scene offline
+
+1. Open **Pose & figures → Scene director**. Keep the coffee shop example or enter “Run right in the park, jump, smile and wave”. Give **Lead** and **Friend** different names and choose a **Pace**.
+2. Select **Preview scene**. Read the numbered actions and frame ranges, use **Play preview** or drag the slider. Changing the story, names or pace clears the preview. **Cancel** leaves your current project alone.
+3. Choose **Create scene** to open a new project. The generated poses, facial cues, props and shots are ordinary editable tracks. **Undo** returns to the previous project and **Redo** restores the new one.
+
+The director recognises short English commands separated by commas, “and”, “then” or line breaks. It runs locally using rules and authored movements. Unsupported steps stop the preview.
+
+### Phase 8.6 — Animate a script with or without Ollama
+
+Open **Pose & figures → Scene director → Dialogue example**. Choose **Preview scene** to try the following script without a model.
+
+```text
+Notice a friend
+Lead: Ready for a walk?
+Friend: Yes, let’s go!
+Wave
+```
+
+Use one spoken line per row, starting with **Lead**, **Friend** or the corresponding name from the controls, followed by a colon. Introduce the second speaker with “notice a friend” or “call the waiter” first. Each line can have up to 180 characters. The director adds editable speech bubbles and approximate mouth movements. It creates no voice recording. **Pace** changes the timing. Review the scene, then use **Create scene** and **Undo** as usual.
+
+#### Optional local planning
+
+1. Start Ollama with a locally installed GGUF text model. For offline-only operation, set `OLLAMA_NO_CLOUD=1` before starting Ollama. The editor does not install software or pull models.
+2. If the browser blocks requests from a local file, run `python -m http.server 8000 --bind 127.0.0.1` from the editor folder and open [the local editor](http://127.0.0.1:8000/). Stop the server with Ctrl+C when finished. Browser storage is separate for each origin, so save any open work to a project file before switching.
+3. Enter a short description in **Story**. Keep any exact dialogue on separate labelled lines. Expand **Local AI · Ollama**, choose **Find local models**, select a **Model** and choose **Plan with Ollama**. **Stop planning** cancels the request. Editing the input discards an outdated suggestion.
+4. Check **Suggested commands**. Edit any action, then choose **Preview suggestion** to preview it directly. **Use in Story** replaces the original text with the draft. Choose **Preview scene** after replacing it. Only **Create scene** opens the new project.
+
+The editor contacts only `http://127.0.0.1:11434` for planning. Discovery requests the model list. Planning checks the selected model and sends the story, dialogue and supported command vocabulary. Project files, images and audio stay out of the request. Suggestions are limited to 30 actions and must retain the spoken lines in order. A small model may suggest impossible staging. Edit the suggestion or use the built-in examples and **Preview scene** if planning fails.
+
+### More offline story examples
+
+- For a café scene try “Walk into a coffee shop, sit down, pick up the cup, take a sip, notice a friend and wave”. Asking for a sip includes the walk, seat and pickup. The café uses the Coffee Break chair and hand poses. The friend enters on “notice a friend”.
+- In the park try “Walk left, run right, jump, fall and recover”. Keep the lead within the stage. Both settings support wait, nod, smile, laugh and wave.
+- Choose **Restaurant example**, then **Preview scene** to stage “A man enters a restaurant, finds an empty table, sits down, calls the waiter, orders coffee and starts reading a newspaper.” The **Friend** field names the waiter. The scene uses the café set and adds a waiter entrance, an editable order caption, a nod, a newspaper attached to the left hand and camera cuts. **Create scene** opens the generated project. The order is captioned without recorded audio.
+
+### Add athletic movements to the current project
+
+Select a standing human actor and a free range. Open **Pose & figures → Text to motion**, enter “Run left, jump right, fall and recover” and choose **Preview motion**. Check the landing with the slider, then choose **Apply motion**. Each move becomes an editable action block. **Undo** removes the whole plan.
+
+Run accepts the same directions and destinations as walk. A jump without a direction lands in place. A fall includes getting up. Try “jump for two seconds” to adjust timing. These movements use a calculated flight arc, weight shifts and joint solving. They do not detect obstacles or simulate collisions. Existing joint limits and locks can restrict the result.
+
+## Design a character
+
+1. Select a human actor. In **Cast**, choose an **Outfit**, then open **Character designer**. Adjust **Height**, **Arm length**, **Leg length** and **Build** in the live preview.
+2. Try **Bun** under **Hair**, **Glasses** under **Detail** and **Star** under **Chest design**. Pick **Ink**, **Skin**, **Fabric** and **Trim** colours. Hats and scarves can hide the hair. Fabric colours depend on the outfit.
+3. Optionally choose **Import portrait** and select a PNG or WebP of a head. Use a transparent background for best results. The image follows the head and replaces hair, facial animation and lip sync until you choose **Remove portrait**. Combine this with custom outfit artwork in **Cast**. Images are embedded in the project. The editor does not automatically rig a full-body picture.
+4. Choose **Apply design** or **Cancel**. The design applies across the actor’s track. Check seated poses and hand contacts after changing limb lengths. **Undo** restores the previous design.
+5. Give the variant its own **Character name** and choose **Save to cast**. Select it in **Saved characters** and choose **Add from cast** to reuse its design. The cast library stays in this browser. Save a project file for a portable copy.
+
+## Phase 9.1 — Layered characters and artwork
+
+1. Select a human actor and open **Cast → Character designer**. Enable **Layered character**. Choose **Front**, **Three-quarter** or **Side** under **View**, then try **Face left**. These are actor-wide drawing choices. The same joints continue to drive the hands and feet.
+2. Choose **Shape** and **Face shape**. Try **Broad shoulders**, **Jacket**, **Skirt**, **Boots** and **Cap**. Change **Fabric**, **Trim**, **Bottom colour** and **Shoe colour** independently. Toggle **Necklace** or **Earrings**. Use **Apply design** to change the whole track or **Cancel** to discard the draft.
+3. To return to the original Cast outfit, reopen the designer, turn off **Layered character** and apply. Download a copy first if you want to keep the layered design and its artwork.
+
+### Rig artwork
+
+1. With **Layered character** on, expand **Rig artwork** and select a local PNG or WebP. A transparent sheet of separated pieces works best. The editor trims transparent margins and scales large sheets to a maximum of 512 pixels on the long edge.
+2. Choose **Body part → Right forearm** and drag a rectangle around that piece in the image. Include the elbow at the top and wrist at the bottom. A check appears beside the assigned part. Repeat for the head, torso, upper arms, forearms, thighs and shins. Pieces follow the corresponding bones in previews and exports. The editor uses rectangular crops and does not infer hidden limbs from a flattened picture.
+3. Drag again to replace the selected crop, choose **Clear part** to restore the drawn part, or **Remove artwork** to clear all assignments. A replacement sheet starts with no assignments. A head crop takes priority over a portrait and animated facial features. Choose **Apply design** and move a joint to check the result.
+
+### Move characters between projects
+
+**Save to cast** keeps a character in this browser. **Download character** saves the selected human’s name, ink, appearance and embedded artwork in a local JSON template. **Import character** adds a fresh instance at the playhead. It leaves the original actor and animation intact. Choose **Undo** to remove the added instance. Use **Download project** to keep the entire animation.
+
+## Phase 9.2 — Physics
+
+Open **Action library → Physics** at the first frame you want to change. Set **Simulation** and **Frames**, then choose **Preview**. Use **Play preview** or the slider to inspect the result. **Apply** writes editable keys. **Cancel** discards the preview and **Undo** reverses the entire pass. Work on a clear interval, since the simulation replaces motion in that interval. No physics engine runs during playback.
+
+- **Loose props** simulates free stage props together. Start with two phones placed apart on the same horizontal line. Select the one on the left in **Props**. Try **Horizontal speed** 210, **Gravity** 900, **Bounce %** 70 and **Friction %** 15. The selected prop launches to the right. Other free props start at rest. Negative speed launches left. Gravity is in stage units per second squared, speed in stage units per second. **Floor Y** increases downwards. The solver uses equal masses and rectangular bounds, with floor friction and side walls. It skips held items, supported items and furniture. It does not model spin, collisions with actors or furniture surfaces. Choose a range without later placement changes on the simulated objects.
+- **Ragdoll fall** uses linked body points, gravity, an initial push and floor contact. Try 36 frames and a horizontal speed of 175. Use a visible standing human with unlocked limbs outside action blocks. Leave enough space for the fall.
+- **Plant feet** corrects foot drift near **Floor Y** and shifts the hips over the supporting feet. Use short standing or landing intervals outside action blocks. A lifted foot releases its contact. Check the floor against the soles before applying.
+- **Hair and clothing** adds spring motion to a layered actor’s long hair and clothing. Start at the beginning of a moving action and include a few extra settling frames. A still actor will show little change.
+
+## Phase 9.3 — Motion library
+
+1. Select an actor and an empty interval, then open **Action library → Motion library**. Type **Run** in **Search** or browse **Everyday**, **Emotions**, **Sports**, **Interactions**, **Comedy** and **Work**. The **Saved** category appears when project or browser actions are available.
+2. Try **Speed** 1.5×, **Intensity %** 80 and **Direction** Left. **Mirror limbs** swaps the limb roles. **Smooth transitions** eases into and out of a movement. Leave space on the stage for travelling actions.
+3. Choose **Preview**, then **Play preview** or drag the slider. Changing a setting clears the preview. **Apply** adds a selectable action block. Emotion blocks add a matching expression for their duration where no authored expression is active. Use **Undo** to remove the movement. The existing action track remains available for trimming, moving and reusing clips.
+4. For **Handshake**, **High-five**, **Hug** or **Pass prop**, place two actors near each other and choose **Partner**. For a pass, first select the prop in **Props** and choose the actor holding it. **Speed** changes the contact timing. The paired tools solve hand placement and write coordinated keys to both tracks instead of placing a solo block. **Cancel** leaves both actors untouched.
+
+The everyday, sport and work gestures can be performed without objects. They do not insert furniture or attach props. For a real seat or cup, use the existing **Props** controls. Search **Motion library** or **Physics** in **Find tools** to open either panel directly.
+
 ## Save a character to cast and reuse it
 
 1. In **Project**, choose **Play phone pickup**, then pause. In **Cast**, the selected character is **Caller**. His classic proportions, tufted hair, green coat and watch are the look used in both demos.
@@ -446,13 +615,48 @@ Click **Backgrounds** below the stage and choose a picture. It changes the whole
 
 The location is saved with projects and scene templates. A picture alone does not add demo actors or props. For the complete coffee setup, start from the bus-stop template.
 
+## Turn text into motion
+
+1. Choose **Project → New project** for a blank 12 fps scene, or pause an existing scene and select an actor and a starting frame. Open **Pose & figures → Text to motion**. You can also search for **Text to motion** in **Find tools**.
+2. In **Motion commands**, enter **Wave for two seconds, then walk right and nod.** Choose **Preview motion**. The list shows the actor and inclusive frames for each step. Starting on frame 1, the wave covers frames 1–24.
+3. Choose **Play preview** for a silent loop. Use **Pause preview** or scrub the slider to inspect the walk and landing. Editing the text clears the preview. Choose **Preview motion** again to check the revised plan.
+4. Choose **Apply motion** to add all three blocks to the **Scene timeline**, or **Cancel** to discard the plan. **Undo** reverses the whole command and **Redo** restores it. In **Advanced**, drag a block to move it, drag an edge to change its duration, or choose **Remove selection**. Removing the walk also removes its travel from later poses.
+
+Commands run locally using a short English vocabulary. Steps run in order, starting at the playhead. Separate them with **then**, **and**, a comma or a new line. The last named actor continues until you name someone else.
+
+| Try typing | What happens |
+| --- | --- |
+| Wave for two seconds, then point for 6 frames | The wave uses the left arm and the point uses the right. Durations accept numbers, decimals in seconds and words from one to ten. |
+| Walk left, then wait for a second | The actor travels horizontally and holds the landing. **Walk right** and **walk to the centre** also work. |
+| Mina waves for two seconds, then walks to the chair. Jules nods. | In a scene containing Mina, Jules and a chair, Mina approaches the chair before Jules nods. A destination can also be another actor. The walk uses the target’s horizontal position at the start of that step. |
+| Perform My gesture for 8 frames | Uses an action named **My gesture** from the **Action library**. Its poses are included in the saved scene. |
+
+If a name is missing or ambiguous, a step crosses a hidden or protected pose, or an action already occupies the requested frames, the editor identifies the step to revise. The scene changes only when you choose **Apply motion**.
+
+## Lock hands and feet or limit a bend
+
+1. In **Pose & figures**, select a human actor. Pause at the frame where a hand or foot touches its target. Open **Joint limits & locks** and check the actor’s name.
+2. Choose **Lock left hand**, **Lock right hand**, **Lock left foot** or **Lock right foot**. You can combine all four. Scrub the timeline or move the hip a little. Each lock holds the chosen stage position across that actor’s track, including smooth playback and export.
+3. Choose **Limit elbow and knee bends** to cap elbow bends at 150° and knee bends at 145° from straight. When a target is beyond reach, the limb gets as close as its length and limits allow. Move the actor closer to regain contact.
+4. Clear a checkbox to reveal the underlying motion again. **Undo** and **Redo** work on each change. Projects save these settings per actor. Cycling, climbing and lion poses use their own rigs.
+
+For a single hip drag, use **Pin left foot** or **Pin right foot**. To keep a hand still for a whole scene, use a lock.
+
+## Capture movement from a local video
+
+1. Open the extracted folder’s `index.html` in a current browser with WebGL and WebAssembly SIMD. Keep `models/mediapipe` beside the other project assets. The bundled MediaPipe Pose Landmarker Lite runs locally, including on first use. Your video stays on the device.
+2. Select a human actor in **Pose & figures** and seek to the first destination frame. Use **Advanced → Scene timeline → Clear range** to let the video extend the track, or set **In** and **Out** to bound the edit. A marked range takes priority over the playhead.
+3. Choose **Video to keyframes → Local video**. Try a short MP4 or WebM with one person facing the camera, visible from head to feet. Choose **Analyse video**. Capture starts at the beginning of the file and samples at the project frame rate. The first detected hip position anchors the movement to the actor. Camera movement can also move the actor.
+4. Use **Play preview**, **Show original**, **Previous key** and **Next key** to compare the result. Try **Light**, **Balanced** or **Strong** under **Smoothing**. The shift figure compares smoothed joints with the raw capture. If a limb is obscured, the editor keeps its existing angles and flags the frame in the count. Missing torso detections, action blocks, hidden frames, cutaways, cycling and climbing are skipped.
+5. Choose **Apply keyframes** to replace captured body poses and their keys, or **Cancel** to discard the preview. The clip’s audio and video are excluded from the project. Existing dialogue, captions, props and other actors stay on their own tracks. Edit the result with stage handles and **Pose timing**, or choose **Undo** to reverse the import in one step.
+
 ## Pose and reuse movement
 
 **Choose a direction.** Select the actor, pause on the frame where the turn should happen, and open **Pose & figures → Facing**. Choose **Front**, **Right** or **Left**. The change holds until the next turn. It keeps the same hand on any held object. Set the direction before generating a sit or sip so the knees and the cup movement match the view. **Facing** changes which way the actor looks. The walking destination determines which way the actor travels.
 
 Select a character, then drag its hip to move the body or its hand or foot to bend the limb. Use **Pin left foot** or **Pin right foot** while moving the hip to keep a foot planted within reach. The **Onion** control shows adjacent poses while you edit. The stage and exported frames show the feet without hatch marks underneath.
 
-For a precise hand adjustment, pause *The Call* on frame 25 and set **Stage view** below the canvas to **2×** or **4×**. Scroll to the hand and drag the joint as usual. Choose **Fit** to see the whole stage again. This magnification affects only the editing view.
+For a precise hand adjustment, pause *The Call* on frame 25 and set **Stage view** below the canvas to **2×** or **4×**. Choose **Pan view**, drag the view until you see the hand, then choose **Resume posing** and drag the joint. Choose **Fit** to see the whole stage again. This magnification affects only the editing view.
 
 **Copy a pose or a scene frame.** Below the thumbnails, **Copy scope → Selected actor** gives you **Copy pose** and **Paste pose**. You can select another actor before pasting. For a two-person composition, choose **All actors + camera**, click **Copy scene frame**, seek to the destination and click **Paste scene frame**. This applies each actor’s body pose, on-stage visibility and the camera framing at that one frame in the same cast. Dialogue, face cues, props, and timed titles still play on their own tracks. Use **Undo** to restore the previous composition.
 
@@ -516,6 +720,25 @@ In **Play phone pickup**, pause and step through the first second. The ring begi
 4. Click a cue on the character’s **Face** row to inspect it. Drag the cue, or focus it and use the arrow keys, to move it between neighbouring cues. In the demo, try moving the frame 6 cue to frame 9, then play from the beginning to see how a later glance changes the reaction.
 5. To clear the changes on one frame, select its cue and choose **Remove face cue**. **Undo** restores it.
 
+## Audio and Voice Studio (Phase 9.5)
+
+### Try expressive speech and edit the waveform
+
+1. Open **Examples → Two Strangers, One Bench**, pause at frame **1** and open **Sound & text → Dialogue & voice recording**. Leave **Local voices only** checked. Choose **Samir** as **Speaker**, **American English** as **Language** and **Mina · warm** as **Voice**.
+2. Set **Delivery** to **Auto**, enable **Phoneme lip-sync** and enter “Mum, move over!” in **Dialogue text**. Choose **Preview voice** to hear the delivery, then **Add spoken line**. Each speaker keeps their own voice and language. Delivery and lip-sync settings apply to newly typed lines. Existing clips keep their sound.
+3. Drag across the selected line’s waveform in either direction. The highlighted area is the part to keep. Choose **Full recording** to reset the selection, set **First** to **3**, and set **Volume** to **75%**. Choose **Listen**, then **Apply trim & volume**. The clip stays at frame 1. **Undo** restores the original trim and volume.
+4. Scrub the line to check the lips. **Phoneme lip-sync** estimates closed, rounded, wide and narrower mouth shapes from the speech engine’s phonemes and audible sections. Timing is approximate. Use **Mouth at playhead** for corrections and **Reset this frame** to return to automatic timing. Recorded and imported lines keep their loudness-based lip-sync.
+
+**Neutral** preserves the original speech speed and pitch. **Auto** uses the actor’s expression at the start of the line, then falls back to simple English wording and punctuation cues. It adjusts pitch and speed together. Choose **Happy**, **Sad**, **Angry**, **Surprised** or **Nervous** to override it.
+
+### Mix music and sound effects
+
+Switch to **Advanced** to see both mixing panels.
+
+Under **Sound & text → Voice & lip-sync**, choose **Load music (optional)** and set **Music vol**. Enable **Duck music during dialogue** and set **Keep** to **25%** to play music at a quarter of that volume during unmuted character lines. Music fades down over 80 ms and returns over 240 ms. Nearby and overlapping lines share a fade. The main voice track and effects do not trigger it. This scene setting is off by default and applies to playback and export.
+
+At an empty point on the **Sound effects** row, open **Sound effects** and choose **Footsteps**, **Door knock**, **Whoosh**, **Cup clink** or **Chime** under **Sound**. Use **Preview sound** and **Add at playhead**. These sounds are synthesized locally. Save and reopen the project to keep your mix, recordings and mouth timing.
+
 ## Type a line and choose a voice
 
 For English dialogue, **Auto** uses American English. Select **British English** explicitly for a British delivery. Mina and Hana use the Emma and Isabella voices for British English. Samir and Osaka use George and Fable. Changing **Language** or **Voice** applies to new lines for the selected speaker. Existing recordings keep their original sound.
@@ -541,7 +764,9 @@ Select **Urdu · اردو** explicitly for short shared words such as “سلا�
 
 **Try two female voices.** Start a fresh copy of the bench example. At frame **1**, choose Samir as **Speaker**, leave **Language** on **Auto**, select **Mina · warm**, and type “こんにちは、元気ですか？” (Hello, how are you?). Preview and add the line. At frame **81**, choose Osaka, select **Hana · bright**, and type “我很好，谢谢你！” (I’m well, thank you!). Preview and add it. Turn on **Show dialogue subtitles** and play from the start. Preview names and uncommon readings before exporting. If a Japanese name is misread, try typing it in kana.
 
-Generation runs in the browser. First use may download about 100–130 MB from jsDelivr and Hugging Face. Hindi, Japanese and Mandarin share a speech model. Switching languages or voice families can load another model or dictionary. Browser storage may cache these files. Your text stays on your device. If the download fails, check your connection and retry. You can also use **Record voice** or **Import line at playhead**.
+Generation runs in the browser. **Local voices only** starts checked and applies to typed and scripted speech. Open the editor from disk or localhost with the supplied `voice-packs` folder beside `index.html`, or use previously cached voices. A missing file stops synthesis without a remote request. You can also use **Record voice** or **Import line at playhead**.
+
+Clearing **Local voices only** allows the original download fallback. First use may download about 100–130 MB from jsDelivr and Hugging Face. Hindi, Japanese and Mandarin share a speech model. Switching languages or voice families can load another model or dictionary. Browser storage may cache these files. Your text stays on your device.
 
 The male Arabic presets use the same [Kareem model](https://huggingface.co/rhasspy/piper-voices/tree/main/ar/ar_JO/kareem/medium) as the bench greetings at two pitches and speeds. The two female Arabic presets use the [Emirati female model](https://huggingface.co/vadimbelsky/arabic-emirati-female-piper) with different pitch and pace. American English uses four speakers from [LibriTTS-R](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/libritts_r/medium), based on the [LibriTTS-R corpus](https://www.openslr.org/141/) by Koizumi and colleagues ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The example’s pre-recorded English lines keep their original Windows voices. Synthesis uses [eSpeak NG](https://github.com/echogarden-project/espeak-ng-emscripten) and [ONNX Runtime Web](https://github.com/microsoft/onnxruntime).
 
@@ -794,12 +1019,39 @@ Open **Export → Motion**. This choice is saved with the scene and carried into
 
 1. Save a copy of your current work. Choose **Project → Public library → Play Two Strangers, One Bench**. Pause and open **Export**. Keep **FPS** at **24**.
 2. Compare **Timeline FPS** and **Smooth 30 fps** with **Play**. Watch Osaka enter, Samir raise his palm, and both characters shake hands. Try **Smooth 24 fps** on a lower-rate project such as **Play phone pickup** to see new poses between the 12 fps frames.
-3. With the bench scene open, choose **Smooth 30 fps** and click **Export MP4**. The portrait video should last 28 seconds and contain 840 frames at 1080 × 1920. Check the cut at 10 seconds, listen for Samir’s “Assalamu Alaikum” and Osaka’s “Wa Alaikum Salam”, then watch the right-handed handshake near 23 seconds.
+3. With the bench scene open, choose **Full HD · 1080p** under **Video size**, choose **Smooth 30 fps** and click **Export MP4**. The portrait video should last 28 seconds and contain 840 frames at 1080 × 1920. Check the cut at 10 seconds, listen for Samir’s “Assalamu Alaikum” and Osaka’s “Wa Alaikum Salam”, then watch the right-handed handshake near 23 seconds.
 4. When the browser supports frame-by-frame encoding, the export message shows the output rate. If it says **real-time recording**, playback performance can affect the frame count. For precisely numbered images, choose **Export frames + audio**.
 
 Illustrated characters now have softer ground shadows, separate contact shadows under the shoes and a gentle light gradient on their shirts. The shadows lighten as the foot lifts.
 
 ## Save, reopen and export
+
+Choose **Export → Video size**. **Full HD · 1080p** is the default. **HD · 720p** reduces the pixels encoded per frame and is useful on phones or when the browser runs short of memory. This setting applies to scene and range videos, **Save video**, **Share video**, Sequence movies and **Export frames + audio** for the current editor session. Individual PNGs use the full stage dimensions.
+
+| Stage | Full HD · 1080p | HD · 720p |
+| --- | --- | --- |
+| 9:16 Shorts | 1080 × 1920 | 720 × 1280 |
+| 16:9 | 1920 × 1080 | 1280 × 720 |
+| 1:1 | 1080 × 1080 | 720 × 720 |
+
+For a phone-sized example, choose **9:16 Shorts**, **HD · 720p** and **Share video**. Review the 720 × 1280 preview, then choose **Save MP4** or **Close**. Keep the tab visible during export. The editor can retry a video encoder failure with real-time recording when supported. Use **Cancel export** in the progress bar to stop a scene, range or ZIP export and return to editing.
+
+### Phase 8.7 — Custom export
+
+Open **Advanced → Export → More export options → Custom export** or search for **Custom export** in **Find tools**. These settings affect this export only. The project stage, timeline fps, rehearsal range, playhead and undo history stay unchanged.
+
+1. Choose **Format**. **PNG still** starts at the playhead. Drag **Source frame** to pick another frame. **PNG sequence (ZIP)**, **WebM** and **MP4** start with the marked rehearsal range, or the whole scene if there is no range.
+2. Choose **Canvas**. **Match stage** uses the current **Video size**. Try **Shorts / Reels · 9:16** (1080 × 1920), **Portrait feed · 4:5** (1080 × 1350), **Square · 1:1** (1080 × 1080) or **Widescreen · 16:9** (1920 × 1080). Enter your own **Width** and **Height** from 16 to 4096 pixels each. Video requires even dimensions.
+3. Under **Framing**, **Fit entire stage** centres the complete image with padding in the scene colour. **Fill and crop** centres the image and cuts off excess edges. Neither stretches the actors. Scrub **Source frame** to check faces, props and captions at different points.
+4. For PNGs, enable **Transparent background** to remove the backdrop, background decorations, overall lighting tint and padding. The checkerboard shows clear areas. Visible figures, props, foreground objects, rain and captions remain. Vehicle cutaways have a built-in backdrop, so choose a range without them. **WebM** and **MP4** are opaque.
+5. For a sequence or video, enter the inclusive **First frame** and **Last frame**. **Full scene** and **Use rehearsal range** reset these fields. Choose **Output fps** from 1 to 60. The renderer samples motion at that rate while retaining scene timing. The summary shows the output frame count and duration. A partial final interval rounds up to one PNG. The WAV ends at the exact source duration.
+6. Choose **Export file** to save directly. Use **Cancel export** to stop rendering. Video encoding depends on browser support. Real-time fallback may drop frames on slower machines. Use a PNG sequence when every output frame matters.
+
+For example, at 12 timeline fps, choose **PNG sequence (ZIP)**, frames **7** through **12**, and **Output fps** **24**. Enable **Transparent background** and **Include WAV**. The ZIP contains 12 PNGs in the `frames` folder plus a half-second stereo `mix.wav` starting at the beginning of frame 7. Turn off **Include WAV** for images only. The original **Export PNG sequence** button still downloads individual frames.
+
+### Other export and save options
+
+For a long PNG sequence, open **Advanced → Export → More export options**. If available, check **Write ZIP directly to disk** before choosing **Export frames + audio** or using **Custom export → PNG sequence (ZIP)**. Select a destination when prompted. The editor writes each PNG as it finishes and mixes the optional WAV at the end. The regular ZIP download keeps the frames in browser storage until the archive is complete.
 
 - **Save (browser)** writes the current project to this browser's save slot. Choose **Load saved** for that manual save. Find automatic drafts under **Project gallery → Recovery**.
 - **Download project** creates a portable JSON file containing the animation, shots, prop images, captions, actions, voice, music and imported effects. **Open project** restores it. If an embedded recording or image cannot be read, your current scene stays open at the same frame. Check the status message, then choose another copy. Use downloaded files to keep multiple projects or versions.
@@ -840,6 +1092,12 @@ Run `python tests/benchmark.py --check-workspace` for mode switching, gallery pr
 
 Run `python tests/benchmark.py --check-interview` to check the Comic controls, paired reactions, the six dialogue clips and the quiet pause, audio levels, notebook contact, shoe clearance, saved characters, earlier faces and Sequence loading.
 
+Run `python -B tests/benchmark.py --check-text-motion` to verify command timing, preview, multiple actors, destinations, custom actions, conflicts, undo, reopening and Sequence rendering.
+
+Run `python -B tests/benchmark.py --check-capture` to check locks, limits, low-confidence landmarks and blank-video handling. Add `--pose-photo "path/to/full-body.jpg"` to encode a moving test clip from a clear full-body photo and exercise local MediaPipe detection, preview, apply, undo, redo and reopening.
+
+Run `python -B tests/benchmark.py --check-auto-keys` to check the wave walkthrough, preview comparison, contact accuracy, editing, undo, redo, reopening and Sequence output.
+
 Run `python tests/benchmark.py --check-smooth` to verify 24 and 30 fps sampling, contact accuracy, clip duration, cuts, Sequence rendering, hand attachments and reopening the scene.
 
 Run `python tests/benchmark.py --check-smart-camera` to verify shot framing, speaker changes, bench spacing, protected gestures, reopening and Sequence output.
@@ -858,6 +1116,8 @@ Run `python -B tests/benchmark.py --check-languages` for Urdu, Hindi, Japanese, 
 
 Run `python -B tests/benchmark.py --check-speech` to check preview, voice preferences, generated dialogue, lip-sync, reopening and the audio mix.
 
+Run `python -B tests/benchmark.py --check-audio-studio` to exercise local speech, phoneme timing, waveform edits, sound presets, film preparation and music ducking.
+
 Run `python -B tests/benchmark.py --check-wardrobe` to check all six long outfits, the headscarves, the coffee scene and Cast reuse. Run `python -B tests/benchmark.py --check-costumes` for the outfit gallery, custom PNG and WebP imports, fit, Cast reuse, project and film reopening, and decoded WebM frames.
 
 Run `python -B tests/benchmark.py --check-faces` for all eight expressions, blending, retiming, automatic eye motion, speech corrections and project reopening.
@@ -869,6 +1129,8 @@ Run `python tests/benchmark.py --check-cache` to compare the visible thumbnails 
 Run `python tests/benchmark.py --check-workflows` to replay the **Yep.** correction and **Caller hello** walkthroughs, including trimming the line and reopening the destination project. It also checks that failed imports preserve the current frame and undo history.
 
 Run `python -B tests/benchmark.py --check-cameras` to try the four camera presets, split a moving shot, reopen the scene and compare the Sequence and WebM pictures with the editor.
+
+Run `python -B tests/clean-package.py mobile` for touch controls, panning, posing, save and reopen, and the share preview at 390 and 320 CSS pixels. Run `python -B tests/benchmark.py --check-hd` to decode HD exports, check audio, simulate an encoder failure and verify ZIP streaming and cancellation.
 
 Run `python tests/benchmark.py --check-stage` for stage magnification, title placement, camera follow, scene-frame pasting, the packaged frame and audio checks, and MP4 playback when supported.
 

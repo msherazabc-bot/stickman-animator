@@ -39,6 +39,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if self.path != '/benchmark':
             return super().do_GET()
         html = (ROOT / 'index.html').read_text(encoding='utf8')
+        if self.server.script == 'capture.js' and '--pose-photo' in sys.argv:
+            photo = Path(sys.argv[sys.argv.index('--pose-photo') + 1]).read_bytes()
+            uri = 'data:image/jpeg;base64,' + base64.b64encode(photo).decode()
+            html = html.replace('</body>', f'<img hidden id="posePhoto" src="{uri}"></body>')
         if '--story-mp4' in sys.argv:
             html = html.replace('<body>', '<body data-mp4="true">')
         if '--story-stills' in sys.argv:
@@ -167,6 +171,28 @@ if __name__ == '__main__':
                 server.script = 'storytelling.js'
             elif '--check-interview' in sys.argv:
                 server.script = 'interview.js'
+            elif '--check-planner' in sys.argv:
+                server.script = 'planner.js'
+            elif '--check-studio8' in sys.argv:
+                server.script = 'studio8.js'
+            elif '--check-film-director' in sys.argv:
+                server.script = 'film-director.js'
+            elif '--check-phase9' in sys.argv:
+                server.script = 'phase9.js'
+            elif '--check-director' in sys.argv:
+                server.script = 'director.js'
+            elif '--check-custom-export' in sys.argv:
+                server.script = 'custom-export.js'
+            elif '--check-audio-studio' in sys.argv:
+                server.script = 'audio-studio.js'
+            elif '--check-hd' in sys.argv:
+                server.script = 'hd.js'
+            elif '--check-text-motion' in sys.argv:
+                server.script = 'text-motion.js'
+            elif '--check-capture' in sys.argv:
+                server.script = 'capture.js'
+            elif '--check-auto-keys' in sys.argv:
+                server.script = 'auto-keys.js'
             elif '--check-smooth' in sys.argv:
                 server.script = 'smooth.js'
             elif '--check-smart-camera' in sys.argv:
@@ -220,7 +246,8 @@ if __name__ == '__main__':
                 args = [str(firefox), '-no-remote', '-headless', '-profile', profile, args[-1]]
             with subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as browser:
                 try:
-                    if not server.done.wait(420 if server.review or server.script in ('story.js','release.js','languages.js','podcast-voices.js') else 150):
+                    timeout = 420 if server.review or server.script in ('story.js','release.js','audio-studio.js','podcast-voices.js','interactions.js') else 150
+                    if not server.done.wait(900 if server.script == 'languages.js' else timeout):
                         sys.exit('Browser benchmark timed out')
                     movie = server.result.pop('movie', None)
                     scene = server.result.pop('editableScene', None)

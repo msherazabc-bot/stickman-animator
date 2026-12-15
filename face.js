@@ -55,7 +55,9 @@ function easedExpression(cues,frame,fps,brow){
 function faceAt(figure,frame,fps=project.fps){
   const cues=figure.face||[];
   const look=cues.findLast(c=>c.look && c.frame<=frame)?.look||neutralFace;
-  const shape=easedExpression(cues,frame,fps,look.brow);
+  const mood=figure.clips?.find(c=>c.mood&&frame>=c.start&&frame<=c.end)?.mood;
+  const shape=easedExpression(cues,frame,fps,look.brow)||
+    (Object.hasOwn(facePresets,mood)?expressionShape(expressionPreset(mood),look.brow):null);
   const blink=cues.findLast(c=>c.blink && c.frame<=frame);
   const nod=cues.findLast(c=>c.nod && c.frame<=frame);
   const dip=nod && frame-nod.frame<nod.nod?Math.sin(Math.PI*(frame-nod.frame)/nod.nod)**2:0;
@@ -94,7 +96,8 @@ function faceAt(figure,frame,fps=project.fps){
   return reactionAt(figure,frame,{look,shape,closure,dip,dx,dy,seconds:frame/fps,speaking:!!figure.dialogue && !!dialogueAt(figure,frame)});
 }
 function visibleFace(figure,frame,fps=project.fps){
-  if(!figure.face?.length && !figure.autoBlink && !figure.eyeDrift && !['Expressive','Comic'].includes(figure.look?.faceStyle))return null;
+  if(!figure.face?.length && !figure.autoBlink && !figure.eyeDrift && !['Expressive','Comic'].includes(figure.look?.faceStyle)&&
+    !figure.clips?.some(c=>c.mood&&frame>=c.start&&frame<=c.end))return null;
   const face=faceAt(figure,frame,fps);
   return ['Expressive','Comic'].includes(figure.look?.faceStyle) || face.look!==neutralFace || face.shape || face.dip || face.closure || figure.eyeDrift || figure.autoBlink ? face : null;
 }
@@ -126,7 +129,7 @@ function drawMoodMouth(c,fx,fy,face,pose){
   const speaking=face.speaking||pose.mouthDriven||pose.mouth>0;
   const amount=Math.min(1,Math.max(0,speaking?pose.mouth||0:s.open));
   const tremor=s.Nervous*Math.sin(face.seconds*25);
-  const w=10+3*Math.abs(s.smile)-4*s.Surprised-3*s.Thinking;
+  const w=(10+3*Math.abs(s.smile)-4*s.Surprised-3*s.Thinking)*(pose.roundedSpeech ? .6 : 1);
   const bend=s.smile*(8-amount*3);
   const gap=amount*(14+4*s.Surprised);
   const y=fy+14-bend*.45;

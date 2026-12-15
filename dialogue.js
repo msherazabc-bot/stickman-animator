@@ -11,6 +11,21 @@ function bakeLine(line,buffer){
     return opening*(line.mouthScale??1);
   });
 }
+// The engines return phones without timestamps. Allocate more voiced time to
+// vowels, skipping quiet gaps, and store shape codes on the source clock.
+function phoneShapes(ipa,mouth){
+  const shapes=[];
+  for(const ch of ipa){
+    if(/[mbp]/u.test(ch))shapes.push('m','m');
+    else if(/[uʊoɔɒwOQW]/u.test(ch))shapes.push('o','o','o');
+    else if(/[aɑæɐʌIA]/u.test(ch))shapes.push('a','a','a');
+    else if(/[ieɪɛəɜ]/u.test(ch))shapes.push('e','e');
+    else if(/\p{L}/u.test(ch))shapes.push('s');
+  }
+  const count=mouth.filter(v=>v>.015).length;
+  let tick=0;
+  return mouth.map(v=>v>.015?shapes[Math.floor(tick++*shapes.length/count)]||'-':'-').join('');
+}
 function dialogueAt(actor,frame){
   return actor.dialogue?.find(c=>c.start<=frame && frame<=c.end);
 }
@@ -33,6 +48,26 @@ function speakingPose(actor,frame,fps=project.fps){
   const start=Math.floor(seconds*dialogueRate),end=Math.ceil((seconds+1/fps)*dialogueRate);
   let mouth=0;
   for(let i=start;i<end;i++)mouth=Math.max(mouth,line.mouth[i]||0);
+  if(line.smoothMouth){
+    // A short look-ahead and release soften one-frame spikes. Explicit
+    // corrections above bypass this filter and the source bake is untouched.
+    const peak=from=>{
+      let value=0;
+      for(let i=from;i<from+end-start;i++)value=Math.max(value,line.mouth[i]||0);
+      return value;
+    };
+    const previous=frame>line.start?peak(start-(end-start)):mouth;
+    const next=frame<line.end?peak(end):mouth;
+    mouth=.68*mouth+.2*previous+.12*next;
+  }
+  if(line.visemes){
+    const shape=line.visemes[mouthTicks(line,frame,fps).mid];
+    if(shape==='m')mouth=0;
+    if(shape==='s')mouth*=.38;
+    if(shape==='e')mouth*=.65;
+    if(shape==='a')mouth=Math.min(1,mouth*1.35);
+    if(shape==='o')return {...pose,mouth,roundLip:1,roundedSpeech:true};
+  }
   return {...pose,mouth};
 }
 function refreshMouthEditor(){
@@ -70,6 +105,7 @@ function hasSceneAudio(){
   return !!(voice.buffer||music.buffer||project.effects?.length||project.figures.some(f=>f.dialogue?.length));
 }
 function refreshDialoguePanel(){
+  refreshDucking();
   $('podcastCutsRow').hidden=project.scenery!=='podcast';
   $('podcastCuts').checked=!!project.autoSpeakerCuts;
   $('podcastReactions').checked=!!project.autoListenerReactions;

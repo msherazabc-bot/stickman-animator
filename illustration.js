@@ -65,7 +65,7 @@ function drawIllustration(c,p,look,color,face){
   }
   for(const s of ['L','R']){
     const sign=s==='L'?-1:1,k=j['kn'+s],f=j['ft'+s];
-    line({x:j.hip.x+8*sign,y:j.hip.y},k,weight);line(k,f,weight);
+    line({x:j.hip.x+8*sign,y:j.hip.y-3*sign*(p.twist||0)},k,weight);line(k,f,weight);
     c.save();c.translate(f.x,f.y);c.rotate((p['roll'+s]||0)*DEG);
     const b=p.benchDepth||0,turn=(dir||sign)*(1-b)+sign*b;
     c.scale(Math.abs(turn)<.35?.35*Math.sign(turn||1):turn,1);
@@ -84,7 +84,7 @@ function drawIllustration(c,p,look,color,face){
     c.save();c.translate(j.chest.x,j.chest.y);c.rotate((180-p.torsoA+(face?.motion?.body||0))*DEG);
     // A small breath moves the fabric without disturbing hands or foot pins.
     const breath=Math.sin((face?.seconds||0)*2.5+(dir+1)*.9);
-    c.scale((dir||1)*(1+.026*breath),rigFor(look).torso/150);
+    c.scale((dir||1)*(1+.026*breath)*buildScale(look),rigFor(look).torso/150);
     oval(0,146,28,15,ink);
     path('M-21 8 Q-3 -10 19 5 Q23 65 37 139 Q5 153 -39 141 Q-26 67 -21 8Z',main,5);
     const sheen=c.createLinearGradient(-32,0,35,0);
@@ -99,6 +99,7 @@ function drawIllustration(c,p,look,color,face){
   if(forward(far))arm(far);
   arm(near);
   if((!classic||longOutfit(look)) && Object.hasOwn(outfits,look.outfit) && look.outfit!=='Coat')costumeSleeves(c,j,look);
+  if(look.portrait)return;
   const s=face?.shape,lookAt=face?.look||neutralFace,r=portraitRadius(look);
   c.save();c.translate(j.headC.x,j.headC.y+4*(face?.dip||0));c.scale(r/60,r/60);
   c.rotate(((s?.tilt||0)+.48*(180-p.torsoA-p.headA+(face?.motion?.body||0)))*DEG);
@@ -106,7 +107,7 @@ function drawIllustration(c,p,look,color,face){
   drawScarf(c,look,dir,true);
   const light=c.createRadialGradient(-16,-23,17,0,0,61);
   light.addColorStop(0,'white');light.addColorStop(.83,'#fffdf9');light.addColorStop(1,'#e2deda');
-  oval(0,0,60,60,classic?'white':light,5);
+  oval(0,0,60,60,look.design?look.skin:classic?'white':light,5);
   if(scarfFor(look)!=='None')drawScarf(c,look,dir,false);
   else if(look.hair==='Long')drawHairFront(c,ink,dir);
   else if(look.hair==='Curls'){

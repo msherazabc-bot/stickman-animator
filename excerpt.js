@@ -55,13 +55,13 @@ function timedWebm(packets,width,height,fps,duration,hasAudio,colourSpace){
   // An unknown-length Segment allows Blob to retain separate cluster buffers.
   return new Blob([header,Uint8Array.of(0x18,0x53,0x80,0x67,0xff),info,el(0x1654ae6b,...tracks),...clusters],{type:'video/webm'});
 }
-function sceneFilm(first,last,fps){
-  const duration=(last-first+1)/fps,rate=motionRate(project),count=outputFrames(duration,rate);
+function sceneFilm(first,last,fps,rate=motionRate(project),draw=drawScene){
+  const duration=(last-first+1)/fps,count=outputFrames(duration,rate);
   const position=i=>Math.min(last,first+i*fps/rate);
   return {count,fps:rate,duration,hasAudio:hasSceneAudio(),
     time:i=>Math.min(duration,i/rate),frameAt:t=>Math.min(count-1,Math.floor(t*rate+1e-8)),
     cutAt:i=>i===0||shotAt(Math.floor(position(i)))!==shotAt(Math.floor(position(i-1))),
-    draw:(c,w,h,i)=>drawScene(c,w,h,position(i),{noOnion:true}),
+    draw:(c,w,h,i)=>draw(c,w,h,position(i),{noOnion:true}),
     schedule:(ctx,dest,from,to,when)=>scheduleMix(ctx,dest,first/fps+from,first/fps+to,when),
     progress:message=>{$('exportInfo').textContent=message;}};
 }
@@ -96,13 +96,20 @@ async function encodeTimedFilm(canvas,film,mp4){
       const timestamp=Math.round(film.time(i)*1e6),end=Math.round(film.time(i+1)*1e6);
       const frame=new VideoFrame(canvas,{timestamp,duration:end-timestamp});
       try{video.encode(frame,{keyFrame:i%Math.ceil(2*fps)===0 || !!film.cutAt?.(i)});}finally{frame.close();}
+      if(failure)throw failure;
       if(i%8===7){
-        while(video.encodeQueueSize>=12 && !failure)await new Promise(resolve=>setTimeout(resolve,1));
+        do{
+          await new Promise(resolve=>setTimeout(resolve,1));
+          film.signal?.throwIfAborted();
+          if(failure)throw failure;
+        }while(video.encodeQueueSize>=8);
         if(failure)throw failure;
         film.progress('Encoding '+format+'… '+Math.round((i+1)/count*100)+'%');}
     }
     await video.flush();
+    film.signal?.throwIfAborted();
     if(hasAudio){
+      film.progress('Mixing audio…');
       audio=new AudioEncoder({output:output(2),error:e=>{failure=e;}});audio.configure(audioConfig);
       const rate=audioConfig.sampleRate,total=Math.ceil(duration*rate),batch=10*rate;
       // Bound the uncompressed audio in memory when exporting a full scene.
@@ -111,6 +118,7 @@ async function encodeTimedFilm(canvas,film,mp4){
         film.signal?.throwIfAborted();
         film.schedule(offline,offline.destination,start/rate,Math.min(duration,(start+length)/rate),0);
         const mix=await offline.startRendering();
+        film.signal?.throwIfAborted();
         for(let pos=0;pos<length;pos+=960){
           const len=Math.min(960,length-pos),data=new Float32Array(2*len);
           for(let ch=0;ch<2;ch++)data.set(mix.getChannelData(ch).subarray(pos,pos+len),ch*len);
@@ -118,7 +126,11 @@ async function encodeTimedFilm(canvas,film,mp4){
           try{audio.encode(sample);}finally{sample.close();}
           // Flushing midstream finalizes a padded Opus packet. Wait for room
           // in the queue so ring and tap keep their original sample positions.
-          while(audio.encodeQueueSize>=64 && !failure)await new Promise(resolve=>setTimeout(resolve,0));
+          while(audio.encodeQueueSize>=64 && !failure){
+            await new Promise(resolve=>setTimeout(resolve,0));
+            film.signal?.throwIfAborted();
+          }
+          if(failure)throw failure;
           if(failure)throw failure;
         }
       }

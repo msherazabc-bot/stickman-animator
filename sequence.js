@@ -74,7 +74,16 @@ async function readSequence(action='',id='',source='',change=null){
       try{
         state=get.result??starterSequence();if(!action)return;
         const entries=state.entries,i=entries.findIndex(e=>e.id===id);
-        if(action==='replace'){
+        if(action==='appendStory'){
+          if(!change.entries.length)throw Error('Preview a film first.');
+          selected=change.entries[0].id;
+          entries.push(...change.entries);
+        }else if(action==='undoStory'){
+          if(state.revision!==change.revision||entries.slice(-change.ids.length).some((entry,n)=>entry.id!==change.ids[n]))
+            throw Error('The sequence has changed. Remove individual scenes in Sequence instead.');
+          entries.splice(-change.ids.length);
+          selected=entries.at(-1)?.id;
+        }else if(action==='replace'){
           if(state.revision!==change.expected)throw Error('The sequence changed while opening the film. Reopen Sequence and try again.');
           state.entries=change.entries;selected=change.entries[0]?.id;
         }else if(action==='transition'){
@@ -245,7 +254,7 @@ async function sequenceFilm(entries,signal,progress){
   }
   const partAt=i=>parts.findLast(p=>i>=p.first);
   let edgeCanvas,cachedEdge;
-  const [,,width,height]=PRESETS[parts[0].scene.stage];
+  const [width,height]=videoDimensions(parts[0].scene.stage);
   return {count,duration,width,height,fps:Math.max(...parts.map(p=>p.rate)),signal,progress,
     hasAudio:parts.some(p=>p.hasAudio),cutAt:i=>partAt(i).first===i,
     time(i){if(i>=count)return duration;const p=partAt(i);return p.start+(i-p.first)/p.rate;},
@@ -315,12 +324,7 @@ async function runSequence(exporting){
       const film=await sequenceFilm(state.entries,run.signal,progress);
       run.signal.throwIfAborted();
       const canvas=document.createElement('canvas');canvas.width=film.width;canvas.height=film.height;
-      let blob=await encodeTimedFilm(canvas,film,mp4);
-      if(!blob){
-        const stream=canvas.captureStream(30);
-        try{blob=await recordFilm(stream,canvas,film,mp4?mp4Mime:'video/webm',format);}
-        finally{stream.getTracks().forEach(t=>t.stop());}
-      }
+      const {movie:blob}=await renderVideo(canvas,film,format);
       run.signal.throwIfAborted();
       movie={revision:state.revision,blob,seconds:film.duration};
       if(!mp4)sequenceMovie=movie;

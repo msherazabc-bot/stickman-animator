@@ -11,11 +11,14 @@ function actorLook(figure){
   return {...callerTemplate.look,outfit:dressed?'Coat':'Stick figure',watch:dressed};
 }
 function rigFor(look){
-  if(!look || look.body==='Classic')return GEO;
-  const factor=look.body==='Compact'?.82:1.14;
-  return {...GEO,torso:GEO.torso*factor,upperArm:GEO.upperArm*factor,forearm:GEO.forearm*factor,
-    thigh:GEO.thigh*factor,shin:GEO.shin*factor};
+  if(!look || (look.body==='Classic' && !look.design))return GEO;
+  const ratio=k=>Math.max(.8,Math.min(1.2,Number(look.design?.[k])/100||1));
+  const factor=(look.body==='Classic'?1:look.body==='Compact'?.82:1.14)*ratio('height');
+  const arms=factor*ratio('arms'),legs=factor*ratio('legs');
+  return {...GEO,torso:GEO.torso*factor,upperArm:GEO.upperArm*arms,forearm:GEO.forearm*arms,
+    thigh:GEO.thigh*legs,shin:GEO.shin*legs};
 }
+function buildScale(look){return Math.max(.75,Math.min(1.35,Number(look?.design?.width)/100||1));}
 function makeCastActor(template,x,y){
   return {id:crypto.randomUUID(),name:template.name,color:template.color,
     speechVoice:template.speechVoice,speechLang:template.speechLang,look:{...template.look},frames:[defaultPose(x,y)]};
@@ -65,7 +68,7 @@ $('castSave').onclick=()=>{
 };
 $('castAdd').onclick=async()=>{
   const template=castLibrary().get($('castLibrary').value);if(!template)return;
-  if(template.look.costume || template.look.outfit==='Custom'){
+  if(template.look.wardrobe?.sheet || template.look.portrait || template.look.costume || template.look.outfit==='Custom'){
     const scene=project;
     try{await prepareCostumes({figures:[template]});}catch(e){return setStatus(e.message);}
     if(scene!==project)return;

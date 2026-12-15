@@ -207,7 +207,7 @@ function costumeBody(c,j,look,direction=0){
   const {outfit,coat:main,trim}=look,ink='#24303b';
   const dx=j.hip.x-j.chest.x,dy=j.hip.y-j.chest.y;
   c.save();c.translate(j.chest.x,j.chest.y);c.rotate(Math.atan2(-dx,dy));
-  c.scale(direction && outfit!=='Custom' ? .85 : 1,Math.hypot(dx,dy)/150);
+  c.scale((direction && outfit!=='Custom' ? .85 : 1)*buildScale(look),Math.hypot(dx,dy)/150);
   function shape(fill,points,stroke=ink,width=3){
     c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();
     c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}
@@ -324,6 +324,20 @@ function costumeImage(art){
 }
 async function prepareCostumes(scene){
   await Promise.all(scene.figures.map(async ({look})=>{
+    if(look?.wardrobe?.sheet){
+      const sheet=costumeImage(look.wardrobe.sheet);
+      if(!sheet)throw Error('Invalid character artwork.');
+      try{await sheet.decode();}catch{throw Error('Could not read character artwork.');}
+      for(const r of Object.values(look.wardrobe.regions||{})){
+        if(!Array.isArray(r)||r.length!==4||!r.every(Number.isInteger)||r[0]<0||r[1]<0||r[2]<1||r[3]<1||
+            r[0]+r[2]>sheet.naturalWidth||r[1]+r[3]>sheet.naturalHeight)throw Error('Invalid character artwork crop.');
+      }
+    }
+    if(look?.portrait){
+      const image=costumeImage(look.portrait);
+      if(!image)throw Error('Missing portrait artwork.');
+      try{await image.decode();}catch{throw Error('Could not read the portrait image.');}
+    }
     if(!look?.costume && look?.outfit!=='Custom')return;
     const art=look.costume,img=costumeImage(art);
     if(!img || ![art.width,art.height,art.offset].every(Number.isFinite))throw Error('Missing costume artwork or fit settings.');

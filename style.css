@@ -263,6 +263,21 @@ footer .usage-link {display:inline-flex;align-items:center;margin-left:12px;colo
   .project-grid,.stage-bar {overflow-wrap:anywhere}
 }
 #seek {width:100%;accent-color:var(--accent)}
+#stageTransport {display:none}
+#panStage[aria-pressed=true] {background:#b6ecd8;color:#18352e}
+#stageWrap.panning #stage {pointer-events:none}
+#stageWrap.panning {cursor:grab;user-select:none}
+#stageWrap.panning:active {cursor:grabbing}
+#exportProgress:not([hidden]) {position:fixed;z-index:30;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:94vw;box-sizing:border-box;padding:10px 14px;border:1px solid #749d93;border-radius:12px;background:#163431;color:white;box-shadow:0 6px 24px #0007}
+#cancelExport {min-height:44px;flex:none}
+@media(max-width:900px),(pointer:coarse) {
+  #stageTransport {display:flex;align-items:center;gap:5px;padding:4px 8px;background:#1b2d30}
+  #stageTransport button {min-height:44px;min-width:44px;padding:4px 8px;touch-action:manipulation}
+  #stagePrev,#stageNext {font-size:24px}
+  #stageSeek {min-width:0;flex:1;height:44px;accent-color:#a5e4cb;margin:0}
+  #stagePosition {font-size:13px;font-variant-numeric:tabular-nums;color:#e2f7ef;text-align:center;min-width:3ch}
+  .stage-bar :is(button,select) {min-height:44px}
+}
 .stage-frame {container-type:size;display:block;padding:0;overflow:auto;--view-scale:1}
 #stageSurface {display:grid;place-items:center;width:max-content;height:max-content;min-width:100%;min-height:100%}
 #stage {width:calc(min(100cqw - 24px,(100cqh - 24px) * var(--stage-ratio,0.5625)) * var(--view-scale));height:auto;max-width:none;max-height:none}
@@ -334,7 +349,72 @@ footer .usage-link {display:inline-flex;align-items:center;margin-left:12px;colo
 #sequenceUp,#sequenceDown {min-width:32px}
 #sequenceRemove {margin-left:auto}
 #rangeDialog {max-width:min(440px,90vw);background:var(--panel);color:var(--ink);border:1px solid var(--line-soft);border-radius:12px;padding:16px}
-#rangeDialog::backdrop, #bgPicker::backdrop {background:#101418bb}
+#rangeDialog::backdrop, #bgPicker::backdrop, #keyPreview::backdrop {background:#101418bb}
+#keyPreview {box-sizing:border-box;width:min(94vw,510px);max-height:94dvh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line-soft);border-radius:12px;padding:16px}
+#captureDialog {box-sizing:border-box;width:min(94vw,480px);max-height:94dvh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line-soft);border-radius:12px;padding:16px}
+.workshop::backdrop,#captureDialog::backdrop, #motionDialog::backdrop {background:#101418bb}
+.workshop,#motionDialog {box-sizing:border-box;width:min(95vw,560px);max-height:94dvh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line-soft);border-radius:12px;padding:16px}
+.workshop h2 {margin:0 0 12px}
+#directorDialog [hidden] {display:none}
+#directorDialog:has(#filmMode:checked) {width:min(96vw,730px)}
+#directorDialog:has(#filmMode:checked) .storyGrid {grid-template-columns:repeat(2,minmax(0,1fr))}
+#storyScene {max-width:100%}
+#storyList button {text-align:left;width:100%;white-space:normal;overflow-wrap:anywhere}
+#storyList button[aria-current=true] {border-color:#32c0cd;box-shadow:inset 3px 0 #32c0cd}
+#directorDialog textarea {display:block;box-sizing:border-box;width:100%;font:inherit}
+@media(max-width:480px){#directorDialog:has(#filmMode:checked) .storyGrid {grid-template-columns:1fr}#directorDialog:has(#filmMode:checked) #storyList {max-height:19dvh}}
+#labDialog [hidden],#designDialog [hidden] {display:none}
+#sheetCanvas,#labCanvas {display:block;max-height:35dvh;max-width:100%;margin:10px auto}
+#sheetCanvas {touch-action:none;cursor:crosshair;background:repeating-conic-gradient(#c0cbd3 0 25%,#eee 0 50%) 0 0/18px 18px}
+#sheetFile {max-width:100%}
+#motionPick {display:block;width:100%;margin:6px 0;height:9em}
+#motionPick option {padding:5px 8px}
+#labSeek {flex:1;min-width:70px}
+#labDialog input[type=number] {width:80px}
+#layerControls {padding:8px 0;border-block:1px solid var(--line-soft);margin:8px 0}
+#designDialog:has(#layerMode:checked) .storyGrid {display:flex;align-items:flex-start}
+#designDialog:has(#layerMode:checked) .storyGrid canvas {width:38%}
+#designFields {min-width:0}
+#designCanvas {position:sticky;top:0;align-self:start}
+#outputDialog input[type=number] {width:76px}
+#outputDialog [hidden] {display:none}
+#outputPreview {display:block;margin:12px auto;max-width:100%;max-height:32dvh;width:auto;height:auto;background:repeating-conic-gradient(#b8c2ca 0 25%,#edf1f4 0 50%) 0 0/20px 20px}
+#outputSeek {flex:1;min-width:70px}
+#outputSummary {font-variant-numeric:tabular-nums}
+.workshop .row {flex-wrap:wrap;margin:8px 0}
+.workshop select {max-width:100%}
+#dialogueWorkshop label {display:block;margin:10px 0}
+#poseWorkshop input[type=number] {width:74px}
+#poseScroll {overflow-x:auto;margin-bottom:12px}
+#poseStrip {position:relative;touch-action:none;user-select:none;background:#142538}
+#poseMap {display:block;width:100%;height:76px}
+#poseBand {position:absolute;top:21px;height:36px;background:#32c0cd44;box-shadow:inset 0 0 0 2px #32c0cd;cursor:grab}
+#poseBand i {position:absolute;right:-4px;top:0;height:100%;width:9px;background:#ffb658;cursor:ew-resize}
+#setCanvas {display:block;max-height:45dvh;max-width:100%;width:auto;height:auto;margin:12px auto;touch-action:none;cursor:move}
+.scene-marker {position:absolute;top:0;height:100%;border:0;border-radius:0;padding:0;width:3px;min-width:0;background:#ffb658}
+.workshop textarea {display:block;width:100%;box-sizing:border-box;font:inherit;margin:6px 0 12px}
+.storyGrid {display:grid;grid-template-columns:minmax(0,2fr) minmax(145px,3fr);gap:10px;align-items:center;margin-bottom:12px}
+.storyGrid canvas {width:100%;border-radius:8px;max-height:44dvh;object-fit:contain}
+#designFields label {display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;flex-wrap:wrap}
+#designFields input,#designFields select {max-width:100%}
+#storyList {padding-left:24px;max-height:36dvh;overflow:auto;overflow-wrap:anywhere}
+#storyList li {margin-bottom:6px}
+#storyFrame {flex:1;min-width:60px}
+#motionDialog h2 {margin:0;font-size:1.2rem}
+#motionDialog p {margin:8px 0}
+#motionText {display:block;box-sizing:border-box;width:100%;margin-top:5px;resize:vertical;font:inherit}
+#motionCanvas {display:block;max-width:100%;max-height:32dvh;margin:auto}
+#motionSeek {flex:1;min-width:90px}
+#motionSteps {margin:10px 0;padding-left:24px;max-height:17dvh;overflow:auto}
+#motionSteps li {padding:3px;overflow-wrap:anywhere}
+#captureFile {max-width:100%}
+#captureSource {display:block;width:100%;max-height:35dvh;margin-top:12px}
+#captureSource:not([src]) {display:none}
+#keyPreview h2, #captureDialog h2 {margin:0;font-size:1.2rem}
+#keyPreview p, #keyPreview .row {margin:9px 0;flex-wrap:wrap}
+#keyCanvas {display:block;max-width:100%;max-height:38dvh;width:auto;height:auto;margin:auto}
+#keySeek {flex:1;min-width:100px}
+#keyPosition {font-variant-numeric:tabular-nums}
 #bgPicker {width:min(720px,94vw);max-height:90dvh;background:var(--panel);color:var(--ink);border:1px solid var(--line-soft);border-radius:14px;padding:18px}
 #bgPicker h2 {font-size:19px;margin:0}
 #bgInfo {font-size:13px;color:var(--muted)}

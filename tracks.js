@@ -8,6 +8,8 @@ function armFieldsFor(clip){
   return Object.hasOwn(armFields,clip.scope)?armFields[clip.scope]:null;
 }
 function actionSample(clip,offset){
+  if(clip.carryWalk)
+    return clip.end===clip.start?clip.frames.length-1:Math.round(offset*(clip.frames.length-1)/(clip.end-clip.start));
   if(clip.repeat)return offset%clip.frames.length;
   return Math.floor(offset*clip.frames.length/(clip.end-clip.start+1));
 }
@@ -24,7 +26,7 @@ function actionPose(figure,base,clip,offset) {
     }
     return pose;
   }
-  const anchor = held(figure.frames, clip.start);
+  const anchor = trackBase(figure,clip.start);
   let dx=motion.hipX-first.hipX, dy=motion.hipY-first.hipY;
   if(clip.repeat){
     const cycle=Math.floor(offset/clip.frames.length),last=clip.frames.at(-1);
@@ -33,6 +35,9 @@ function actionPose(figure,base,clip,offset) {
   }
   const pose = {...base, hipX:anchor.hipX + direction*dx, hipY:anchor.hipY + dy};
   for (const field of motionFields) pose[field] = motion[field]*direction;
+  if(clip.dynamics)for(const field of ['twist','wristL','wristR','rollL','rollR']){
+    if(Number.isFinite(motion[field]))pose[field]=motion[field]*direction;
+  }
   return Object.assign(pose,edits);
 }
 function edgeWeight(clip,offset){
@@ -43,10 +48,25 @@ function edgeWeight(clip,offset){
 }
 function poseAt(figure,index){
   const pose=actionPoseAt(figure,index);
-  return figure.face?.length?pointOverlay(figure,pose,index):pose;
+  const acted=figure.face?.length?pointOverlay(figure,pose,index):pose;
+  return constrainPose(figure,acted);
+}
+// A destination walk carries later poses along. Derive travel from the
+// blocks so dragging or deleting a walk also moves or removes its landing.
+function trackBase(figure,index){
+  const base=held(figure.frames,index);
+  let dx=0,dy=0;
+  for(const clip of figure.clips||[]){
+    if(!clip.carryWalk || clip.end>=index || armFieldsFor(clip) || clip.blendEdges)continue;
+    const first=clip.frames[0],last=clip.frames.at(-1);
+    const departure=held(figure.frames,clip.start),arrival=held(figure.frames,clip.end);
+    dx+=departure.hipX-arrival.hipX+(last.hipX-first.hipX)*(clip.mirror?-1:1);
+    dy+=departure.hipY-arrival.hipY+last.hipY-first.hipY;
+  }
+  return dx||dy?{...base,hipX:base.hipX+dx,hipY:base.hipY+dy}:base;
 }
 function actionPoseAt(figure,index){
-  const base=held(figure.frames,index);
+  const base=trackBase(figure,index);
   const clip=figure.clips?.find(c=>c.start<=index && index<=c.end);
   if(!clip)return base;
   const offset=index-clip.start,pose=actionPose(figure,base,clip,offset);
@@ -68,7 +88,15 @@ function actionPoseAt(figure,index){
 }
 function storeJointEdit(pose) {
   const clip = curFig().clips?.find(c => c.start <= frameIndex && frameIndex <= c.end);
-  if (!clip) return;
+  if (!clip) {
+    const actor=curFig(),base=held(actor.frames,frameIndex),display=trackBase(actor,frameIndex);
+    if(display!==base){
+      for(const key of motionFields)base[key]=pose[key];
+      base.hipX+=pose.hipX-display.hipX;
+      base.hipY+=pose.hipY-display.hipY;
+    }
+    return;
+  }
   const offset=frameIndex-clip.start;
   const i=clip.repeat?offset:actionSample(clip,offset);
   const fields=armFieldsFor(clip);
@@ -85,7 +113,8 @@ function storeJointEdit(pose) {
         }else{
           clip.edits??={};(clip.edits[i]??={})[key]=pose[key];
         }
-      }else base[key]=pose[key];
+      }else if(key==='hipX'||key==='hipY')base[key]=pose[key]-(before[key]-base[key]);
+      else base[key]=pose[key];
     }
     return;
   }
@@ -138,6 +167,17 @@ function drawTracks() {
     $('blendEdges').checked=!!selectedBlock.blendEdges;
   }
   $('trackRows').replaceChildren();
+  if(project.markers?.length){
+    const lane=makeTrack('Markers');
+    for(const marker of project.markers){
+      const button=document.createElement('button');
+      button.className='scene-marker';button.title=marker.name+' · '+(marker.frame+1);
+      button.setAttribute('aria-label',button.title);
+      button.style.left=100*marker.frame/len+'%';
+      button.onclick=()=>{if(playing)stop();gotoFrame(marker.frame);};
+      lane.append(button);
+    }
+  }
   function addLane(label,items,figure,effects=false,dialogue=false) {
     const lane=makeTrack(label);
     const toFrame=x=>Math.max(0,Math.min(len-1,Math.floor((x-lane.getBoundingClientRect().left)/lane.clientWidth*len)));

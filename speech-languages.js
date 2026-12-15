@@ -101,7 +101,7 @@ function kokoroSpeech(){
     const clean=text.normalize('NFKC').replace(/[、，]/g,',').replace(/。/g,'.').replace(/[0-9]/g,n=>'零一二三四五六七八九'[n]);
     let ipa=(phonemes??(lang==='ja'?japanese(clean):mandarin(clean))).trim().replace(/\s+/g,' ');
     if(!/[.!?]$/.test(ipa))ipa+='.';
-    const pieces=[];
+    const sourcePhones=ipa,pieces=[];
     while(ipa.length){
       let n=Math.min(ipa.length,350);
       if(n<ipa.length)n=Math.max(ipa.lastIndexOf(' ',n),ipa.lastIndexOf(',',n))+1||n;
@@ -119,6 +119,6 @@ function kokoroSpeech(){
     const samples=new Float32Array(pieces.reduce((n,p)=>n+p.length,0));
     let offset=0;
     for(const p of pieces){samples.set(p,offset);offset+=p.length;}
-    return {samples,rate:lang==='ja'&&profile==='osaka'?24800:24000};
+    return {samples,ipa:sourcePhones,rate:lang==='ja'&&profile==='osaka'?24800:24000};
   };
 }

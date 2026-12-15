@@ -98,9 +98,10 @@ function walkingPoses(start,look,x,y,fps,landing=null){
     }
     const weight=easeInOut(Math.min(1,phase,steps-phase))*stride;
     pose.hipY+=weight*(3-2*lift);
+    if(start.dynamicWalk)pose.twist=weight*Math.sin(phase*Math.PI);
     for(const side of ['L','R']){
       const foot=feet[side],thigh='th'+side,shin='sh'+side;
-      const leg=solveIK(pose.hipX+foot.offset,pose.hipY,rig.thigh,rig.shin,foot.x,foot.y,direction,true);
+      const leg=solveIK(pose.hipX+foot.offset,legRoot(pose,side).y,rig.thigh,rig.shin,foot.x,foot.y,direction,true);
       pose[thigh]=leg.a1;pose[shin]=leg.a2;
       const swing=(dx*progress-(foot.x-joints['ft'+side].x))*125/reach;
       const arm='ua'+side,forearm='fa'+side;
@@ -109,7 +110,10 @@ function walkingPoses(start,look,x,y,fps,landing=null){
       const lag=(side===lead?1:-1)*direction*6*Math.sin(phase*Math.PI);
       pose[forearm]=start[forearm]*(1-weight)+weight*(swing+direction*(10+4*lift)+lag);
     }
-    if(illustrated(look)){
+    if(start.dynamicWalk){
+      pose.wristL=10*pose.twist;pose.wristR=-pose.wristL;
+    }
+    if(illustrated(look)||start.dynamicWalk){
       // Counterbalance the support leg and let the trailing toe leave last.
       const sway=Math.sin(phase*Math.PI),drive=weight*(4+2*lift);
       pose.torsoA=start.torsoA-direction*drive+weight*1.6*sway;
@@ -235,7 +239,32 @@ function finishTitleDrag(){if(titleDrag){titleDrag=null;markUnsaved();renderAll(
 canvas.addEventListener('pointerup',finishTitleDrag);
 canvas.addEventListener('lostpointercapture',finishTitleDrag);
 
+function panStage(enabled){
+  $('stageWrap').classList.toggle('panning',enabled);
+  $('panStage').setAttribute('aria-pressed',String(enabled));
+  $('panStage').textContent=enabled?'Resume posing':'Pan view';
+}
+$('panStage').onclick=()=>panStage(!$('stageWrap').classList.contains('panning'));
+// Touch scrolling is native. A mouse can also drag the magnified surface.
+$('stageWrap').addEventListener('pointerdown',e=>{
+  const wrap=e.currentTarget;
+  if(!wrap.classList.contains('panning') || e.pointerType==='touch' || e.button!==0)return;
+  const x=e.clientX+wrap.scrollLeft,y=e.clientY+wrap.scrollTop;
+  wrap.setPointerCapture(e.pointerId);
+  wrap.onpointermove=event=>{
+    if(event.pointerId!==e.pointerId)return;
+    wrap.scrollLeft=x-event.clientX;
+    wrap.scrollTop=y-event.clientY;
+  };
+  wrap.onlostpointercapture=()=>{wrap.onpointermove=null;};
+});
+$('stagePlay').onclick=()=>$('playBtn').click();
+$('stagePrev').onclick=()=>stepTo(frameIndex-1);
+$('stageNext').onclick=()=>stepTo(frameIndex+1);
+$('stageSeek').oninput=e=>stepTo(e.target.valueAsNumber-1);
 $('stageView').onchange=()=>{
+  $('panStage').hidden=$('stageView').value==='1';
+  if($('panStage').hidden)panStage(false);
   const wrap=$('stageWrap'),x=(wrap.scrollLeft+wrap.clientWidth/2)/wrap.scrollWidth;
   const y=(wrap.scrollTop+wrap.clientHeight/2)/wrap.scrollHeight;
   wrap.style.setProperty('--view-scale',$('stageView').value);

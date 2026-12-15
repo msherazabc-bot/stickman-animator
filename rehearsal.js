@@ -23,6 +23,7 @@ function showRange(range=savedRange()){
     const input=$(id);input.max=length;input.value=value==null?'':value+1;
   }
   $('editRange').disabled=$('exportRange').disabled=!range||recordingWebm;
+  $('autoKeys').disabled=!range||range.start===range.end||recordingWebm;
   $('loopRange').disabled=!range;$('clearRange').disabled=!range;
 }
 function commitRange(range){

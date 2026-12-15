@@ -2,10 +2,12 @@
 
 // Each output sample refers to an original actor frame. Fractional samples
 // interpolate the motion. Keep contact and release on exact source poses.
-function stretchSamples({start,end},length,props,actor){
+function stretchSamples({start,end},length,props,actor,curve='linear'){
   if(start===end)return Array(length).fill(start);
   const anchors=new Map([[0,start],[length-1,end]]);
-  const slot=frame=>Math.round((frame-start)*(length-1)/(end-start));
+  const warp=t=>curve==='in'?t*t:curve==='out'?1-(1-t)**2:curve==='both'?(1-Math.cos(t*Math.PI))/2:t;
+  const inverse=t=>curve==='in'?Math.sqrt(t):curve==='out'?1-Math.sqrt(1-t):curve==='both'?Math.acos(1-2*t)/Math.PI:t;
+  const slot=frame=>Math.round(inverse((frame-start)/(end-start))*(length-1));
   for(const prop of props)for(const key of prop.keys){
     if(key.frame<=start || key.frame>=end)continue;
     const target=slot(key.frame);
@@ -21,13 +23,18 @@ function stretchSamples({start,end},length,props,actor){
   let previous=start;
   for(const [target,frame] of [...anchors].sort((a,b)=>a[0]-b[0]).slice(1)){
     const count=target-samples.length+1;
-    for(let i=1;i<=count;i++)samples.push(previous+(frame-previous)*i/count);
+    const from=samples.length-1;
+    const a=warp(from/(length-1)),b=warp(target/(length-1));
+    for(let i=1;i<=count;i++){
+      const t=curve==='linear'?i/count:(warp((from+i)/(length-1))-a)/(b-a);
+      samples.push(i===count?frame:previous+(frame-previous)*t);
+    }
     previous=frame;
   }
   return samples;
 }
 
-function rangePlan(actor,props,range,action,value){
+function rangePlan(actor,props,range,action,value,curve){
   const {start,end}=range;
   const length=Math.max(actor.frames.length,end+1,...props.map(p=>p.keys.at(-1).frame+1),
     ...(actor.clips||[]).map(c=>c.end+1));
@@ -39,7 +46,7 @@ function rangePlan(actor,props,range,action,value){
   if(action==='retime'){
     const clip=actor.clips?.find(c=>c.start<=end && c.end>=start);
     if(clip)throw Error('Drag the timeline edge of “'+clip.name+'” to retime the action, or mark poses outside it.');
-    insert=stretchSamples(range,value,props,actor);
+    insert=stretchSamples(range,value,props,actor,curve);
   }
   if(action==='move'||action==='copy'){
     at=value-1;
@@ -65,7 +72,7 @@ function rangePose(actor,props,source,index){
   }
   if(!t || left>=actor.frames.length-1)return pose;
   const next=actor.frames[left+1];
-  for(const field of ['hipX','hipY',...motionFields,'wristL','wristR','dip','gaze']){
+  for(const field of ['hipX','hipY',...motionFields,'wristL','wristR','dip','gaze','twist','rollL','rollR','fabricSwing']){
     if(!(field in base) && !(field in next))continue;
     const a=base[field]??0,b=next[field]??0;
     let delta=b-a;
@@ -130,11 +137,11 @@ function rangeClips(actor,samples){
   return clips.sort((a,b)=>a.start-b.start);
 }
 
-function editActorRange(actor,range,action,value){
+function editActorRange(actor,range,action,value,curve='linear'){
   const props=(project.props||[]).filter(p=>p.keys.some(k=>k.hand!=='stage' && k.actor===actor.id));
-  if((action==='retime' && value===range.end-range.start+1) || (action==='move' && value===range.start+1))
+  if((action==='retime' && curve==='linear' && value===range.end-range.start+1) || (action==='move' && value===range.start+1))
     throw Error('Choose a different length or start frame.');
-  const {samples,selection}=rangePlan(actor,props,range,action,value);
+  const {samples,selection}=rangePlan(actor,props,range,action,value,curve);
   const clips=rangeClips(actor,samples);
   const attachments=props.map(prop=>rangeAttachments(prop,samples,actor));
   // Keep any trailing caption or baked mouth cue at its original frame.

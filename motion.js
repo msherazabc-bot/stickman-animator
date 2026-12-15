@@ -15,14 +15,14 @@ $('motionRate').onchange=e=>{
 };
 
 const blendNumber=(a,b,t)=>a+(b-a)*t;
-const jointAngles=new Set(['torsoA','headA','uaL','uaR','faL','faR','thL','thR','shL','shR','wristL','wristR']);
+const jointAngles=new Set(['torsoA','headA','uaL','uaR','faL','faR','thL','thR','shL','shR','wristL','wristR','twist']);
 function tweenPose(a,b,t,look){
   const p={...a},rig=rigFor(look);
   if(a.onBicycle && b.onBicycle){
     p.bikeWheel=blendNumber(a.bikeWheel,b.bikeWheel,t);
     p.bikeCrank=blendNumber(a.bikeCrank,b.bikeCrank,t);
   }
-  for(const key of [...jointAngles,'hipX','hipY','mouth','roundLip','gaze','dip','sipping','benchDepth','rollL','rollR','lionStride','lionLook','lionPace','palmL','palmR','flickL','flickR']){
+  for(const key of [...jointAngles,'hipX','hipY','mouth','roundLip','gaze','dip','sipping','benchDepth','rollL','rollR','lionStride','lionLook','lionPace','palmL','palmR','flickL','flickR','fabricSwing']){
     if(!Number.isFinite(a[key])&&!Number.isFinite(b[key]))continue;
     const start=a[key]??0,delta=(b[key]??0)-start;
     p[key]=start+t*(jointAngles.has(key)?((delta%360+540)%360)-180:delta);
@@ -35,7 +35,7 @@ function tweenPose(a,b,t,look){
   for(const side of ['L','R'])for(const leg of [true,false]){
     const tip=(leg?'ft':'ha')+side,u=from[tip],v=to[tip];
     if(Math.hypot(u.x-v.x,u.y-v.y)>(leg?1:22))continue;
-    const root=leg?{x:p.hipX+(side==='L'?-8:8),y:p.hipY}:now['sh'+side];
+    const root=leg?legRoot(p,side):now['sh'+side];
     const l1=leg?p.benchThigh||rig.thigh:rig.upperArm,l2=leg?rig.shin:rig.forearm;
     const mid=now[(leg?'kn':'el')+side];
     const x=blendNumber(u.x,v.x,t),y=blendNumber(u.y,v.y,t);
@@ -77,7 +77,7 @@ function motionSample(scene,position){
   for(const f of scene.figures){
     if(!actorOnStage(f,i)||!actorOnStage(f,i+1))continue;
     const a=speakingPose(f,i,scene.fps),b=speakingPose(f,i+1,scene.fps);
-    const pose=tweenPose(a,b,t,f.look);
+    const pose=constrainPose(f,tweenPose(a,b,t,f.look));
     const face=tweenFace(visibleFace(f,i,scene.fps),visibleFace(f,i+1,scene.fps),t);
     actors.set(f,{pose,face});
   }

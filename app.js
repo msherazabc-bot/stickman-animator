@@ -43,6 +43,10 @@ function walkCycle() {
 }
 // ---- joints from a pose (angles in degrees, 0 = down, 180 = up) ----
 function seg(x, y, angDeg, len) { const a = angDeg * DEG; return { x: x + Math.sin(a) * len, y: y + Math.cos(a) * len }; }
+function legRoot(p,side){
+  const sign=side==='L'?-1:1;
+  return {x:p.hipX+8*sign,y:p.hipY-3*sign*(p.twist||0)};
+}
 function computeJoints(p,look) {
   const rig=rigFor(look);
   const hip = { x: p.hipX, y: p.hipY };
@@ -52,13 +56,14 @@ function computeJoints(p,look) {
   const headC = seg(neckBase.x, neckBase.y, headDir, rig.neck + rig.headR);
   // neck stops at head edge, not the centre (the face fix)
   const hb = seg(neckBase.x, neckBase.y, headDir, rig.neck);
-  const shL = { x: chest.x - 14, y: chest.y + 8 }, shR = { x: chest.x + 14, y: chest.y + 8 };
+  const tilt=4*(p.twist||0);
+  const shL = { x: chest.x - 14, y: chest.y + 8-tilt }, shR = { x: chest.x + 14, y: chest.y + 8+tilt };
   const elL = seg(shL.x, shL.y, p.uaL, rig.upperArm), haL = seg(elL.x, elL.y, p.faL, rig.forearm);
   const elR = seg(shR.x, shR.y, p.uaR, rig.upperArm), haR = seg(elR.x, elR.y, p.faR, rig.forearm);
   // A front-facing sit projects the thighs toward the viewer.
   const thigh=p.benchThigh||rig.thigh;
-  const knL = seg(hip.x - 8, hip.y, p.thL, thigh), ftL = seg(knL.x, knL.y, p.shL, rig.shin);
-  const knR = seg(hip.x + 8, hip.y, p.thR, thigh), ftR = seg(knR.x, knR.y, p.shR, rig.shin);
+  const knL = seg(hip.x - 8, legRoot(p,'L').y, p.thL, thigh), ftL = seg(knL.x, knL.y, p.shL, rig.shin);
+  const knR = seg(hip.x + 8, legRoot(p,'R').y, p.thR, thigh), ftR = seg(knR.x, knR.y, p.shR, rig.shin);
   return { hip, chest, neckBase, headC, headBase: hb, shL, shR, elL, elR, haL, haR, knL, knR, ftL, ftR };
 }
 function angleTo(x1, y1, x2, y2) { return Math.atan2(x2 - x1, y2 - y1) / DEG; } // 0 = down
@@ -113,21 +118,26 @@ function clearUnsaved() { $('status').classList.remove('unsaved'); }
 
 // ---- drawing ----
 function drawFigure(c, pose, color, scale, alpha, face, look) {
+  if(look?.wardrobe && look.species!=='lion')return drawLayeredActor(c,pose,color,alpha,face,look);
+  drawBaseFigure(c,pose,color,scale,alpha,face,look);
+  if(look?.portrait || look?.design || ['Bun','Quiff'].includes(look?.hair))drawDesignDetails(c,pose,color,alpha,face,look);
+}
+function drawBaseFigure(c, pose, color, scale, alpha, face, look) {
   c.save(); c.globalAlpha = alpha == null ? 1 : alpha;
   c.strokeStyle = color; c.fillStyle = color; c.lineWidth = 7 * scale; c.lineCap = 'round'; c.lineJoin = 'round';
   if(look?.species==='lion'){drawForestLion(c,pose);c.restore();return;}
-  if(look?.hair==='Long' && scarfFor(look)==='None')drawHairBack(c,pose,look,face,color);
+  if(!look?.portrait && look?.hair==='Long' && scarfFor(look)==='None')drawHairBack(c,pose,look,face,color);
   if(illustrated(look)){drawIllustration(c,pose,look,color,face);c.restore();return;}
   const J = actingJoints(pose,look,face),direction=facingSign(pose);
   const line = (a, b) => { c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); };
-  line(J.hip, J.chest);
+  c.save();c.lineWidth*=buildScale(look);line(J.hip, J.chest);c.restore();
   line(J.neckBase, J.headBase); // neck stops at head edge
   const coat=look ? look.outfit==='Coat' : pose.commuter;
   const styled=look && (look.outfit==='Custom' || (!coat && Object.hasOwn(outfits,look.outfit)));
   const legs=()=>{
     if(pose.seatedOn)line({x:J.hip.x-8,y:J.hip.y},{x:J.hip.x+8,y:J.hip.y});
     for(const side of ['L','R']){
-      const hip={x:J.hip.x+(side==='L'?-8:8),y:J.hip.y},knee=J['kn'+side],foot=J['ft'+side];
+      const hip={x:J.hip.x+(side==='L'?-8:8),y:J.hip.y+legRoot(pose,side).y-pose.hipY},knee=J['kn'+side],foot=J['ft'+side];
       line(hip,knee);line(knee,foot);
     }
   };
@@ -165,6 +175,7 @@ function drawFigure(c, pose, color, scale, alpha, face, look) {
     c.beginPath();c.moveTo(wx,wy-5);c.lineTo(wx,wy);c.lineTo(wx+4,wy+1);c.stroke();c.restore();
   }
   // Keep the neck, hands and prop grips anchored during face animation.
+  if(look?.portrait){c.restore();return;}
   if(face?.shape || face?.dip){
     c.translate(J.headC.x,J.headC.y+4*(face.dip||0));
     c.rotate((face.shape?.tilt||0)*DEG);c.translate(-J.headC.x,-J.headC.y);
@@ -181,7 +192,11 @@ function drawFigure(c, pose, color, scale, alpha, face, look) {
   if(scarf)scarfLayer(true);
   // head: bigger round head, face shifted up 3px (the neck fix)
   c.lineWidth = 6 * scale;
-  c.beginPath(); c.arc(J.headC.x, J.headC.y, GEO.headR * scale, 0, Math.PI * 2); if(coat||styled||scarf||look?.hair==='Long'||look?.faceStyle==='Expressive'){c.save();c.fillStyle=coat||styled?"#ffdbb2":"white";c.fill();c.restore();} c.stroke();
+  c.beginPath(); c.arc(J.headC.x, J.headC.y, GEO.headR * scale, 0, Math.PI * 2);
+  if(look?.design||coat||styled||scarf||look?.hair==='Long'||look?.faceStyle==='Expressive'){
+    c.save();c.fillStyle=look?.design?look.skin:(coat||styled?"#ffdbb2":"white");c.fill();c.restore();
+  }
+  c.stroke();
   if(scarf)scarfLayer(false);
   else if(look?.hair==='Long'){
     c.save();c.translate(J.headC.x,J.headC.y);c.scale(GEO.headR/60,GEO.headR/60);
@@ -194,7 +209,7 @@ function drawFigure(c, pose, color, scale, alpha, face, look) {
     for(const [dx,dy] of [[-24,-19],[-15,-29],[-4,-33],[9,-32],[20,-25]]){
       c.beginPath();c.arc(J.headC.x+dx,J.headC.y+dy,10,0,2*Math.PI);c.fill();
     }
-  }else if(look?.hair!=='Bald')[-14, 0, 14].forEach((dx, i) => {
+  }else if(!['Bald','Quiff','Bun'].includes(look?.hair))[-14, 0, 14].forEach((dx, i) => {
     c.beginPath(); c.moveTo(J.headC.x + dx * scale, J.headC.y - GEO.headR * scale + 4);
     c.lineTo(J.headC.x + (dx + (i - 1) * 6) * scale, J.headC.y - (GEO.headR + 14) * scale); c.stroke();
   });
@@ -225,7 +240,7 @@ function drawFigure(c, pose, color, scale, alpha, face, look) {
   if(pose.sipping){c.beginPath();c.ellipse(fx,fy+13,4,3,0,0,Math.PI*2);c.fill();}
   else if(face?.shape)drawMoodMouth(c,fx,fy,face,pose);
   else if (m > 0.08) {
-    c.beginPath(); c.ellipse(fx, fy + 12 * scale, 7 * scale, (3 + m * 9) * scale, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(fx, fy + 12 * scale, (pose.roundedSpeech?4:7) * scale, (3 + m * 9) * scale, 0, 0, Math.PI * 2); c.fill();
   } else {
     c.lineWidth = 3.5 * scale;
     c.beginPath(); c.moveTo(fx - 10 * scale, fy + 12 * scale);
@@ -271,6 +286,7 @@ function drawSceneArtwork(c, W, H, frameIdx, opts) {
   }
   c.save();applyCamera();
   if(visible.bg&&!blurred)paintBackdrop(c,scene,background,sample?position:frameIdx,W,H);
+  if(visible.bg && scene.environment)paintEnvironment(c,scene,'back',position,W,H);
   if(visible.fg && scene.titles?.some(t=>t.style==='reaction' && t.start<=frameIdx && frameIdx<=t.end)){
     c.restore();
     drawStageTitles(c,frameIdx,W,H,scene,position,true);
@@ -300,6 +316,7 @@ function drawSceneArtwork(c, W, H, frameIdx, opts) {
   }
   if (visible.fig) drawProps(c,frameIdx,opts.handles,scene,false,sample);
   if(visible.bg && scene.scenery==='forest' && !scene.bgImage)drawForestForeground(c,W,H);
+  if(visible.fg && scene.environment)paintEnvironment(c,scene,'front',position,W,H);
   if (opts.handles && !opts.separateHandles && visible.fig && actorOnStage(curFig(),frameIdx)){
     drawMotionPath(c,curFig(),frameIdx);
     drawHandles(c,editorJoints(curFig(),frameIdx),scale);
@@ -351,6 +368,7 @@ function renderAll(mode,position=frameIndex) {
   spacingHint();updateLabels();drawWaveform();
 }
 function updateLabels() {
+  refreshRigControls();
   const frames=sceneLength(),position=100*frameIndex/frames+'%';
   $('trackPlayhead').style.left=position;
   $('frameRuler').style.setProperty('--playhead',position);
@@ -366,10 +384,16 @@ function updateLabels() {
   $('camZoom').value = cam.camZoom || 1; $('camZoomVal').textContent = (cam.camZoom || 1).toFixed(2) + '×';
   $('camX').value = cam.camX || 0; $('camY').value = cam.camY || 0;
   $('projectName').value = project.name;
-  const [,,exportWidth,exportHeight]=PRESETS[stagePreset];
+  const [exportWidth,exportHeight]=videoDimensions(stagePreset);
   const size=exportWidth+' × '+exportHeight;
   if($('exportSize').textContent!==size)$('exportSize').textContent=size;
   $('seek').max = frames-1; $('seek').value = frameIndex;
+  $('stageSeek').max=frames;
+  $('stageSeek').value=frameIndex+1;
+  $('stagePosition').value=frameIndex+1;
+  $('stagePlay').textContent=playing?'Pause':'Play';
+  $('stagePrev').disabled=frameIndex===0;
+  $('stageNext').disabled=frameIndex===frames-1;
   $('undoLabel').textContent = undoStack.length ? undoStack.length + ' undo' : '';
 }
 function renderTimeline(mode) {
@@ -429,7 +453,7 @@ canvas.addEventListener('pointermove', e => {
     if(!movedOnStage(e,drag))return;
     pushUndo();editablePose();drag.moved=true;
   }
-  const p = canvasPos(e), pose = curPose(), orig = drag.pose;
+  const p = canvasPos(e), pose = curFig().constraints ? actionPoseAt(curFig(),frameIndex) : curPose(), orig = drag.pose;
   const dx = p.x - drag.start.x, dy = p.y - drag.start.y;
   const rig=rigFor(curFig().look);
   const J0 = computeJoints(orig,curFig().look);
@@ -439,7 +463,7 @@ canvas.addEventListener('pointermove', e => {
     [['L', 'ftL', 'knL', 'thL', 'shL', -1], ['R', 'ftR', 'knR', 'thR', 'shR', 1]].forEach(([side, ft, kn, th, sh, bend]) => {
       const pin = side === 'L' ? pinnedFoot.L : pinnedFoot.R;
       if (!pin) return;
-      const hipPt = { x: pose.hipX + (side === 'L' ? -8 : 8), y: pose.hipY };
+      const hipPt = legRoot(pose,side);
       const sol = solveIK(hipPt.x, hipPt.y, pose.benchThigh||rig.thigh, rig.shin, pin.x, pin.y, bend);
       pose[th] = sol.a1; pose[sh] = sol.a2;
     });
@@ -454,12 +478,12 @@ canvas.addEventListener('pointermove', e => {
     pose[isL ? 'uaL' : 'uaR'] = sol.a1; pose[isL ? 'faL' : 'faR'] = sol.a2;
   } else if (drag.joint === 'ftL' || drag.joint === 'ftR') {
     const isL = drag.joint === 'ftL';
-    const hipPt = { x: orig.hipX + (isL ? -8 : 8), y: orig.hipY };
+    const hipPt = legRoot(orig,isL?'L':'R');
     const sol = solveIK(hipPt.x, hipPt.y, pose.benchThigh||rig.thigh, rig.shin, p.x, p.y, isL ? -1 : 1);
     pose[isL ? 'thL' : 'thR'] = sol.a1; pose[isL ? 'shL' : 'shR'] = sol.a2;
   } else if (drag.joint === 'elL' || drag.joint === 'elR' || drag.joint === 'knL' || drag.joint === 'knR') {
     // FK: rotate this segment, children follow by the same delta
-    const map = { elL: ['uaL', J0.shL], elR: ['uaR', J0.shR], knL: ['thL', { x: orig.hipX - 8, y: orig.hipY }], knR: ['thR', { x: orig.hipX + 8, y: orig.hipY }] };
+    const map = { elL: ['uaL', J0.shL], elR: ['uaR', J0.shR], knL: ['thL',legRoot(orig,'L')], knR: ['thR',legRoot(orig,'R')] };
     const [field, root] = map[drag.joint];
     const a0 = angleTo(root.x, root.y, p.x, p.y);
     const aOrig = angleTo(root.x, root.y, drag.start.x, drag.start.y);
@@ -848,10 +872,25 @@ async function recordFilm(stream,canvas,film,mime,format) {
   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
   const stopped=new Promise(resolve=>{recorder.onstop=resolve;});
   let failure;recorder.onerror=e=>{failure=e.error||Error('Recorder failed');};
-  function draw(frame){film.draw(context,canvas.width,canvas.height,frame);}
+  const videoTrack=stream.getVideoTracks()[0];
+  function draw(frame){
+    film.draw(context,canvas.width,canvas.height,frame);
+    videoTrack.requestFrame?.();
+  }
+  let startedRecording=false;
+  recorder.onstart=()=>{startedRecording=true;};
   draw(0);
   recorder.start(200);
   try{
+    // A cold recorder can spend longer starting its encoder than a short
+    // range lasts. Feed the first frame before starting the scene clock.
+    const deadline=performance.now()+5000;
+    while(!startedRecording && performance.now()<deadline){
+      film.signal?.throwIfAborted();
+      if(failure)throw failure;
+      draw(0);
+      await new Promise(resolve=>setTimeout(resolve,32));
+    }
     if(destination){
       const silence=audioCtx.createConstantSource(), when=audioCtx.currentTime;
       silence.offset.value=0;silence.connect(destination);
@@ -883,51 +922,119 @@ async function recordFilm(stream,canvas,film,mime,format) {
     await stopped;
   }
   if(failure)throw failure;
-  if(!chunks.length)throw Error('Recorder produced no frames');
+  if(!chunks.some(chunk=>chunk.size))throw Error('Recorder produced no frames');
   return new Blob(chunks,{type:recorder.mimeType});
 }
 
-const mp4Mime=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=vp9,opus'].find(mime=>window.MediaRecorder?.isTypeSupported(mime));
+function videoDimensions(stage){
+  const [,,width,height]=PRESETS[stage];
+  const scale=Number($('videoSize').value)/1080;
+  return [Math.round(width*scale),Math.round(height*scale)];
+}
+$('videoSize').onchange=()=>{
+  sequenceMovie=null;
+  for(const option of $('presetSel').options){
+    const [width,height]=videoDimensions(option.value);
+    option.textContent=option.textContent.replace(/\d+×\d+$/,width+'×'+height);
+  }
+  updateLabels();
+};
+const mp4Mime=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=vp9,opus','video/mp4'].find(mime=>window.MediaRecorder?.isTypeSupported(mime));
 $('exportMp4').hidden=!mp4Mime;
-async function exportScene(range=null,format='WebM',saveDirect=false){
+async function renderVideo(canvas,film,format){
+  const mp4=format==='MP4';
+  const mime=mp4?mp4Mime:['video/webm;codecs=vp9,opus','video/webm'].find(type=>window.MediaRecorder?.isTypeSupported(type));
+  let movie;
+  try{
+    movie=await encodeTimedFilm(canvas,film,mp4);
+  }catch(error){
+    film.signal?.throwIfAborted();
+    if(!mime || !canvas.captureStream || !['EncodingError','NotSupportedError','OperationError','QuotaExceededError'].includes(error.name))throw error;
+  }
+  film.signal?.throwIfAborted();
+  if(movie?.size)return {movie,realTime:false};
+  if(!mime || !canvas.captureStream)throw Error('This browser cannot record '+format+'. Try another format.');
+  film.progress('Recording '+format+' in real time. Keep this tab visible.');
+  const stream=canvas.captureStream(Math.max(30,film.fps));
+  try{
+    movie=await recordFilm(stream,canvas,film,mime,format);
+    return {movie,realTime:true};
+  }finally{
+    stream.getTracks().forEach(track=>track.stop());
+  }
+}
+let sceneExport;
+$('streamZipLabel').hidden=typeof window.showSaveFilePicker!=='function';
+$('cancelExport').onclick=()=>{
+  sceneExport?.abort();
+  $('cancelExport').disabled=true;
+  $('exportMessage').textContent='Cancelling…';
+};
+async function exportScene(range=null,format='WebM',saveDirect=false,output=null){
   if(recordingWebm)return;
   if(playing)stop();
   const first=range?.start??0, last=range?.end??sceneLength()-1;
-  const [,,width,height]=PRESETS[stagePreset];
+  const [width,height]=output?[output.width,output.height]:videoDimensions(stagePreset);
   const suffix=range?'-frames-'+(first+1)+'-'+(last+1):'';
-  const stem='stickman-'+stagePreset.replace(':','x')+suffix;
-  let stream;
+  const stem='stickman-'+(output?width+'x'+height:stagePreset.replace(':','x'))+suffix;
+  const run=new AbortController();
+  sceneExport=run;
+  let writer,realTime=false;
+  const film=sceneFilm(first,last,project.fps,output?.rate,output?.draw);
+  film.signal=run.signal;
+  film.progress=message=>{
+    if(run.signal.aborted)return;
+    $('exportInfo').textContent=message;
+    $('exportMessage').textContent=width+' × '+height+' · '+message;
+  };
   recordingWebm=true;
+  $('exportProgress').hidden=false;
+  $('cancelExport').disabled=false;
   $('exportWebmBtn').disabled=true;showRange();
   const panels=document.querySelectorAll('header,main,.timeline-dock');
   panels.forEach(panel=>panel.inert=true);
   try{
     const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
-    $('exportInfo').textContent='Preparing '+format+'…';
-    if(format==='ZIP'){
-      const film=sceneFilm(0,last,project.fps);
-      const bundle=await sceneFramePackage(canvas,film);
-      downloadBlob(bundle,stem+'-'+film.fps+'fps.zip');
-    }else{
-      const film=sceneFilm(first,last,project.fps);
-      let movie=await encodeTimedFilm(canvas,film,format==='MP4');
-      if(!movie){
-        const mime=format==='MP4'?mp4Mime:(MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')?'video/webm;codecs=vp9,opus':'video/webm');
-        if(!mime)throw Error('This browser cannot record that format');
-        stream=canvas.captureStream(30);
-        movie=await recordFilm(stream,canvas,film,mime,format);
+    film.progress('Preparing '+format+'…');
+    if(format==='PNG'){
+      film.draw(canvas.getContext('2d'),width,height,0);
+      const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+      run.signal.throwIfAborted();
+      if(!png)throw Error('Could not encode PNG.');
+      downloadBlob(png,stem+'.png');
+    }else if(format==='ZIP'){
+      const name=stem+'-'+film.fps+'fps.zip';
+      if($('streamZip').checked && window.showSaveFilePicker){
+        const handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'ZIP archive',accept:{'application/zip':['.zip']}}]});
+        writer=await handle.createWritable();
       }
+      const bundle=await sceneFramePackage(canvas,film,writer,output?.includeAudio);
+      run.signal.throwIfAborted();
+      if(writer){
+        $('cancelExport').disabled=true;
+        await writer.close();
+        writer=null;
+      }else downloadBlob(bundle,name);
+    }else{
+      const result=await renderVideo(canvas,film,format);
+      run.signal.throwIfAborted();
+      const movie=result.movie;
+      realTime=result.realTime;
       if(format==='MP4' && !saveDirect)presentMp4(movie,stem+'.mp4',project.name);
       else downloadBlob(movie,stem+'.'+format.toLowerCase());
       if(typeof animatorUsage!=='undefined')animatorUsage.count('video-exports');
     }
-    $('exportInfo').textContent='Exported '+width+'×'+height+' · '+(stream?'real-time recording':motionRate(project)+' fps')+' · frames '+(first+1)+'–'+(last+1);
-    setStatus(range?'Rehearsal range exported':'Full scene exported');
+    $('exportInfo').textContent='Exported '+width+'×'+height+' · '+(format==='PNG'?'PNG':realTime?'real-time recording':film.fps+' fps')+' · frames '+(first+1)+'–'+(last+1);
+    setStatus(output?'Custom export complete':range?'Rehearsal range exported':'Full scene exported');
   }catch(error){
-    $('exportInfo').textContent='Could not export '+format+': '+error.message;
-    setStatus(format+' export failed');
+    const cancelled=run.signal.aborted || error.name==='AbortError';
+    const hint=width>=1080 && height>=1080?' Try HD · 720p under Video size.':'';
+    $('exportInfo').textContent=cancelled?'Export cancelled':'Could not export '+format+': '+error.message+hint;
+    setStatus(cancelled?'Export cancelled':format+' export failed'+hint);
   }finally{
-    stream?.getTracks().forEach(track=>track.stop());
+    if(writer)await writer.abort().catch(()=>{});
+    $('exportProgress').hidden=true;
+    sceneExport=null;
     panels.forEach(panel=>panel.inert=false);
     recordingWebm=false;$('exportWebmBtn').disabled=false;showRange();
   }

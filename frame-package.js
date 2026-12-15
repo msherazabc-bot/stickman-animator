@@ -38,10 +38,10 @@ class FrameArchive {
     return new Blob([...this.parts,...this.directory,end],{type:'application/zip'});
   }
 }
-async function sceneWav(count,fps){
+async function sceneWav(count,fps,schedule=scheduleMix){
   const rate=48000,length=Math.ceil(count*rate/fps);
   const offline=new OfflineAudioContext(2,length,rate);
-  scheduleMix(offline,offline.destination,0,count/fps,0);
+  schedule(offline,offline.destination,0,count/fps,0);
   const mixed=await offline.startRendering();
   const bytes=new Uint8Array(44+4*length),view=new DataView(bytes.buffer);
   const tag=(offset,s)=>bytes.set(new TextEncoder().encode(s),offset);
@@ -58,17 +58,28 @@ async function sceneWav(count,fps){
   }
   return bytes;
 }
-async function sceneFramePackage(canvas,film){
+async function sceneFramePackage(canvas,film,writer=null,includeAudio=true){
   const {count}=film;
+  if(count+Number(includeAudio)>65535)throw Error('Choose a shorter range or lower frame rate for this ZIP.');
   const zip=new FrameArchive(),context=canvas.getContext('2d');
   const digits=String(count).length;
   for(let i=0;i<count;i++){
+    film.signal?.throwIfAborted();
     film.draw(context,canvas.width,canvas.height,i);
     const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
     if(!png)throw Error('Could not encode frame '+(i+1));
     zip.add('frames/frame-'+String(i+1).padStart(digits,'0')+'.png',new Uint8Array(await png.arrayBuffer()));
-    $('exportInfo').textContent='Rendering frame '+(i+1)+' of '+count;
+    // Keep only the central directory when the browser can stream to disk.
+    if(writer)await writer.write(new Blob(zip.parts.splice(0)));
+    film.progress('Rendering frame '+(i+1)+' of '+count);
   }
-  zip.add('mix.wav',await sceneWav(film.duration,1));
-  return zip.finish();
+  film.signal?.throwIfAborted();
+  if(includeAudio){
+    film.progress('Mixing audio…');
+    zip.add('mix.wav',await sceneWav(film.duration,1,film.schedule));
+  }
+  film.signal?.throwIfAborted();
+  const tail=zip.finish();
+  if(writer)await writer.write(tail);
+  else return tail;
 }

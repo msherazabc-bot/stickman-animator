@@ -36,7 +36,8 @@ function comicHand(c,j,p,look,side,ink){
 
 function comicHead(c,p,face,look,ink){
   const s=face?.shape||expressionShape(expressionPreset('Neutral'),face?.look?.brow||'Relaxed');
-  const dir=facingSign(p),skin=look.skin||comicDefaults.skin;
+  const view=look.wardrobe?.View;
+  const dir=view?(view==='Front'?0:look.wardrobe.Flip?-1:1):facingSign(p),skin=look.skin||comicDefaults.skin;
   const oval=(x,y,w,h,fill,edge=0)=>{
     c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fillStyle=fill;c.fill();
     if(edge){c.strokeStyle=ink;c.lineWidth=edge;c.stroke();}
@@ -82,10 +83,12 @@ function comicHead(c,p,face,look,ink){
   if(scarf)drawScarf(c,look,dir,false);
   const limit=v=>Math.max(-1,Math.min(1,v));
   const gx=limit((face?.look?.x||0)+(face?.dx||0)+(p.gaze||0)),gy=limit((face?.look?.y||0)+(face?.dy||0));
-  c.translate(dir*8+gx*2,0);
+  c.translate(dir*(view==='Side'?38:view==='Three-quarter'?15:8)+gx*2,0);
   const eye=Math.min(1.2,s.eyes)*(1-(face?.closure||0))*(1-(p.sipping||0));
   for(const side of [-1,1]){
+    if(view==='Side'&&side===dir)continue;
     c.save();c.translate(side*20,-8);
+    if(view==='Three-quarter'&&side===dir)c.scale(.72,1);
     const height=21*eye;
     if(height<3)path('M-15 1 Q0 '+(s.smile>.2?-15:12)+' 15 1',null,4);
     else{
@@ -111,7 +114,7 @@ function comicHead(c,p,face,look,ink){
   c.translate(s.Thinking*6,22-7*laugh+2*s.Surprised);
   if(p.sipping)oval(0,3,7,4,ink);
   else{
-    const w=19+11*Math.abs(smile)+4*laugh-9*s.Surprised-7*s.Thinking;
+    const w=(19+11*Math.abs(smile)+4*laugh-9*s.Surprised-7*s.Thinking)*(p.roundedSpeech ? .6 : 1);
     const bend=smile*11,depth=Math.max(0,-bend*.9)+30*open+Math.max(0,smile)*9+11*laugh*open;
     const top='M'+(-w)+' 0 Q0 '+(bend-13*open)+' '+w+' 0';
     if(open<.025 && smile<=0 || depth<1)path(top,null,3.6);
